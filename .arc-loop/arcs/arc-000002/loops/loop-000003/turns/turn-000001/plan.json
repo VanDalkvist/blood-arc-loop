@@ -1,0 +1,31 @@
+{
+  "alternative": "Duplicate promises, inability to refine an actual prediction, incorrect facts assigned to different Run, or unresolved authority represented without owner question.",
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Exact identical Arc creation replays original identity and full prediction replay reuses Turn; changed complete prediction (same hypothesis) creates distinct Turn with previous frozen plan unchanged.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Unaddressed retry considers all matching assignments including completed ones; ambiguous return refuses with no writes, actual explicit addressed replay preserves original facts and does not redirect.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Explicit open ownerDecision with empty evidence valid and readback preserves question/reason; invalid ownerDecision combinations refuse without mutation.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Actual native/reference fixture incl prior independent regression controls passes; independently assigned old negative facts remain intact.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any incorrect observation attribution, exact replay duplication, valid refinement refusal, invalid owner decision reach, or foundation regression.",
+  "goal": "Keep exact native Arc creation/Turn retry, safe Run return addressing and explicit owner authority boundaries.",
+  "hypothesis": "Compare complete intent/prediction for exact idempotent replay, select all relevant assignments including completed ones before unaddressed return, and represent open owner-decision payload/record explicitly.",
+  "intervention": "Reproduce assigned old baseline in disposable synthetic fixture then correct exact native domain boundaries; verify reference and candidate agree on exact retry, changed prediction, ambiguity no mutation, open owner decision, existing safety tests.",
+  "loopId": "loop-000003",
+  "loopSha256": "6c0f87394290600e42e680de1ade4250d75c508500fbcadd6ce4a18cc7e1af0f",
+  "observation": "A second independently initialized reviewer reproduced four distinct divergence controls: duplicate exact Arc retry, rejected changed prediction, misdirected old observation to another pending Run, and unsupported explicit open owner decision.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

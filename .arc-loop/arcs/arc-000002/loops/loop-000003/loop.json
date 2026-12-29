@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000002",
+  "arcSha256": "4039dad19f7b9d1c226b85155965fda531b52153b71c06f8f6bd14eb25ba0c07",
+  "loopId": "loop-000003",
+  "question": "Can native Arc and Turn retries and observation addressing preserve exact intended work, including explicit unresolved owner authority?",
+  "schemaVersion": 2
+}
