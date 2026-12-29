@@ -143,7 +143,7 @@ pub fn admission(v: Vision, prior: Vision) fails { VisionFailure } {
                 if old.verification is .Some && c.verification is .None && c.archive is .None {
                     let allowed: bool = false
                     let prefix: str = "revoke ${old.id}: "
-                    for i in prior.decisions.len()..v.decisions.len() { if v.decisions[i].starts_with(prefix) { allowed = true } }
+                    for i in prior.decisions.len()..v.decisions.len() { if v.decisions[i].starts_with(prefix) && v.decisions[i].trim() != prefix.trim() { allowed = true } }
                     ensure(allowed, "MISSING_REVOCATION_REASON")?
                 }
             }

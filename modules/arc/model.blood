@@ -172,6 +172,7 @@ pub fn read_plan(address: str) -> TurnPlan needs { std.sys.Fs } fails { VisionFa
 pub fn plan_arc(arc: str, question: str, p: Prediction) -> TurnPlan needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let a=read_arc(arc)?
     ensure(nonempty(question)&&nonempty(p.goal)&&nonempty(p.observation)&&nonempty(p.hypothesis)&&nonempty(p.alternative)&&nonempty(p.intervention)&&nonempty(p.falsifier)&&p.checks.len()>0,"INVALID_PREDICTION")?
+    for c in p.checks { ensure(nonempty(c),"INVALID_CHECK")? }
     let root="${arc_dir(arc)?}/loops"
     let existing=ids(root,"loop-")?
     let selected: Option<str> = .None
@@ -324,10 +325,12 @@ pub fn decide_run(arc:str,address:str,decision:str,reason:str) -> RunDecision ne
 pub fn read_assessment(arc:str,id:str)->ArcAssessment needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     ensure(numeric_identifier(id,"decision-",6),"INVALID_DECISION_ID")?
     let v=std.json.decode<ArcAssessment>(read_record("${arc_dir(arc)?}/assessments/$id/arcAssessment.json")?)?
-    ensure(v.arc_id==arc&&v.decision_id==id,"ASSESSMENT_MISMATCH")?
+    ensure(v.arc_id==arc&&v.decision_id==id&&v.schema_version==3&&nonempty(v.summary)&&(v.verdict=="open"||v.verdict=="not_reached"||v.verdict=="reached")&&v.evidence.len()>0,"ASSESSMENT_MISMATCH")?
+    let seen=Vec.new<ArcEvidence>()
     let intent=read_arc(arc)?
     for e in v.evidence {
-        ensure(e.arc_id==arc,"ASSESSMENT_WRONG_ARC")?
+        ensure(e.arc_id==arc&&!seen.contains(e),"ASSESSMENT_WRONG_ARC_OR_DUPLICATE")?
+        seen.push(e.clone())
         let criterion_exists=false
         for c in intent.criteria {if c.id==e.criterion_id {criterion_exists=true}}
         ensure(criterion_exists,"ASSESSMENT_UNKNOWN_CRITERION")?
@@ -358,13 +361,14 @@ pub fn assess_arc(arc:str,p:AssessmentInput)->ArcAssessment needs {std.sys.Fs} f
         for c in a.criteria {if c.id==e.criterion_id {exists=true}}
         ensure(exists,"UNKNOWN_CRITERION")?
         let check_exists=false
-        for f in r.observations.checks {if f.id==e.check_id {check_exists=true; if p.verdict=="reached" {ensure(f.outcome=="PASS","REACHED_REQUIRES_PASS")?}}}
+        let positive=false
+        for f in r.observations.checks {if f.id==e.check_id {check_exists=true;positive=f.outcome=="PASS"}}
         ensure(check_exists,"UNKNOWN_CHECK")?
-        if p.verdict=="reached" {ensure(r.result.status=="SATISFIED","REACHED_REQUIRES_COMPLETE_SAMPLE")?}
+        if p.verdict=="reached" && positive {ensure(r.result.status=="SATISFIED","REACHED_REQUIRES_COMPLETE_SAMPLE")?}
         let key="${e.address}/${e.check_id}/${e.criterion_id}"
         ensure(!seen.contains(key),"DUPLICATE_ASSESSMENT_EVIDENCE")?;seen.push(key)
-        if !criterion_ids.contains(e.criterion_id) {criterion_ids.push(e.criterion_id.clone())}
-        if !addresses.contains(e.address) {addresses.push(e.address.clone())}
+        if positive && !criterion_ids.contains(e.criterion_id) {criterion_ids.push(e.criterion_id.clone())}
+        if positive && !addresses.contains(e.address) {addresses.push(e.address.clone())}
         evidence.push(ArcEvidence {arc_id:arc.clone(),criterion_id:e.criterion_id.clone(),check_id:e.check_id.clone(),loop_id:r.assignment.loop_id.clone(),turn_id:r.assignment.turn_id.clone(),run_id:r.assignment.run_id.clone(),result_sha256:record_hash(std.json.encode(r.result))?})
     }
     if p.verdict=="reached" {

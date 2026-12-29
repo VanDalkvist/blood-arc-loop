@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Retain hypothesis; correct independently reproduced boundary defects",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000002",
+  "reason": "Actual assigned baseline replay confirms the original native candidate diverges from pinned reference in these controls. Preserve prior evidence and rerun corrected source.",
+  "resultSha256": "47d0da28dee468fff97223b0e5960aa8d397ab40c7c1e738cd0a1e9236c1286a",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

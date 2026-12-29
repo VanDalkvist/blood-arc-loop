@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "cdbc27413d4cc8399d2600350ce67d8a109c110f5c168bc944e80c2b416e6c98",
+  "checks": [
+    {
+      "evidence": "docs/evidence/arc-002-independent-parity-audit.md",
+      "id": "check-0001",
+      "observed": "Assigned native baseline rejected blank plan check yet created an orphan Loop; pinned reference rejected with no new paths.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-independent-parity-audit.md",
+      "id": "check-0002",
+      "observed": "Four malformed historical assessment variants were accepted on native read; all four rejected by reference.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-independent-parity-audit.md",
+      "id": "check-0003",
+      "observed": "Complete positive Run plus separate negative citation accepted by reference and refused by native baseline.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-independent-parity-audit.md",
+      "id": "check-0004",
+      "observed": "Original fixture independent replay succeeded, but the three material new controls failed and this corrective Run is not sufficient.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
