@@ -1,0 +1,4 @@
+Official Blood 0.0.21 Linux archive independently downloaded, verified SHA256 d04da5052614a835d88a8b8f8e6a49d1a0351bdb8d20b0428f71d397247ab53c, extracted to temporary local scratch. Exact result:
+blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+ok: check
+Local native link BLOCKED: could not start clang; Blood requires Clang 16+. CI has the official supported toolchain. This compiler check is not a native product journey or test acceptance.

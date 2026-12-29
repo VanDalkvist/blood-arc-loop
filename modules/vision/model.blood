@@ -97,7 +97,7 @@ pub fn digest(v: Vision) -> str fails { std.json.Bad } {
 pub fn validate(v: Vision) fails { VisionFailure } {
     ensure(v.schema_version == 1 && numeric_identifier(v.version, "vision-", 6), "INVALID_VISION")?
     ensure(nonempty(v.name) && nonempty(v.phase) && nonempty(v.ideal_state.l1) && nonempty(v.ideal_state.l2) && nonempty(v.ideal_state.l3), "INVALID_VISION")?
-    for s in [v.constraints, v.jobs, v.language, v.out_of_scope, v.principles, v.problem, v.references, v.test_strategy_context, v.verification_context, v.vision] { ensure(nonempty(s), "INVALID_VISION")? }
+    ensure(nonempty(v.constraints) && nonempty(v.jobs) && nonempty(v.language) && nonempty(v.out_of_scope) && nonempty(v.principles) && nonempty(v.problem) && nonempty(v.references) && nonempty(v.test_strategy_context) && nonempty(v.verification_context) && nonempty(v.vision), "INVALID_VISION")?
     let ids = Set.new<str>()
     let active = Set.new<str>()
     ensure(v.criteria.len() > 0, "INVALID_VISION")?
