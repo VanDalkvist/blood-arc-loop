@@ -65,12 +65,6 @@ pub fn change_kind(a: Criterion, b: Criterion, fields: Vec<str>) -> str {
 }
 pub fn lineage(isc: str) -> Lineage needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     ensure(criterion_id(isc), "INVALID_VISION_ISC")?
-    // Declared Arc contributions are composed by the Arc lifecycle slice.
-    // Until then an existing Arc catalog must not silently look empty.
-    if std.sys.Fs.exists(".arc-loop/arcs")? {
-        let arc_entries = std.sys.Fs.list(".arc-loop/arcs")?
-        ensure(arc_entries.len() == 0, "ARC_CONTRIBUTION_PROJECTION_NOT_IMPLEMENTED")?
-    }
     let values = history()?
     let snapshots = Vec.new<CriterionSnapshot>()
     for v in values {
@@ -98,7 +92,7 @@ pub fn lineage(isc: str) -> Lineage needs { std.sys.Fs } fails { VisionFailure, 
     let status = if archive is .Some { "archived" } else { "active" }
     let confirmation = Confirmation { recorded: verification is .Some, source: current.criterion.verification_source.clone(), verification: verification.clone() }
     let provenance = Provenance { author: .None, motive: .None, global_confirmation: verification, note: "Vision records contain no structured motive or author for a criterion. Absence is reported as null; it is not inferred from decisions, comments, Git or local arc outcomes." }
-    Lineage { contributions: Vec.new<DeclaredContribution>(), archive, editions: Editions { changed: changes.len(), total: snapshots.len(), unchanged }, changes: move changes, confirmation, current: move current, first: move first, isc: isc.clone(), provenance, source: show_source("isc", isc), status }
+    Lineage { contributions: arc_contributions(isc)?, archive, editions: Editions { changed: changes.len(), total: snapshots.len(), unchanged }, changes: move changes, confirmation, current: move current, first: move first, isc: isc.clone(), provenance, source: show_source("isc", isc), status }
 }
 pub fn addressed_decision(address: str) -> AddressedDecision needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let parts = address.split("/")

@@ -8,8 +8,8 @@ Arc Loop lets a developer start from incomplete intent, evolve their Vision, dev
 
 [Current native Vision v6](.arc-loop/vision/versions/vision-000006/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
 
-**Status: 1/13 Vision criteria confirmed; first milestone 1/4; Arc 1 reached.** Standalone Vision lifecycle has actual native Blood 0.0.21 conformance evidence and independent review. Arc 2 integrates the full Arc lifecycle and applicable Vision review. Recovery, project tools, harness improvement/experience, history/analytics and agent-facing delivery follow. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
+**Status: 1/13 Vision criteria confirmed; first milestone 1/4; Arc 1 reached.** Standalone Vision lifecycle has actual native Blood 0.0.21 conformance evidence and independent review. Arc 2 candidate integrates the complete scoped Arc lifecycle and linked Vision review; acceptance is in progress. Recovery, project tools, harness improvement/experience, history/analytics and agent-facing delivery follow. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
 
 [Arc 1 evidence](docs/evidence/vision-run-005.txt) · [Native CI](https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657)
 
-The native Vision implementation currently supports standalone Vision lifecycle. Lineage of declared Arc contributions is explicitly unavailable when an Arc catalog is present; Arc 2 will compose that projection using native Arc records.
+The standalone Vision capability is reached. The Arc 2 candidate adds declared Arc contributions and evidence-grounded review; this new composition is not accepted until the Arc 2 conformance run succeeds.

@@ -1,0 +1,355 @@
+namespace arc_loop_blood;
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct ReviewInput { @std.Json(omit_empty: true) pub schema_version: Option<u64>, @std.Json(omit_empty: true) pub decision_id: Option<str>, pub vision_criterion_id: str, pub base: VisionBase, pub outcome: str, pub reason: str, @std.Json(omit_empty: true) pub verification: Option<str>, @std.Json(omit_empty: true) pub missing: Option<str>, @std.Json(omit_empty: true) pub continuation: Option<str>, @std.Json(omit_empty: true) pub question: Option<str> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewCondition { pub criterion: str, pub id: str, pub probe: Probe }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewFact { pub check_id: str, pub criterion_id: str, pub loop_id: str, pub observation: Observation, pub result_sha256: str, pub run_id: str, pub turn_id: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewSemantic { pub arc_id: str, pub condition_sha256: str, @std.Json(omit_empty: true) pub continuation: Option<str>, pub facts_sha256: str, @std.Json(omit_empty: true) pub missing: Option<str>, pub outcome: str, @std.Json(omit_empty: true) pub previous_verification: Option<str>, @std.Json(omit_empty: true) pub question: Option<str>, pub reason: str, pub seen_results: Vec<str>, @std.Json(omit_empty: true) pub verification: Option<str>, pub vision_criterion_id: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct CriterionReview { pub arc_id: str, pub condition_sha256: str, @std.Json(omit_empty: true) pub continuation: Option<str>, pub decision_id: str, pub facts: Vec<ReviewFact>, pub facts_sha256: str, @std.Json(omit_empty: true) pub missing: Option<str>, pub outcome: str, @std.Json(omit_empty: true) pub previous_verification: Option<str>, @std.Json(omit_empty: true) pub question: Option<str>, pub reason: str, pub review_id: str, pub schema_version: u64, pub seen_results: Vec<str>, pub sequence: u64, @std.Json(omit_empty: true) pub verification: Option<str>, pub vision_base: VisionBase, pub vision_criterion_id: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewLink { pub arc_criterion_id: str, pub criterion: str, pub fact_reason: Option<str>, pub facts: Vec<ReviewFact> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewRevision { pub criterion: Criterion, pub sha256: str, pub version: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewAssessment { pub decision_id: str, pub summary: str, pub verdict: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewConfirmation { pub source: Option<VerificationSource>, pub text: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewSummary { pub decision_id: str, pub facts_sha256: str, pub outcome: str, pub reason: str, pub review_id: str, pub sequence: u64, pub vision_base: VisionBase, @std.Json(omit_empty: true) pub verification: Option<str>, @std.Json(omit_empty: true) pub previous_verification: Option<str>, @std.Json(omit_empty: true) pub missing: Option<str>, @std.Json(omit_empty: true) pub continuation: Option<str>, @std.Json(omit_empty: true) pub question: Option<str> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewItem { pub vision_criterion_id: str, pub links: Vec<ReviewLink>, pub original: Criterion, pub current: Criterion, pub original_revision: ReviewRevision, pub current_revision: ReviewRevision, pub probe: Probe, pub threshold: str, pub original_confirmation: Option<str>, pub confirmation: Option<ReviewConfirmation>, pub assessment: Option<ReviewAssessment>, pub facts: Vec<ReviewFact>, pub unseen: Vec<RelatedReviewRun>, pub fact_reason: Option<str>, pub condition_sha256: str, pub facts_sha256: str, pub status: str, pub has_conclusion: bool, pub confirmed: bool, pub unresolved: bool, pub conclusion: Option<ReviewSummary>, pub conclusion_absent_reason: Option<str>, pub lineage: ShowSource, @std.Json(omit_empty: true) pub previous_review: Option<ReviewSummary> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewContribution { pub arc_criterion_id: str, pub vision_criterion_id: str, pub original: Criterion, pub current: Criterion, pub change: str, pub facts: Vec<ReviewFact>, pub fact_reason: Option<str>, pub probe: Probe, pub threshold: str, pub original_revision: ReviewRevision, pub current_revision: ReviewRevision, pub original_confirmation: Option<str>, pub confirmation: Option<ReviewConfirmation>, pub status: str, pub has_conclusion: bool, pub conclusion: Option<ReviewSummary>, pub conclusion_absent_reason: Option<str> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewState { pub assessment: Option<ReviewAssessment>, pub link_count: u64, pub distinct_count: u64, pub pending_criterion_ids: Vec<str>, pub open_criterion_ids: Vec<str>, pub authority_criterion_ids: Vec<str>, pub stale_criterion_ids: Vec<str>, pub archived_criterion_ids: Vec<str>, pub all_concluded: bool }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewDecision { pub address: str, pub version: str, pub version_sha256: str, pub index: u64, pub text: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewCompare { pub arc_id: str, pub binding: str, pub pinned: VisionBase, pub current: VisionBase, pub contributions: Vec<ReviewContribution>, pub distinct: Vec<ReviewItem>, pub decisions_since_pin: Vec<ReviewDecision>, pub reassessment: ReviewState }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct NoReviewBinding { pub arc_id: str, pub binding: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct RelatedReviewRun { pub address: str, pub target: str, pub revision: str, pub result_sha256: str, pub checks: Vec<Observation> }
+@derive(std.Json)
+pub struct ReviewFacts { pub facts: Vec<ReviewFact>, pub related: Vec<RelatedReviewRun> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewPosition { pub version: str, pub sha256: str, pub progress: Progress, pub milestone_progress: Progress }
+@derive(std.Json)
+pub struct ReviewOverall { pub before: Progress, pub after: Progress }
+@derive(std.Json)
+pub struct ReviewMilestone { pub name: str, pub before: Progress, pub after: Progress }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewSource { pub review_id: str, pub arc_id: str, pub decision_id: str, pub vision_criterion_id: str, pub outcome: str, pub path: str }
+@derive(std.Json)
+pub struct ReviewVision { pub before: ReviewPosition, pub after: ReviewPosition, pub overall: ReviewOverall, pub milestone: Option<ReviewMilestone>, pub source: ReviewSource }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewReassessment { pub arc_id: str, pub assessment: Option<ReviewAssessment>, pub link_count: u64, pub distinct_count: u64, pub pending_criterion_ids: Vec<str>, pub open_criterion_ids: Vec<str>, pub authority_criterion_ids: Vec<str>, pub stale_criterion_ids: Vec<str>, pub archived_criterion_ids: Vec<str>, pub all_concluded: bool, pub decisions_since_pin: Vec<ReviewDecision>, pub items: Vec<ReviewItem> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ReviewOutput { pub review: CriterionReview, pub idempotent: bool, pub vision_changed: bool, pub vision: ReviewVision, pub reassessment: ReviewReassessment }
+
+pub fn review_condition(c: Criterion) -> str fails { std.json.Bad } { record_hash(std.json.encode(ReviewCondition { criterion: c.criterion.clone(), id: c.id.clone(), probe: c.probe.clone() }))? }
+pub fn review_criterion(v: Vision, id: str) -> Criterion fails { VisionFailure } {
+    for c in v.criteria { if c.id == id { return c.clone() } }
+    fail VisionFailure.Invalid { code: "UNKNOWN_VISION_CRITERION" }
+}
+pub fn review_local(a: ArcRecord, id: str) -> str fails { VisionFailure } {
+    for c in a.criteria { if c.id == id { return c.criterion.clone() } }
+    fail VisionFailure.Invalid { code: "UNKNOWN_LOCAL_CRITERION" }
+}
+pub fn review_semantic(r: CriterionReview) -> ReviewSemantic {
+    ReviewSemantic { arc_id: r.arc_id.clone(), condition_sha256: r.condition_sha256.clone(), continuation: r.continuation.clone(), facts_sha256: r.facts_sha256.clone(), missing: r.missing.clone(), outcome: r.outcome.clone(), previous_verification: r.previous_verification.clone(), question: r.question.clone(), reason: r.reason.clone(), seen_results: r.seen_results.clone(), verification: r.verification.clone(), vision_criterion_id: r.vision_criterion_id.clone() }
+}
+pub fn review_summary(r: CriterionReview) -> ReviewSummary {
+    ReviewSummary { decision_id: r.decision_id.clone(), facts_sha256: r.facts_sha256.clone(), outcome: r.outcome.clone(), reason: r.reason.clone(), review_id: r.review_id.clone(), sequence: r.sequence, vision_base: r.vision_base.clone(), verification: r.verification.clone(), previous_verification: r.previous_verification.clone(), missing: r.missing.clone(), continuation: r.continuation.clone(), question: r.question.clone() }
+}
+pub fn review_fact_key(f: ReviewFact) -> str { "${f.criterion_id}/${f.loop_id}/${f.turn_id}/${f.run_id}/${f.check_id}" }
+pub fn review_fact_order(a: ReviewFact,b: ReviewFact) -> Ordering { let x = review_fact_key(a); let y = review_fact_key(b); if x < y { .Less } else if x > y { .Greater } else { .Equal } }
+pub fn review_record_path(id: str) -> str { ".arc-loop/vision/reviews/${id}/criterionReview.json" }
+pub fn review_all() -> Vec<CriterionReview> needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let records = Vec.new<CriterionReview>()
+    let root = ".arc-loop/vision/reviews"
+    if !std.sys.Fs.exists(root)? { return move records }
+    let entries = std.sys.Fs.list(root)?
+    for entry in entries {
+        if !numeric_identifier(entry.name,"review-",6) { continue }
+        let path = review_record_path(entry.name)
+        if !std.sys.Fs.exists(path)? { continue }
+        let review = std.json.decode<CriterionReview>(read_record(path)?)?
+        ensure(review.review_id == entry.name && review.schema_version == 1 && review.sequence > 0,"INVALID_REVIEW_RECORD")?
+        ensure(record_hash(std.json.encode(review.facts))? == review.facts_sha256,"REVIEW_FACTS_MISMATCH")?
+        let a = read_assessment(review.arc_id,review.decision_id)?
+        let twin = Set.new<str>()
+        for f in review.facts {
+            let key = review_fact_key(f)
+            ensure(!twin.contains(key),"DUPLICATE_REVIEW_FACT")?
+            twin.insert(key)
+            let cited = false
+            for e in a.evidence { if e.criterion_id == f.criterion_id && e.loop_id == f.loop_id && e.turn_id == f.turn_id && e.run_id == f.run_id && e.check_id == f.check_id && e.result_sha256 == f.result_sha256 { cited = true } }
+            ensure(cited,"REVIEW_FACT_NOT_CITED")?
+            let receipt = verify_address("${review.arc_id}/${f.loop_id}/${f.turn_id}/${f.run_id}")?
+            ensure(record_hash(std.json.encode(receipt.result))? == f.result_sha256,"REVIEW_FACT_RECEIPT_MISMATCH")?
+            let matched = false
+            for observation in receipt.observations.checks { if observation.id == f.check_id && record_hash(std.json.encode(observation))? == record_hash(std.json.encode(f.observation))? { matched = true } }
+            ensure(matched,"REVIEW_FACT_OBSERVATION_MISMATCH")?
+        }
+        let base = show(.Some(review.vision_base.version.clone()))?
+        ensure(base.sha256 == review.vision_base.sha256,"REVIEW_VISION_BASE_MISMATCH")?
+        ensure(review_condition(review_criterion(base.vision,review.vision_criterion_id)?)? == review.condition_sha256,"REVIEW_CONDITION_MISMATCH")?
+        records.push(move review)
+    }
+    move records
+}
+pub fn review_find_facts(a: ArcRecord, criterion: str, assessment: Option<ArcAssessment>) -> ReviewFacts needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let local_ids = Set.new<str>()
+    if a.vision is .Some(v) { for link in v.contributions { if link.vision_criterion_id == criterion { local_ids.insert(link.arc_criterion_id.clone()) } } }
+    ensure(local_ids.len() > 0,"UNLINKED_VISION_CRITERION")?
+    let facts = Vec.new<ReviewFact>()
+    if assessment is .Some(pos) {
+        for e in pos.evidence {
+            if !local_ids.contains(e.criterion_id) { continue }
+            let receipt = verify_address("${a.arc_id}/${e.loop_id}/${e.turn_id}/${e.run_id}")?
+            ensure(record_hash(std.json.encode(receipt.result))? == e.result_sha256,"REVIEW_FACT_RECEIPT_MISMATCH")?
+            let found = false
+            for o in receipt.observations.checks {
+                if o.id == e.check_id { found = true; facts.push(ReviewFact { check_id: e.check_id.clone(), criterion_id: e.criterion_id.clone(), loop_id: e.loop_id.clone(), turn_id: e.turn_id.clone(), run_id: e.run_id.clone(), result_sha256: e.result_sha256.clone(), observation: o.clone() }) }
+            }
+            ensure(found,"REVIEW_FACT_OBSERVATION_MISMATCH")?
+        }
+    }
+    facts.sort_by(review_fact_order)
+    let related = Vec.new<RelatedReviewRun>()
+    if facts.len() > 0 {
+        let addresses = all_run_addresses(a.arc_id)?
+        for address in addresses {
+            if !std.sys.Fs.exists("${run_dir(address)?}/result.json")? { continue }
+            let receipt = verify_address(address)?
+            let checks = Vec.new<Observation>()
+            for o in receipt.observations.checks {
+                let same = false
+                for f in facts {
+                    if receipt.assignment.loop_id == f.loop_id && receipt.assignment.turn_id == f.turn_id && o.id == f.check_id {
+                        let origin = verify_address("${a.arc_id}/${f.loop_id}/${f.turn_id}/${f.run_id}")?
+                        if origin.assignment.target == receipt.assignment.target { same = true }
+                    }
+                }
+                if same { checks.push(o.clone()) }
+            }
+            if checks.len() > 0 { related.push(RelatedReviewRun { address: address.clone(), target: receipt.assignment.target.clone(), revision: receipt.assignment.revision.clone(), result_sha256: record_hash(std.json.encode(receipt.result))?, checks: move checks }) }
+        }
+    }
+    ReviewFacts { facts: move facts, related: move related }
+}
+pub fn review_applicable(r: CriterionReview,c: Criterion) -> bool {
+    if c.archive is .Some { return false }
+    if r.outcome == "confirm" { if c.verification_source is .Some(s) { return s.kind == "criterionReview" && s.review_id == r.review_id && c.verification == r.verification }; return false }
+    if r.outcome == "revoke" { return c.verification is .None && c.verification_source is .None }
+    if r.outcome == "retain" { return c.verification is .Some && c.verification == r.previous_verification }
+    r.outcome == "open" || r.outcome == "authority"
+}
+pub fn review_assessment(a: Option<ArcAssessment>) -> Option<ReviewAssessment> {
+    if a is .Some(v) { return .Some(ReviewAssessment { decision_id: v.decision_id.clone(), summary: v.summary.clone(), verdict: v.verdict.clone() }) }
+    .None
+}
+pub fn review_revision(c: Criterion, p: Projection) -> ReviewRevision { ReviewRevision { criterion: c.clone(), sha256: p.sha256.clone(), version: p.vision.version.clone() } }
+pub fn review_item(a: ArcRecord, id: str, pinned: Projection, current: Projection, assessment: Option<ArcAssessment>, reviews: Vec<CriterionReview>) -> ReviewItem needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let old = review_criterion(pinned.vision,id)?
+    let now = review_criterion(current.vision,id)?
+    ensure(old.archive is .None,"VISION_CRITERION_MISMATCH")?
+    let data = review_find_facts(a,id,assessment)?
+    let condition_sha = review_condition(now)?
+    let facts_sha = record_hash(std.json.encode(data.facts))?
+    let matching: Option<CriterionReview> = .None
+    let prior: Option<CriterionReview> = .None
+    for r in reviews {
+        if r.arc_id == a.arc_id && r.vision_criterion_id == id {
+            if prior is .Some(p) { if r.sequence > p.sequence { prior = .Some(r.clone()) } } else { prior = .Some(r.clone()) }
+            if r.condition_sha256 == condition_sha && r.facts_sha256 == facts_sha {
+                if matching is .Some(m) { if r.sequence > m.sequence { matching = .Some(r.clone()) } } else { matching = .Some(r.clone()) }
+            }
+        }
+    }
+    let links = Vec.new<ReviewLink>()
+    if a.vision is .Some(v) {
+        for link in v.contributions { if link.vision_criterion_id == id {
+            let selected = Vec.new<ReviewFact>()
+            for f in data.facts { if f.criterion_id == link.arc_criterion_id { selected.push(f.clone()) } }
+            let fact_reason: Option<str> = if selected.len() > 0 { .None } else { .Some("No assessment observation is cited for this local criterion.") }
+            links.push(ReviewLink { arc_criterion_id: link.arc_criterion_id.clone(), criterion: review_local(a,link.arc_criterion_id)?, facts: move selected, fact_reason })
+        } }
+    }
+    let status = "pending"
+    let absent: Option<str> = .Some("The project criterion still needs a review of the arc assessment.")
+    let conclusion: Option<ReviewSummary> = .None
+    let previous_review: Option<ReviewSummary> = .None
+    let unseen = Vec.new<RelatedReviewRun>()
+    if matching is .Some(m) { for r in data.related { if !m.seen_results.contains(r.result_sha256) { unseen.push(r.clone()) } } }
+    if now.archive is .Some { status = "archived"; absent = .Some("The project criterion is archived.") }
+    else if matching is .Some(m) {
+        if unseen.len() == 0 && review_applicable(m,now) { status = if m.outcome == "confirm" { "confirmed" } else if m.outcome == "retain" { "retained" } else if m.outcome == "revoke" { "revoked" } else { m.outcome.clone() }; conclusion = .Some(review_summary(m)); absent = .None }
+        else if unseen.len() > 0 { absent = .Some("New related observations need review.") }
+        else { status = "stale"; absent = .Some("The stored conclusion no longer matches the current confirmation.") }
+    }
+    if prior is .Some(p) { if conclusion is .Some(c) { if p.review_id != c.review_id { previous_review = .Some(review_summary(p)) } } else { previous_review = .Some(review_summary(p)) } }
+    let confirmation: Option<ReviewConfirmation> = if now.verification is .Some(v) { .Some(ReviewConfirmation { source: now.verification_source.clone(), text: v.clone() }) } else { .None }
+    let fact_reason: Option<str> = if data.facts.len() > 0 { .None } else { .Some("No observation from the assessment is cited for this project criterion.") }
+    ReviewItem { vision_criterion_id:id.clone(), links:move links, original:old.clone(), current:now.clone(), original_revision:review_revision(old,pinned), current_revision:review_revision(now,current), probe:now.probe.clone(), threshold:now.probe.threshold.clone(), original_confirmation:old.verification.clone(), confirmation, assessment:review_assessment(assessment), facts:move data.facts, unseen:move unseen, fact_reason, condition_sha256:condition_sha, facts_sha256:facts_sha, status:status.clone(), has_conclusion:conclusion is .Some, confirmed:now.verification is .Some, unresolved:status == "pending" || status == "stale" || status == "open" || status == "authority", conclusion, conclusion_absent_reason:absent, lineage:show_source("isc",id), previous_review }
+}
+pub fn review_decisions(pin: str) -> Vec<ReviewDecision> needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let items = Vec.new<ReviewDecision>()
+    let values = history()?
+    decision_history(values)?
+    let found = false
+    let previous:u64 = 0
+    for v in values {
+        if found { for i in previous..v.decisions.len() { items.push(ReviewDecision { address:"${v.version}/decisions/${i}", version:v.version.clone(), version_sha256:digest(v)?, index:i, text:v.decisions[i].clone() }) } }
+        if v.version == pin { found = true }
+        previous = v.decisions.len()
+    }
+    ensure(found,"VISION_PIN_MISMATCH")?
+    move items
+}
+pub fn review_compare_data(a: ArcRecord) -> ReviewCompare needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let binding = a.vision ?? fail VisionFailure.Invalid { code:"NO_PROJECT_CRITERIA" }
+    let pinned = show(.Some(binding.version.clone()))?
+    let current = show(.None)?
+    ensure(pinned.sha256 == binding.sha256,"VISION_PIN_MISMATCH")?
+    let ass = latest_assessment(a.arc_id)?
+    let reviews = review_all()?
+    let ids = Set.new<str>()
+    let items = Vec.new<ReviewItem>()
+    let contributions = Vec.new<ReviewContribution>()
+    let state = ReviewState { assessment:review_assessment(ass), link_count:binding.contributions.len(), distinct_count:0, pending_criterion_ids:Vec.new<str>(), open_criterion_ids:Vec.new<str>(), authority_criterion_ids:Vec.new<str>(), stale_criterion_ids:Vec.new<str>(), archived_criterion_ids:Vec.new<str>(), all_concluded:true }
+    for link in binding.contributions {
+        if !ids.contains(link.vision_criterion_id) {
+            ids.insert(link.vision_criterion_id.clone())
+            let i = review_item(a,link.vision_criterion_id,pinned,current,ass,reviews)?
+            if !i.has_conclusion && i.status != "archived" { state.pending_criterion_ids.push(i.vision_criterion_id.clone()); state.all_concluded = false }
+            if i.status == "open" { state.open_criterion_ids.push(i.vision_criterion_id.clone()) }
+            if i.status == "authority" { state.authority_criterion_ids.push(i.vision_criterion_id.clone()) }
+            if i.status == "stale" { state.stale_criterion_ids.push(i.vision_criterion_id.clone()) }
+            if i.status == "archived" { state.archived_criterion_ids.push(i.vision_criterion_id.clone()) }
+            items.push(move i)
+        }
+        for item in items { if item.vision_criterion_id == link.vision_criterion_id { for local in item.links { if local.arc_criterion_id == link.arc_criterion_id {
+            let change = if item.original == item.current { "unchanged" } else if item.current.archive is .Some { "archived" } else { "verification-changed" }
+            contributions.push(ReviewContribution { arc_criterion_id:link.arc_criterion_id.clone(), vision_criterion_id:link.vision_criterion_id.clone(), original:item.original.clone(), current:item.current.clone(), change, facts:local.facts.clone(), fact_reason:local.fact_reason.clone(), probe:item.probe.clone(), threshold:item.threshold.clone(), original_revision:item.original_revision.clone(), current_revision:item.current_revision.clone(), original_confirmation:item.original_confirmation.clone(), confirmation:item.confirmation.clone(), status:item.status.clone(), has_conclusion:item.has_conclusion, conclusion:item.conclusion.clone(), conclusion_absent_reason:item.conclusion_absent_reason.clone() })
+        } } } }
+    }
+    state.distinct_count = items.len()
+    ReviewCompare { arc_id:a.arc_id.clone(), binding:"recorded", pinned:VisionBase{version:pinned.vision.version.clone(),sha256:pinned.sha256.clone()}, current:VisionBase{version:current.vision.version.clone(),sha256:current.sha256.clone()}, contributions:move contributions, distinct:move items, decisions_since_pin:review_decisions(binding.version)?, reassessment:move state }
+}
+pub fn vision_compare(arc_id: str) -> str needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let a = read_arc(arc_id)?
+    if a.vision is .None { return std.json.encode(NoReviewBinding { arc_id:arc_id.clone(), binding:"not-recorded" }) }
+    std.json.encode(review_compare_data(a)?)
+}
+pub fn review_identifier(semantic:ReviewSemantic, existing:Vec<CriterionReview>) -> str fails { VisionFailure, std.json.Bad } {
+    let hash = record_hash(std.json.encode(semantic))?
+    let n:u64 = 0
+    for i in 0..8 { let c = hash.byte(i); let digit = if c >= '0' && c <= '9' { (c-'0').to_u64() } else { (c-'a'+10).to_u64() }; n = n*16+digit }
+    for step in 0..1000000 {
+        let digits = "${(n+step)%1000000}"
+        let id = "review-"
+        if digits.len()<6 { for _ in digits.len()..6 { id.push("0") } }
+        id.push(digits)
+        let used = false
+        for r in existing { if r.review_id == id { used = true } }
+        if !used { return id }
+    }
+    fail VisionFailure.Invalid { code:"NO_REVIEW_ID" }
+}
+pub fn review_position(v:Projection) -> ReviewPosition { ReviewPosition { version:v.vision.version.clone(),sha256:v.sha256.clone(),progress:v.progress.clone(),milestone_progress:v.milestone_progress.clone() } }
+pub fn review_result(saved:CriterionReview, before:Projection, after:Projection, a:ArcRecord, idempotent:bool) -> str needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
+    let state = review_compare_data(a)?
+    let milestone: Option<ReviewMilestone> = if after.vision.milestone.criteria.contains(saved.vision_criterion_id) { .Some(ReviewMilestone{name:after.vision.milestone.name.clone(),before:before.milestone_progress.clone(),after:after.milestone_progress.clone()}) } else { .None }
+    let v = ReviewVision { before:review_position(before),after:review_position(after),overall:ReviewOverall{before:before.progress.clone(),after:after.progress.clone()},milestone,source:ReviewSource{review_id:saved.review_id.clone(),arc_id:saved.arc_id.clone(),decision_id:saved.decision_id.clone(),vision_criterion_id:saved.vision_criterion_id.clone(),outcome:saved.outcome.clone(),path:review_record_path(saved.review_id)} }
+    let r = state.reassessment
+    std.json.encode(ReviewOutput{review:saved.clone(),idempotent,vision_changed:before.vision.version != after.vision.version,vision:move v,reassessment:ReviewReassessment{arc_id:state.arc_id.clone(),assessment:r.assessment.clone(),link_count:r.link_count,distinct_count:r.distinct_count,pending_criterion_ids:r.pending_criterion_ids.clone(),open_criterion_ids:r.open_criterion_ids.clone(),authority_criterion_ids:r.authority_criterion_ids.clone(),stale_criterion_ids:r.stale_criterion_ids.clone(),archived_criterion_ids:r.archived_criterion_ids.clone(),all_concluded:r.all_concluded,decisions_since_pin:move state.decisions_since_pin,items:move state.distinct}})
+}
+pub fn vision_review(arc_id:str,payload:str) -> str needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound } {
+    ensure(no_null(std.json.Value.parse(payload)?),"INVALID_REVIEW_INPUT")?
+    let input = std.json.decode<ReviewInput>(payload)?
+    ensure(input.schema_version is .None || input.schema_version == .Some(1u64),"INVALID_REVIEW_SCHEMA")?
+    ensure(criterion_id(input.vision_criterion_id) && nonempty(input.reason),"INVALID_REVIEW_INPUT")?
+    let has_verification = if input.verification is .Some(v) { nonempty(v) } else { false }
+    let has_missing = if input.missing is .Some(v) { nonempty(v) } else { false }
+    let has_continuation = if input.continuation is .Some(v) { nonempty(v) } else { false }
+    let has_question = if input.question is .Some(v) { nonempty(v) } else { false }
+    if input.outcome == "confirm" { ensure(has_verification && input.missing is .None && input.continuation is .None && input.question is .None,"INVALID_REVIEW_INPUT")? }
+    else if input.outcome == "revoke" || input.outcome == "retain" { ensure(input.verification is .None && input.missing is .None && input.continuation is .None && input.question is .None,"INVALID_REVIEW_INPUT")? }
+    else if input.outcome == "open" { ensure(input.verification is .None && has_missing && has_continuation && input.question is .None,"INVALID_REVIEW_INPUT")? }
+    else if input.outcome == "authority" { ensure(input.verification is .None && input.missing is .None && input.continuation is .None && has_question,"INVALID_REVIEW_INPUT")? }
+    else { fail VisionFailure.Invalid{code:"INVALID_REVIEW_OUTCOME"} }
+    let a = read_arc(arc_id)?
+    let binding = a.vision ?? fail VisionFailure.Invalid{code:"NO_PROJECT_CRITERIA"}
+    let linked = false
+    for link in binding.contributions { if link.vision_criterion_id == input.vision_criterion_id { linked = true } }
+    ensure(linked,"UNLINKED_VISION_CRITERION")?
+    let ass = latest_assessment(arc_id)? ?? fail VisionFailure.Invalid{code:"NO_ARC_ASSESSMENT"}
+    if input.decision_id is .Some(d) { ensure(d == ass.decision_id,"STALE_ASSESSMENT_DECISION")? }
+    let latest = show(.None)?
+    let now = review_criterion(latest.vision,input.vision_criterion_id)?
+    let base = show(.Some(input.base.version.clone()))?
+    ensure(base.sha256 == input.base.sha256,"VISION_BASE_MISMATCH")?
+    let old = review_criterion(base.vision,input.vision_criterion_id)?
+    ensure(old.archive is .None && now.archive is .None,"VISION_CRITERION_ARCHIVED")?
+    let condition_sha = review_condition(now)?
+    ensure(condition_sha == review_condition(old)?,"VISION_CRITERION_CHANGED")?
+    let data = review_find_facts(a,input.vision_criterion_id,.Some(ass.clone()))?
+    if input.outcome == "confirm" { let positive = false; for f in data.facts { if f.observation.outcome == "PASS" { positive = true } }; ensure(positive,"REVIEW_MISSING_POSITIVE_EVIDENCE")? }
+    let seen = Vec.new<str>()
+    for related in data.related { seen.push(related.result_sha256.clone()) }
+    seen.sort()
+    let previous_verification: Option<str> = if input.outcome == "retain" { ensure(old.verification is .Some,"NO_EXISTING_CONFIRMATION")?; old.verification.clone() } else { .None }
+    let semantic = ReviewSemantic{arc_id:arc_id.clone(),condition_sha256:condition_sha,facts_sha256:record_hash(std.json.encode(data.facts))?,seen_results:move seen,outcome:input.outcome.clone(),reason:input.reason.clone(),verification:input.verification.clone(),previous_verification,missing:input.missing.clone(),continuation:input.continuation.clone(),question:input.question.clone(),vision_criterion_id:input.vision_criterion_id.clone()}
+    let records = review_all()?
+    let wanted = record_hash(std.json.encode(semantic))?
+    let seq:u64 = 0
+    for r in records { if r.sequence > seq { seq = r.sequence }; if record_hash(std.json.encode(review_semantic(r)))? == wanted { return review_result(r.clone(),latest,latest,a,true)? } }
+    if input.outcome == "revoke" { ensure(old.verification is .Some,"NO_EXISTING_CONFIRMATION")? }
+    let id = review_identifier(semantic,records)?
+    let after = latest.clone()
+    if input.outcome == "confirm" || input.outcome == "revoke" {
+        let operation = if input.outcome == "confirm" { std.json.Value.parse(std.json.encode(ConfirmOperation{id:input.vision_criterion_id.clone(),kind:"confirm",source:.Some(VerificationSource{arc_id:arc_id.clone(),decision_id:ass.decision_id.clone(),kind:"criterionReview",review_id:id.clone()}),verification:input.verification.clone() ?? ""}))? } else { std.json.Value.parse(std.json.encode(RevokeOperation{id:input.vision_criterion_id.clone(),kind:"revoke"}))? }
+        // The deterministic review ID also permits recovery of a repeated write to the same Vision version.
+        after = change_input(Change{base:input.base.clone(),operation:move operation,reason:"${input.reason} (review ${id})"})?
+    } else { ensure(input.base.version == latest.vision.version && input.base.sha256 == latest.sha256,"STALE_VISION_BASE")? }
+    let saved = CriterionReview{arc_id:arc_id.clone(),condition_sha256:semantic.condition_sha256.clone(),continuation:semantic.continuation.clone(),decision_id:ass.decision_id.clone(),facts:move data.facts,facts_sha256:semantic.facts_sha256.clone(),missing:semantic.missing.clone(),outcome:semantic.outcome.clone(),previous_verification:semantic.previous_verification.clone(),question:semantic.question.clone(),reason:semantic.reason.clone(),review_id:id.clone(),schema_version:1,seen_results:semantic.seen_results.clone(),sequence:seq+1,verification:semantic.verification.clone(),vision_base:input.base.clone(),vision_criterion_id:input.vision_criterion_id.clone()}
+    write_record(review_record_path(id),std.json.encode(saved))?
+    review_result(saved,latest,after,a,false)?
+}
+pub fn arc_contributions(isc:str) -> Vec<DeclaredContribution> needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
+    let out = Vec.new<DeclaredContribution>()
+    let arcs = all_arcs()?
+    for a in arcs { if a.vision is .Some(v) { for link in v.contributions { if link.vision_criterion_id == isc {
+        let local = review_local(a,link.arc_criterion_id)?
+        let position: Option<std.json.Value> = .Some(arc_position_json(a.arc_id)?)
+        out.push(DeclaredContribution{arc_id:a.arc_id.clone(),arc_source:".arc-loop/arcs/${a.arc_id}/arc.json",arc_ideal_state:a.ideal_state.clone(),local_criterion_id:link.arc_criterion_id.clone(),local_criterion:.Some(local),vision_criterion_id:isc.clone(),original_vision:VisionBase{version:v.version.clone(),sha256:v.sha256.clone()},position,reverse_path:ArcReadSource{cli:"arc-loop arc show ${a.arc_id}",mcp:ArcReadMcp{name:"arc_show",arguments:ArcReadArgs{arc:a.arc_id.clone()}}}})
+    } } } }
+    move out
+}

@@ -1,33 +1,70 @@
 namespace arc_loop_blood;
-pub fn main() -> u8 {
-    provide { std.sys.Host } {
-        let args = std.os.args()
-        if args.len() == 0 || args[0] == "--help" { std.sys.Stdio.eprintln("arc-loop-blood vision record|show|change"); return 0 }
-        if args[0] == "--version" { std.sys.Stdio.eprintln("arc-loop-blood 0.1.0"); return 0 }
+pub fn arg_value(args: Vec<str>, key:str)->Option<str> fails {VisionFailure} {
+    let found:Option<str>=.None
+    for i in 0..args.len() {
+        if args[i]==key {
+            ensure(found is .None && i+1<args.len(),"INVALID_ARGUMENT")?
+            found=.Some(args[i+1].clone())
+        }
+    }
+    found
+}
+pub fn required_arg(args:Vec<str>,key:str)->str fails {VisionFailure} {
+    let v=arg_value(args,key)?
+    ensure(v is .Some,"MISSING_ARGUMENT")?
+    v ?? ""
+}
+pub fn checked_address(arc:str,args:Vec<str>)->str fails {VisionFailure} {
+    let address=required_arg(args,"--address")?
+    ensure(address.starts_with("$arc/"),"ARC_ADDRESS_MISMATCH")?
+    address
+}
+pub fn main()->u8 {
+    provide {std.sys.Host} {
+        let args=std.os.args()
+        if args.len()==0||args[0]=="--help" {std.sys.Stdio.eprintln("arc-loop-blood vision record|show|change|compare|review; arc create|plan|assign|observe|verify|decide|assess|show");return 0}
+        if args[0]=="--version" {std.sys.Stdio.eprintln("arc-loop-blood 0.1.0");return 0}
         try {
-            ensure(args.len() >= 2 && args[0] == "vision", "INVALID_COMMAND")?
-            let operation = args[1].clone()
-            let result: str = match operation {
-                "record" => {
-                    ensure(args.len() == 4 && args[2] == "--payload", "INVALID_ARGUMENT")?
-                    std.json.encode(record(strict_vision(args[3])?)?)
-                },
-                "show" => {
-                    if args.len() == 4 && args[2] == "--isc" { std.json.encode(lineage(args[3])?) }
-                    else if args.len() == 4 && args[2] == "--decision" { std.json.encode(addressed_decision(args[3])?) }
-                    else { ensure(args.len() <= 3, "INVALID_ARGUMENT")?; std.json.encode(show(if args.len() == 3 { .Some(args[2].clone()) } else { .None })?) }
-                },
-                "change" => {
-                    ensure(args.len() == 4 && args[2] == "--payload", "INVALID_ARGUMENT")?
-                    std.json.encode(change_input(strict_change(args[3])?)?)
-                },
-                _ => fail VisionFailure.Invalid { code: "INVALID_COMMAND" },
-            }
+            ensure(args.len()>=2,"INVALID_COMMAND")?
+            let operation=args[1].clone()
+            let result:str=if args[0]=="vision" {
+                match operation {
+                    "record"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(record(strict_vision(args[3])?)?)},
+                    "show"=>{
+                        if args.len()==4&&args[2]=="--isc" {std.json.encode(lineage(args[3])?)}
+                        else if args.len()==4&&args[2]=="--decision" {std.json.encode(addressed_decision(args[3])?)}
+                        else {ensure(args.len()<=3,"INVALID_ARGUMENT")?;std.json.encode(show(if args.len()==3{.Some(args[2].clone())}else{.None})?)}
+                    },
+                    "change"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(change_input(strict_change(args[3])?)?)},
+                    "compare"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;vision_compare(args[2])?},
+                    "review"=>{ensure(args.len()==5&&args[3]=="--payload","INVALID_ARGUMENT")?;vision_review(args[2],args[4])?},
+                    _=>fail VisionFailure.Invalid {code:"INVALID_COMMAND"}
+                }
+            } else if args[0]=="arc" {
+                if operation=="create" {
+                    let binding=arg_value(args,"--vision")?
+                    let parsed:Option<ArcBindingInput>=if binding is .Some(b){.Some(std.json.decode<ArcBindingInput>(b)?)}else{.None}
+                    std.json.encode(create_arc(required_arg(args,"--ideal")?,std.json.decode<Vec<ArcCriterion>>(required_arg(args,"--criteria")?)?,parsed)?)
+                } else {
+                    ensure(args.len()>=3,"INVALID_ARGUMENT")?
+                    let arc=args[2].clone()
+                    match operation {
+                        "plan"=>{std.json.encode(plan_arc(arc,required_arg(args,"--question")?,std.json.decode<Prediction>(required_arg(args,"--prediction")?)?)?)},
+                        "assign"=>{std.json.encode(assign_run(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,required_arg(args,"--revision")?,arg_value(args,"--sample")?)?)},
+                        "observe"=>{std.json.encode(observe_run(arc,arg_value(args,"--address")?,arg_value(args,"--revision")?,std.json.decode<Vec<FactInput>>(required_arg(args,"--facts")?)?)?)},
+                        "verify"=>{std.json.encode(verify_address(checked_address(arc,args)?)?)},
+                        "decide"=>{std.json.encode(decide_run(arc,checked_address(arc,args)?,required_arg(args,"--decision")?,required_arg(args,"--reason")?)?)},
+                        "assess"=>{std.json.encode(assess_arc(arc,std.json.decode<AssessmentInput>(required_arg(args,"--judgement")?)?)?)},
+                        "show"=>{std.json.encode(show_arc(arc)?)},
+                        _=>fail VisionFailure.Invalid {code:"INVALID_COMMAND"}
+                    }
+                }
+            } else {fail VisionFailure.Invalid {code:"INVALID_COMMAND"}}
             std.sys.Stdio.write_out("${result}\n")?
             0u8
         } catch {
-            VisionFailure.Invalid { code } => { std.sys.Stdio.eprintln(code); 2u8 },
-            _ => { std.sys.Stdio.eprintln("INVALID_IO_OR_DATA"); 2u8 },
+            VisionFailure.Invalid {code}=>{std.sys.Stdio.eprintln(code);2u8},
+            _=>{std.sys.Stdio.eprintln("INVALID_IO_OR_DATA");2u8}
         }
     }
 }

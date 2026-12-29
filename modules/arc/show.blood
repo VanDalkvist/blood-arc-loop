@@ -1,0 +1,64 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ArcPosition { pub decision_id: Option<str>, pub evidence: Vec<ArcEvidence>, pub summary: Option<str>, pub verdict: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct RunView { pub address: str, pub assignment: RunAssignment, pub decisions: Vec<RunDecision>, pub receipt: Option<RunReceipt>, pub status: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct TurnView { pub hypothesis: str, pub plan: TurnPlan, pub runs: Vec<RunView>, pub turn_id: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct LoopView { pub loop_id: str, pub question: str, pub turns: Vec<TurnView> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ArcOrientation { pub pending_returns: Vec<RunAssignment>, pub verdict: str }
+@derive(std.Json)
+pub struct CompareReassessment { pub reassessment: std.json.Value }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct ArcView { pub arc_id: str, pub criteria: Vec<ArcCriterion>, pub ideal_state: str, pub loops: Vec<LoopView>, pub orientation: ArcOrientation, pub position: ArcPosition, pub reassessment: std.json.Value, pub vision: Option<ArcVisionBinding> }
+pub fn arc_position(arc: str)->ArcPosition needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    if latest_assessment(arc)? is .Some(a) {
+        return ArcPosition {decision_id:.Some(a.decision_id.clone()),evidence:a.evidence.clone(),summary:.Some(a.summary.clone()),verdict:a.verdict.clone()}
+    }
+    ArcPosition {decision_id:.None,evidence:Vec.new<ArcEvidence>(),summary:.None,verdict:"unknown"}
+}
+pub fn arc_position_json(arc: str)->std.json.Value needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    std.json.Value.parse(std.json.encode(arc_position(arc)?))?
+}
+pub fn show_arc(arc: str)->ArcView needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let a=read_arc(arc)?
+    let loops=Vec.new<LoopView>()
+    let pending=Vec.new<RunAssignment>()
+    let root="${arc_dir(arc)?}/loops"
+    for l in ids(root,"loop-")? {
+        let q=read_loop(arc,l)?
+        let turns=Vec.new<TurnView>()
+        for t in ids("$root/$l/turns","turn-")? {
+            let plan_address="$arc/$l/$t"
+            let plan=read_plan(plan_address)?
+            let runs=Vec.new<RunView>()
+            for r in ids("$root/$l/turns/$t/runs","run-")? {
+                let address="$plan_address/$r"
+                let assignment=read_assignment(address)?
+                let decisions=Vec.new<RunDecision>()
+                for d in ids("${run_dir(address)?}/decisions","decision-")? {
+                    let decision=std.json.decode<RunDecision>(read_record("${run_dir(address)?}/decisions/$d/decision.json")?)?
+                    ensure(decision.result_sha256==record_hash(std.json.encode(verify_address(address)?.result))?,"DECISION_RESULT_MISMATCH")?
+                    decisions.push(move decision)
+                }
+                let receipt:Option<RunReceipt>=if std.sys.Fs.exists("${run_dir(address)?}/result.json")? {.Some(verify_address(address)?)}else{.None}
+                let status=if receipt is .Some(p){p.result.status.clone()}else{"AWAITING_RETURN"}
+                if receipt is .None {pending.push(assignment.clone())}
+                runs.push(RunView {address,assignment:move assignment,decisions:move decisions,receipt:move receipt,status})
+            }
+            turns.push(TurnView {hypothesis:plan.hypothesis.clone(),plan:move plan,runs:move runs,turn_id:t.clone()})
+        }
+        loops.push(LoopView {loop_id:l.clone(),question:q.question.clone(),turns:move turns})
+    }
+    let position=arc_position(arc)?
+    let reassessment=if a.vision is .Some {std.json.decode<CompareReassessment>(vision_compare(arc)?)?.reassessment}else{std.json.Value.parse("null")?}
+    ArcView {arc_id:arc.clone(),criteria:a.criteria.clone(),ideal_state:a.ideal_state.clone(),loops:move loops,orientation:ArcOrientation {pending_returns:move pending,verdict:position.verdict.clone()},position:move position,reassessment,vision:a.vision.clone()}
+}
