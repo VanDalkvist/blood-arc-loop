@@ -1,0 +1,20 @@
+Native Arc lifecycle Run 2
+Actual CI workflow: https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508
+Candidate: 8fbfd7cecc09f16493ed975718ad5dfcb3adebb5
+CI and local native/reference fixture passed both tests. Independent exact review: 11/11 source and test Git blobs matched candidate, full actual fixture rerun passed 68 reference + 68 Blood calls; native ELF 6055dfdb5ea8a586c343b8853d53e95a80e510a2c528a7b1cec02207db1adb32. Prior invalid requested check rejected on verify and decide; unknown options rejected; deliberately tampered assessment check rejected; negative source evidence and all frozen records preserved. Independent actual read-only copies of old Blood and TS reference receipts returned HISTORICAL/FAILED; attempted observe refused INSTRUMENT_MISMATCH with all project hashes unchanged. Current Run assignment instrument is the exact native executable digest and receipt verifies as VERIFIED. No independent rebuild; actual author build and CI are separate evidence.
+Actual development repository read-only native probe: Vision ISC-10 returned active/confirmed and three declared Arc 1 contribution links, each pointing to reached Arc 1. arc show returned four negative/incomplete historical Runs then SATISFIED, all HISTORICAL; ISC-9 remained open. No mutation.
+Scope: explicit addressed CLI on Linux, full recovery, alternate selectors, MCP, measurement tools and install delivery remain later work.
+Selected primary workflow log:
+2026-12-29T21:29:20.8737326Z Downloading blood 0.0.21 (linux-x86_64) from anomalyco/blood...
+2026-12-29T21:29:23.2443612Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T21:29:23.3197115Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:29:23.3395444Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:29:31.2453800Z ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+2026-12-29T21:29:45.2015808Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:29:45.2178116Z [36;1mtest "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"[0m
+2026-12-29T21:29:45.6499294Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:30:25.3406756Z ✔ real product recipient failure and correction through native Arc lifecycle (22659.417575ms)
+2026-12-29T21:30:25.3547543Z ✔ actual reference and native Blood Vision lifecycle (14483.888154ms)
+2026-12-29T21:30:25.3547985Z ℹ tests 2
+2026-12-29T21:30:25.3548387Z ℹ pass 2
+2026-12-29T21:30:25.3548580Z ℹ fail 0

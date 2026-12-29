@@ -160,6 +160,13 @@ function exercise(cli,dir) {
   rejected([cite('ISC-1',first.address,'check-0001'),cite('ISC-2',first.address,'check-0002')]);
   rejected([cite('ISC-1',partial.address,'check-0001'),cite('ISC-2',partial.address,'check-0002')]);
   assert.notEqual(run(['arc','show',a]).position.verdict,'reached');
+  const edited=run(['vision','change','--payload',JSON.stringify({base:{version:record.vision.version,sha256:record.sha256},reason:'Revise independent delivery condition',operation:{kind:'replace',id:'ISC-2',criterion:criterion('ISC-3','Report delivery uses an explicit configured notification channel'),milestone:{name:'Trustworthy release report',criteria:['ISC-1','ISC-3'],context:'Revise only the independent delivery condition'}}})]);
+  assert.equal(edited.vision.version,'vision-000002');
+  assert.equal(edited.vision.criteria.find(c=>c.id==='ISC-2').archive!==undefined,true);
+  assert.equal(edited.vision.criteria.find(c=>c.id==='ISC-3').verification,undefined);
+  assert.deepEqual(stableReceipt(run(['arc','verify',a,'--address',first.address])),stableReceipt(failed));
+  const historicalLineage=run(['vision','show','--isc','ISC-1']);
+  assert.ok(historicalLineage.contributions.every(c=>c.originalVision.version===record.vision.version));
   const correctedRev=productCommit(dir,corrected,'Expose actionable failures');
   assert.notEqual(correctedRev,baselineRev);
   const second=assign(correctedRev);
@@ -190,9 +197,9 @@ function exercise(cli,dir) {
   const compare=run(['vision','compare',a]);
   assert.deepEqual(compare.reassessment.pendingCriterionIds,['ISC-1']);
   assert.equal(compare.distinct.find(x=>x.visionCriterionId==='ISC-1').facts.length,2);
-  const reviewRequest={decisionId:assessment.decisionId,visionCriterionId:'ISC-1',base:{version:record.vision.version,sha256:record.sha256},outcome:'confirm',reason:'The actual consumer passed both linked local criteria on one corrected product revision',verification:'Real product receipt '+passing[0].evidence};
+  const reviewRequest={decisionId:assessment.decisionId,visionCriterionId:'ISC-1',base:{version:edited.vision.version,sha256:edited.sha256},outcome:'confirm',reason:'The actual consumer passed both linked local criteria on one corrected product revision',verification:'Real product receipt '+passing[0].evidence};
   negative(['vision','review',a,'--payload',JSON.stringify({...reviewRequest,visionCriterionId:'ISC-2'})]);
-  negative(['vision','review',a,'--payload',JSON.stringify({...reviewRequest,base:{version:record.vision.version,sha256:'0'.repeat(64)}})]);
+  negative(['vision','review',a,'--payload',JSON.stringify({...reviewRequest,base:{version:edited.vision.version,sha256:'0'.repeat(64)}})]);
   const review=run(['vision','review',a,'--payload',JSON.stringify(reviewRequest)]);
   assert.equal(review.review.outcome,'confirm');
   assert.equal(review.visionChanged,true);
@@ -203,6 +210,8 @@ function exercise(cli,dir) {
   assert.equal(confirmed.verificationSource.reviewId,review.review.reviewId);
   assert.equal(confirmed.verificationSource.arcId,a);
   assert.equal(final.vision.criteria.find(x=>x.id==='ISC-2').verification,undefined);
+  assert.equal(final.vision.criteria.find(x=>x.id==='ISC-3').verification,undefined);
+  assert.equal(final.vision.version,'vision-000003');
   assert.equal(hash(readFileSync(join(dir,'.arc-loop','vision','versions','vision-000001','vision.json'))),initialVisionHash);
   const afterReview=tree(dir);
   const repeat=run(['vision','review',a,'--payload',JSON.stringify(reviewRequest)]);
@@ -223,9 +232,9 @@ function exercise(cli,dir) {
   chmodSync(assessmentFile,0o600);
   writeFileSync(assessmentFile,JSON.stringify({...assessment,evidence:assessment.evidence.map((e,i)=>i===0?{...e,checkId:'check-9999'}:e)})+'\n');
   run(['arc','show',a],false);
-  return {arc:keys(arc,['arcId','criteria','idealState','vision']),plan:keys(plan,['arcId','loopId','turnId','goal','hypothesis','falsifier','checks']),baselineRev,correctedRev,failed:stableReceipt(failed),incomplete:stableReceipt(incomplete),satisfied:stableReceipt(satisfied),choice:keys(choice,['decision','reason']),acceptedChoice:keys(acceptedChoice,['decision','reason']),verdict:assessment.verdict,linkedCriteria:assessment.evidence.map(e=>keys(e,['criterionId','arcId','loopId','turnId','runId','checkId'])),progress:final.progress,confirmedCondition:confirmed.id,untouchedCondition:final.vision.criteria.find(x=>x.id==='ISC-2').id,lineage:lineage.contributions.map(c=>keys(c,['arcId','localCriterionId','visionCriterionId'])).sort((x,y)=>x.localCriterionId.localeCompare(y.localCriterionId))};
+  return {arc:keys(arc,['arcId','criteria','idealState','vision']),plan:keys(plan,['arcId','loopId','turnId','goal','hypothesis','falsifier','checks']),baselineRev,correctedRev,failed:stableReceipt(failed),incomplete:stableReceipt(incomplete),satisfied:stableReceipt(satisfied),choice:keys(choice,['decision','reason']),acceptedChoice:keys(acceptedChoice,['decision','reason']),verdict:assessment.verdict,linkedCriteria:assessment.evidence.map(e=>keys(e,['criterionId','arcId','loopId','turnId','runId','checkId'])),progress:final.progress,confirmedCondition:confirmed.id,untouchedCondition:final.vision.criteria.find(x=>x.id==='ISC-3').id,lineage:lineage.contributions.map(c=>keys(c,['arcId','localCriterionId','visionCriterionId'])).sort((x,y)=>x.localCriterionId.localeCompare(y.localCriterionId))};
 }
-test('real product recipient failure and correction through native Arc lifecycle',()=>{
+test('real product Arc preserves pinned Vision after an independent condition changes',()=>{
   const left=exercise(reference,mkdtempSync(join(tmpdir(),'reference-arc-')));
   const right=exercise(candidate,mkdtempSync(join(tmpdir(),'blood-arc-')));
   assert.deepEqual(right,left);

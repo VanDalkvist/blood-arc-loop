@@ -1,0 +1,46 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "88a763e89938d60b73ab1072f6e1f1efe08ccaca3fbb3d3c25860474ddeb8512",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0001",
+      "observed": "Actual candidate and pinned reference initialized Vision, bound Arc criteria, froze question and falsifiable Turn ahead of source change, and preserved equal intent projections and original record hashes.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0002",
+      "observed": "Actual failing release report returned addressed negative facts; repeated identical return preserved hashes, ambiguity, wrong revision, unknown check and unsupported selector rejected. Historical instrument and mutation refusal independently verified.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0003",
+      "observed": "Actual separate source revision corrects missing failedChecks; actual recipient asserts both conditions pass, and original negative Run and choice remain readable and unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0004",
+      "observed": "Failed and incomplete samples cannot reach; only complete supporting checks reach after previously rejected mixed evidence. Tampered assessment check now rejected on native read.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0005",
+      "observed": "Actual process-by-process scenario leaves linked pending Vision review after reached, rejects unlinked and stale base review, confirms only linked criterion, retains other unconfirmed, exact repeat is idempotent and prior Vision unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617719508",
+      "id": "check-0006",
+      "observed": "Actual native Blood 0.0.21 compiled and passed both end-to-end fixture tests and native unit tests; independent exact source/native ELF replay passed 136 commands. Native direct Linux CLI scope; no Node fallback, measurement tools and install delivery remain later.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
