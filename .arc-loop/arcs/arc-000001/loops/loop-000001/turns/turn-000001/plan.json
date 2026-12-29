@@ -1,0 +1,31 @@
+{
+  "alternative": "Native Blood tooling cannot represent some material contract or record-integrity guarantee, or the candidate can display a plausible current Vision while corrupting prior intention, allowing stale writes or incorrectly carrying unverified criteria forward. A larger compatibility or product design decision would then be needed before expanding the rewrite.",
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "Native Blood record/show creates a realistic initial unconfirmed Vision with the same meaning, criteria, milestone and progress as the reference; current and historical readback is verified from persistent files.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Authorized direction revision, criterion addition/replacement/archive and applicable milestone change produce the intended new versions; exact prior versions, permanent criterion IDs/probes, original decisions and lineage stay visible and unchanged.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Repeated identical requests are safely resolved; stale parent, invalid or inconsistent condition changes, and unproven confirmation are visibly rejected or bounded with no unauthorized new version, lost data or false reached count.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "A developer/agent can inspect and use the whole stated Vision lifecycle through the actual native Blood candidate, with pin/command/source receipts, reference comparison, no hidden Node execution and no manual record editing; any unsupported interface is explicitly identified.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "The candidate cannot execute in Blood, requires a hidden Node invocation or extra manual bookkeeping, loses/rewrites original criterion or version history, applies a stale or invalid mutation, invents progress or changes the intended semantics from the native comparison. A green build by itself is insufficient.",
+  "goal": "Make the entire Vision lifecycle usable from the native Blood product foundation, with versioned direction, explicit criteria and reliable history instead of manually editing the project records.",
+  "hypothesis": "Blood's available standard facilities plus a focused native composition can deliver this entire Vision workflow while keeping one validated versioned representation, exact history and explicit errors. A developer can evolve the idea naturally through the candidate interface, with no handwritten native record edits or hidden reference execution.",
+  "intervention": "Build and execute the Vision slice through official version-specific Blood capabilities first. In a separate synthetic test project, use the same meaningful incomplete migration intention and operation sequence in the existing Arc Loop reference and candidate: record initial Vision and inspect current; revise ideal state; add an independently testable condition; replace/archive obsolete condition with explicit reason/milestone; read exact historical versions and criterion lineage; exercise stale parent, repeated identical intention and invalid input; inspect all resulting actual state/receipts. Pin source/toolchain and compare product semantics, exact record contract and history. No manual creation/editing of native evidence and no reuse of historical fake confirmation. Keep component boundaries owner-local and testable; choose implementation mechanisms after reading official Blood sources and demonstrating actual gaps.",
+  "loopId": "loop-000001",
+  "loopSha256": "9fc73a3bff87da1c6dcde19b6d62f5271fad114f846726b255d14cb0270a08bc",
+  "observation": "Actual Arc Loop 0.41.1 Vision lifecycle uses native record/show/change with checked parent version/digest, immutable existing criterion/probe, explicit addition/archive/replacement and source-owned versioned records. The migration repo has four real Vision versions created through this interface. The Blood implementation is not built; capability and cost are unknown.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

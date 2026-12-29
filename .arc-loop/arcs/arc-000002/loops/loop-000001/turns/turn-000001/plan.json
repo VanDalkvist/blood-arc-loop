@@ -1,0 +1,39 @@
+{
+  "alternative": "A candidate might successfully execute commands while confusing product/measurement outcomes, replacing negative history, accepting an unmatched or incomplete return, prematurely marking reached or losing the pending Vision confirmation after interruption; it may require compensating Node execution/manual state edits.",
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Actual Blood lifecycle starts from the same native Vision and records the intended Arc, local criteria and exact Vision contributions, then the Loop question and explicit Turn predictions/falsifier before running intervention; original commitments remain readable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "An actual failing product test returns a verifiable addressed negative Run with associated exact target/revision, observation and evidence; incomplete, mismatched and ambiguous returns do not become PASS; identical return does not silently duplicate the fact.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "A correction verified on actual recipient output yields a separately addressed positive Run (or new Turn when hypothesis changes), while prior negative evidence and reasons remain unchanged and verifiable; the decision follows observations, not command exit or build success.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Insufficient evidence does not produce reached; the final assessment cites sufficient PASS evidence for every local product criterion and all checks in supporting Runs, retaining negative history. The developer can inspect full provenance and why work is achieved/open/not reached.",
+      "id": "check-0004"
+    },
+    {
+      "criterion": "After reached, the applicable current Vision condition is reviewed against exact evidence; an interruption preserves the pending conclusion and exact repeated review does not duplicate confirmation. Unconfirmed conditions and prior Vision versions remain intact; no broad automatic pass.",
+      "id": "check-0005"
+    },
+    {
+      "criterion": "The whole scoped workflow executes natively in Blood using the documented agent-facing interface on a supported environment, with actual source/test receipts and same scenario reference; no hidden Node core, invented records or extra manual owner action. Unverified capabilities remain clearly separate.",
+      "id": "check-0006"
+    }
+  ],
+  "falsifier": "Any accepted false reach or confirmed Vision from insufficient/unlinked evidence, mutable or missing negative history, misassigned/unsupported observation, hidden retry of an uncertain external result, lost pending Vision review, manual internal-record compensation, or non-native claimed execution invalidates the relevant product criterion. Mere command or build success is not a migration result.",
+  "goal": "Deliver the end-to-end agent product journey in Blood: from a recorded Vision and Arc promise through question, prediction, actual addressed observations and decision to a supported whole-Arc assessment and the applicable linked Vision review.",
+  "hypothesis": "Once the Vision lifecycle is available, a native Blood implementation can let an agent perform the complete development workflow on a real product change, with source-addressed facts, correct decision boundaries and automatic discoverability of linked pending Vision review, without requiring the developer or agent to reconstruct bookkeeping manually. Product-level behavior is preserved even across a negative attempt and subsequent correction.",
+  "intervention": "After Arc 01 foundation is demonstrated, implement owner-local native Blood Arc workflow using the appropriate documented native facilities. Use one real small developer CLI product task with a deterministic test of the recipient outcome (machine-readable JSON report includes required fields; reproduce an actual missing-field failure, correct it and retest actual output). Create the project Vision through the native interface, freeze Arc contributions and one meaningful Loop question and Turn before intervention, assign exact revision/target; record actual failed Run, distinct corrected Run or a justified new Turn if prediction changes, verify both, preserve decisions and compare the candidate's output and records with the same sequence on current Arc Loop. Exercise incomplete/mismatched/ambiguous observation and exact repeated return, and attempt an insufficient assessment before reaching. After sufficient evidence, assess; interrupt after reached before linked Vision review, reconstruct exact pending criterion, confirm only sufficiently evidenced current active condition or explicitly retain open/authority, verify same outcome on exact repeat. Keep real source receipts and no agent-authored fake test results; all reference and candidate source/toolchain identities recorded. Preserve the accepted Vision behavior in the same verification.",
+  "loopId": "loop-000001",
+  "loopSha256": "db4bf378d075190db79cfd684b54496f16c317a4f83999f4132de1c164cdbfdc",
+  "observation": "Actual upstream Arc Loop 0.41.1 has meaningful native CLI/MCP groups vision and arc, separate Arc promise/Loop question/Turn prediction/Run assignment–observations–result/decision/assessment, exact immutable addresses and explicit verify/compare/review. Arc 01 is the dependency for the Vision lifecycle, currently planned only. Upstream confirmed conditions for evidence, ambiguity, integrity and insufficient support are preservation obligations, not migrated evidence.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

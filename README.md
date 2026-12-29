@@ -8,4 +8,4 @@ Arc Loop lets a developer start from incomplete intent, evolve their Vision, dev
 
 [Current native Vision v4](.arc-loop/vision/versions/vision-000004/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
 
-**Status: 0/11 Vision criteria, first milestone 0/4.** Six large native arcs are declared. First migrate the Vision lifecycle, then the whole Arc lifecycle. Recovery, project tools, harness improvement/experience and history/analytics follow. No Blood implementation or acceptance evidence yet. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
+**Status: 0/11 Vision criteria, first milestone 0/4.** Six large native arcs are declared; the first two have actual native questions and predeclared Turn plans. First migrate the Vision lifecycle, then the whole Arc lifecycle. Recovery, project tools, harness improvement/experience and history/analytics follow. No Blood implementation or acceptance evidence yet. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.

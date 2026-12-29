@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000002",
+  "arcSha256": "4039dad19f7b9d1c226b85155965fda531b52153b71c06f8f6bd14eb25ba0c07",
+  "loopId": "loop-000001",
+  "question": "Can a developer let an agent carry an actual product change through the full Blood Arc Loop lifecycle, including negative evidence, corrected Run, justified assessment and Vision confirmation, while preserving the source-grounded current reference guarantees?",
+  "schemaVersion": 2
+}

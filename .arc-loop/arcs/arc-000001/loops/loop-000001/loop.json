@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000001",
+  "arcSha256": "d25861e4300543dc73c660cdf8ee6630c5adaedab04ba577b43b0640955165c5",
+  "loopId": "loop-000001",
+  "question": "Can a developer and agent use the Blood implementation to initialize an incomplete product Vision, evolve it through authorized changes, and reliably recover the current and historical intention with the same product semantics as Arc Loop 0.41.1?",
+  "schemaVersion": 2
+}

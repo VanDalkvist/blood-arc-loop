@@ -15,7 +15,12 @@ The goal is the actual Arc Loop rewrite on Blood. The current [Vision v4](../.ar
 
 ISC-9 is a continuing native delivery obligation for the scope affected. Its progress must not be interpreted as proving unimplemented capabilities or complete CLI/MCP parity. For each arc inspect the actual current reference guarantees and preserve those affected, rather than automatically importing reference confirmations or blanket-testing irrelevant criteria. Existing production Arc Loop is untouched.
 
-## First two product scenarios
+## First two product scenarios and native plans
+
+- **Arc 01:** [native Loop and Turn plan](../.arc-loop/arcs/arc-000001/loops/loop-000001/turns/turn-000001/plan.json), four prospective checks.
+- **Arc 02:** [native Loop and Turn plan](../.arc-loop/arcs/arc-000002/loops/loop-000001/turns/turn-000001/plan.json), six prospective checks.
+
+The native current instrument planned both questions (`prepare --moment planning`, then `arc plan`), with no active moment tools or project lessons discovered. These are frozen predictions, alternatives, falsifiers and checks; no assignment or Run has been created. Assign only an actual selected target and exact implementation/source revision before measurement or dispatch; do not generate a dummy result for the exposition.
 
 **Arc 01:** The owner begins with the explicit intention “rewrite Arc Loop on Blood,” records a first Vision before knowing every capability, then deliberately expands the understanding. A working Blood implementation must let an agent initialize and inspect current/historical Vision, make a revision through the authorized native interface, preserve the original criteria and decision history, reject a stale or invalid mutation, and display unconfirmed conditions honestly. Example primary evidence will be actual reference and candidate records and native operation responses. No historical records manufactured by hand.
 
