@@ -1,0 +1,10 @@
+CI run https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52612527282, assigned revision 6e7356a, execution checkout b713df0.
+Native compiler rejected the candidate before behavior tests. Exact selected primary diagnostic:
+2026-12-29T20:59:33.7627360Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T20:59:33.7785057Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T20:59:34.5681039Z [access] rejected moved_read_param: cannot move out of read parameter `code`; parameter 2 is a read borrow; its value is moved into an owned result here — write `move` on that parameter, or `.clone()` it (arc_loop_blood:arc_loop_blood.ensure) at modules/vision/model.blood:68:56 (expr 5)
+2026-12-29T20:59:34.5682772Z   --> modules/vision/model.blood:68:56
+2026-12-29T20:59:34.5684212Z 68 |     if !condition { fail VisionFailure.Invalid { code: code } }
+2026-12-29T20:59:34.5685053Z   hint: change parameter `code` to `move code: T` (and pass `move` at call sites), or pass `code.clone()` here
+2026-12-29T20:59:34.5685946Z error: 1 definition(s) refused
+2026-12-29T20:59:34.5992449Z ##[error]Process completed with exit code 1.

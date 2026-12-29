@@ -65,7 +65,7 @@ pub struct Projection { pub milestone_progress: Progress, pub progress: Progress
 @derive(std.Show)
 pub enum VisionFailure { Invalid { code: str } }
 pub fn ensure(condition: bool, code: str) fails { VisionFailure } {
-    if !condition { fail VisionFailure.Invalid { code: code } }
+    if !condition { fail VisionFailure.Invalid { code: code.clone() } }
 }
 pub fn nonempty(s: str) -> bool { !s.trim().is_empty() }
 pub fn numeric_identifier(s: str, prefix: str, size: u64) -> bool {
