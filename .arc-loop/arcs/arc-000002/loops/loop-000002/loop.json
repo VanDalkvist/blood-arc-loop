@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000002",
+  "arcSha256": "4039dad19f7b9d1c226b85155965fda531b52153b71c06f8f6bd14eb25ba0c07",
+  "loopId": "loop-000002",
+  "question": "Do invalid new plans and malformed stored assessments refuse without false reach, while a complete positive Run may cite separate negative history?",
+  "schemaVersion": 2
+}

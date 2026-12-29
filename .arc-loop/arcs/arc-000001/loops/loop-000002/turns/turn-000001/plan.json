@@ -1,0 +1,23 @@
+{
+  "alternative": "Blank reason silently removes confirmation or rejecting this case corrupts existing history.",
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "Exact invalid blank/whitespace reason revocation rejects with unchanged Vision bytes; valid reasoned revocation works.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native candidate/reference Vision lifecycle regression and independent review confirm unchanged historical integrity.",
+      "id": "check-0002"
+    }
+  ],
+  "falsifier": "Blank revoke accepted, history mutation on refusal, legitimate revoke or prior workflow regression.",
+  "goal": "Preserve justified Vision revocation and prior immutable records.",
+  "hypothesis": "Validate nonempty reason suffix at admission before write, retaining historical read semantics and normal reasoned revoke.",
+  "intervention": "Reproduce reference and candidate on isolated confirmed Vision; compare rejection and complete file bytes, then exercise actual valid revoke and prior accepted Vision tests.",
+  "loopId": "loop-000002",
+  "loopSha256": "33abc7a71b244837e7928db973b12f58dde9db4e08d597b7395a3d559beb6dcf",
+  "observation": "Independent reference audit found next-version explicit blank revocation reason is refused without writes; native candidate source admitted the prefix without substantive content.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

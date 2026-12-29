@@ -1,0 +1,31 @@
+{
+  "alternative": "Rejected plans leave orphan history; malformed assessment appears reached; legitimate complete positive proof cannot preserve earlier negative citation; incomplete positive evidence reaches.",
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Blank new-plan check rejects without any new Loop/Turn paths; valid plan still works.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Malformed persisted assessment schema/version/verdict/summary/evidence rejects before false reach; real historical legitimate assessment reads unchanged.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Complete positive proof can cite separate negative historical Run; all positive supporting Runs and local criteria remain complete; incomplete/pooling controls still reject.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Actual native candidate/reference foundation tests and independent exact replay confirm no unrelated regression.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Mutation on rejected plan, malformed stored assessment read as reached, missed valid negative citation, incomplete or mixed positive proof wrongly accepted, regression of prior product journey.",
+  "goal": "Preserve native Arc admission and explicit evidence semantics under independently discovered controls.",
+  "hypothesis": "Validate all check texts before any new Loop write, enforce strict assessment record shape on read, and distinguish positive supporting Runs from negative citations while retaining complete positive coverage.",
+  "intervention": "Reproduce paired controls, then correct native source and run full existing Arc fixture plus six negative controls and positive cited-history acceptance.",
+  "loopId": "loop-000002",
+  "loopSha256": "b31f3ec8cc64fb6c7c15862d943eb12f11984e0712e15dfd1376c50bc381cad3",
+  "observation": "Reference audit reproduced blank-check plan no-write rejection, rigorous assessment shape validation and allowance for separate negative citations alongside complete positive proof; old Blood candidate diverged.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
