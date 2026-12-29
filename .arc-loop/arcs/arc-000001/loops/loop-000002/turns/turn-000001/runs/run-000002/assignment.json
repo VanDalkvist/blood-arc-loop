@@ -1,0 +1,23 @@
+{
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "Exact invalid blank/whitespace reason revocation rejects with unchanged Vision bytes; valid reasoned revocation works.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native candidate/reference Vision lifecycle regression and independent review confirm unchanged historical integrity.",
+      "id": "check-0002"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "bcfc2768a353ded54a77178a6355e9ed93200fbddf5b1d0695cee5b1f1b4d49b",
+  "revision": "c60f52982c055910e550e96b927afe643a817a15",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "Corrected native foundation independent regression and original product journey",
+  "turnId": "turn-000001"
+}

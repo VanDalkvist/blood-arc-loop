@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Blank new-plan check rejects without any new Loop/Turn paths; valid plan still works.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Malformed persisted assessment schema/version/verdict/summary/evidence rejects before false reach; real historical legitimate assessment reads unchanged.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Complete positive proof can cite separate negative historical Run; all positive supporting Runs and local criteria remain complete; incomplete/pooling controls still reject.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Actual native candidate/reference foundation tests and independent exact replay confirm no unrelated regression.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "2ef02d329b3928b79e6d3255270a1ccd3eba2277fdf1a3ffa17c77eea3765879",
+  "revision": "c60f52982c055910e550e96b927afe643a817a15",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "Corrected native foundation independent regression and original product journey",
+  "turnId": "turn-000001"
+}
