@@ -1,0 +1,51 @@
+{
+  "arcId": "arc-000002",
+  "conditionSha256": "24670566f3541fa4f53ed64eb1c946c8a53b70768c37c73a77e68d4597c18c00",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0005",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0005",
+        "observed": "After failed Run, independent ISC-2 replaced by ISC-3 in Vision v2 while original v1 Arc link and failed evidence remained readable. After reached, fresh process pending ISC-1, review against exact current v2 creates v3 only confirming linked ISC-1; ISC3 remains unconfirmed, repeat idempotent and prior records unchanged.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000003",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+        "id": "check-0003",
+        "observed": "Native/reference explicit open owner authority with empty evidence accepted, visible question preserved; previous reached proof remains readable.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "ac0799dea3bb21b2faac6c7556d45c7b6251fb6b5a76e1caa1004665f2e779df",
+  "outcome": "retain",
+  "previousVerification": "Arc 2 decision-000001, Run 3 check 5. Fixture Vision v1 to v2 replaces unrelated ISC-2 with ISC-3; v3 confirms only linked ISC-1, untouched ISC-3 remains unconfirmed, exact repeat idempotent and prior records immutable. Independent exact fixture replay passed.",
+  "reason": "The existing scoped confirmation is preserved by independently verified native foundation correction evidence. Remaining full delivery, tools and recovery scope stays separately open.",
+  "reviewId": "review-727057",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+    "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d"
+  ],
+  "sequence": 9,
+  "visionBase": {
+    "sha256": "544241170df2205fc059fbfd17cda200eccd7bc491781194d9f8f3fdb698395c",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-6"
+}

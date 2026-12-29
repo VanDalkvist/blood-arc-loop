@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "51f3837bdc193db40bb2b0d166d84057e1bb683c9fc774fe506e6d41d44372c8",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+      "id": "check-0001",
+      "observed": "Exact corrected native/reference both replay identical Arc and Turn without changed records; changed falsifier creates second distinct Turn.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+      "id": "check-0002",
+      "observed": "Independent actual corrected probe confirms ambiguous unaddressed old FAIL rejects exit2 with unchanged hashes and wrong Run result absent; explicit addressed behavior preserved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+      "id": "check-0003",
+      "observed": "Native/reference explicit open owner authority with empty evidence accepted, visible question preserved; previous reached proof remains readable.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+      "id": "check-0004",
+      "observed": "Exact corrected source and actual native ELF independently validated; all four native/reference fixtures passed, including genuine separate negative/positive assessment and immutable records. CI succeeded.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,66 @@
+{
+  "arcId": "arc-000002",
+  "conditionSha256": "f61695a5e612a3559305cc3a034d3fb00c24fe6ea828d6a4fb1e2233a03526c5",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0006",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0006",
+        "observed": "Actual native Blood 0.0.21 compiled, two native unit tests and both reference/native end-to-end fixture tests passed. Independent exact delta fixture replay 44 reference +44 Blood commands passed, on same reviewed native ELF. Linux addressed CLI only, broader MCP/install/other capabilities explicitly open.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+        "id": "check-0004",
+        "observed": "Actual corrected CI and independent source-bound fresh replay all three fixture tests passed; independent prior seven findings closed. Fresh separate follow-up remains explicit.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000003",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+        "id": "check-0004",
+        "observed": "Exact corrected source and actual native ELF independently validated; all four native/reference fixtures passed, including genuine separate negative/positive assessment and immutable records. CI succeeded.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "dd7c90ff213a7b1d6dd65f45e329561ebdfd29a580ca465f6377455f8ff9276a",
+  "outcome": "retain",
+  "previousVerification": "Arc 1 decision-000001 Run 5 and Arc 2 decision-000001 Run 3: CI and independent native ELF replay against Arc Loop 0.41.1; actual Blood 0.0.21 compilation, direct native executable receipt, no hidden Node core/manual record compensation. Current native Linux addressed CLI only; ISC-12/13 and remaining arcs stay unconfirmed.",
+  "reason": "The existing scoped confirmation is preserved by independently verified native foundation correction evidence. Remaining full delivery, tools and recovery scope stays separately open.",
+  "reviewId": "review-275349",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+    "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+    "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6"
+  ],
+  "sequence": 10,
+  "visionBase": {
+    "sha256": "544241170df2205fc059fbfd17cda200eccd7bc491781194d9f8f3fdb698395c",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-9"
+}

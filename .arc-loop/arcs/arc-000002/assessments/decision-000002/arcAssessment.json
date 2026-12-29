@@ -1,0 +1,135 @@
+{
+  "arcId": "arc-000002",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0004",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0005",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0006",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0002",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0004",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000002",
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000003",
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000003",
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0003",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000003",
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0004",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000003",
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Previously reached native Arc product journey reinforced by two independently verified corrective Turns. Exact retry, distinct predictions, no silent wrong assignment, strict assessment read and legitimate negative citations are verified; all prior decisions and evidence remain immutable. Explicit owner authority is represented as open without false reach.",
+  "verdict": "reached"
+}

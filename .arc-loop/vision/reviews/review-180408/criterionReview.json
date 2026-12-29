@@ -1,0 +1,150 @@
+{
+  "arcId": "arc-000002",
+  "conditionSha256": "575417ff8845213d4db1801bfccc68cfde4e3ad92471504e45bb6ff602c2c159",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0001",
+        "observed": "Actual reference/Blood initialized same Vision, froze Arc contributions, Loop question and Turn prediction before source intervention; original Arc remained pinned to v1 after independent condition replacement.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+        "id": "check-0001",
+        "observed": "Blank new-plan check now rejects with unchanged paths in both actual native/reference candidate.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000003",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+        "id": "check-0001",
+        "observed": "Exact corrected native/reference both replay identical Arc and Turn without changed records; changed falsifier creates second distinct Turn.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0002",
+        "observed": "Actual recipient failure in Git revision 0d07342 returns addressed negative facts (false readiness output lacks actionable failedChecks despite exit 0); ambiguity, invalid check/revision/selector and conflicting replay refuse without mutation.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000003",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52623443063",
+        "id": "check-0002",
+        "observed": "Independent actual corrected probe confirms ambiguous unaddressed old FAIL rejects exit2 with unchanged hashes and wrong Run result absent; explicit addressed behavior preserved.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0003",
+        "observed": "Actual corrected Git revision 41193f7 emits readiness and actionable reasons; both recipient assertions pass, separate positive Run and decision retained and prior negative Run unchanged; unrelated Vision replacement does not rewrite Arc or evidence.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0004",
+        "observed": "Insufficient, incomplete and mixed supporting samples refuse reached. Complete corrected Run evidence establishes reached; actual tampered assessment check refused on read.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+        "id": "check-0002",
+        "observed": "All four malformed assessment records now refuse on native and reference reads; restored genuine historical assessment reads unchanged.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+        "id": "check-0003",
+        "observed": "Both actual engines accept complete positive supporting Run with separate negative citation, preserving both; original fixture incomplete/mixed positive rejection remains passing.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "9b129dda95b58dcf8c335ed12f243c35645caa9988c15b920034150ef5433199",
+  "outcome": "retain",
+  "previousVerification": "Arc 2 decision-000001, Run 3 (checks 1–4), GitHub workflow 52618254639 and independently replayed native executable. Product recipient genuinely fails then passes both required checks.",
+  "reason": "The existing scoped confirmation is preserved by independently verified native foundation correction evidence. Remaining full delivery, tools and recovery scope stays separately open.",
+  "reviewId": "review-180408",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+    "dc33ab9c68deb3dd4fae477fc30320c60550ff23dcb27e77e91c07cb5e61a92d",
+    "f5aae1895c18afab654c8169b9dce9017885211ca5eeae6e0aa586eceb302ef6"
+  ],
+  "sequence": 8,
+  "visionBase": {
+    "sha256": "544241170df2205fc059fbfd17cda200eccd7bc491781194d9f8f3fdb698395c",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-5"
+}
