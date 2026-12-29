@@ -1,32 +1,36 @@
-# Which Arc Loop capability should the Blood experiment start with?
+# Rewrite Arc Loop on Blood, through product arcs
 
-We want to learn whether an alternative implementation can deliver a real part of the harness's developer and agent value. A rewrite is not a goal. Compare one meaningful workflow against the existing CLI, keep production untouched, and expand only when the evidence warrants it.
+## Origin and scope
 
-## Alternatives
+The initial intention was to rewrite Arc Loop in Blood. The first Vision framed an experiment around development continuity. Owner feedback clarified that the whole intended product is the Blood-based harness; recovery is one valuable slice of it. [Vision v2](../.arc-loop/vision/versions/vision-000002/vision.json) records the broader direction, carries the four original conditions forward unchanged, and adds five new unconfirmed product conditions. [Vision v1](../.arc-loop/vision/versions/vision-000001/vision.json) remains readable with its original digest and decisions.
 
-| Product slice | Agent or developer outcome | Fit for first experiment |
-|---|---|---|
-| Cold resume: existing `prepare` + `arc show` | Returning agent recovers the current intent, prior failure, and exact pending subject without relying on chat memory. | Strong: core day-to-day value, read-only, real native records, observable end-to-end. |
-| Completion: `arc assess` + `vision review` | Developer sees an achieved Arc's exact evidence reflected in current Vision without manual duplication. | Strong value, but larger state mutation, immutable records and authority boundaries make it a costlier first candidate. |
-| Comparative progress: `history case` / `history compare` | Developer reconstructs outcomes and historical differences between multiple arcs. | Useful, but less direct evidence of the primary agent continuation behavior; depends on several completed histories. |
+**Product reference:** existing Arc Loop 0.41.1 at `99829d16b4115b3d5a0a3b240bfb08e063fcb6d3`. Its [native Vision v46](https://github.com/VanDalkvist/arc-loop/blob/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3/.arc-loop/vision/versions/vision-000046/vision.json) describes the actual product outcomes, and [the native skill](https://github.com/VanDalkvist/arc-loop/blob/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3/src/skills/arc-loop/SKILL.md) describes the operating path. The current CLI/MCP supports orientation, Arc creation/planning/assignment/observation/assessment, Vision history/review, discovery and application of project tools, project memory and read-only history projections. Confirmed upstream ISC are historical evidence for the existing implementation only. Their guarantees are preservation obligations wherever affected by a new capability; the Blood rewrite begins unconfirmed.
 
-## Proposed first slice: cold resume
+## Proposed product arcs
 
-**Job:** When an agent returns to a partially completed engineering task without conversation history, I want it to recover the intended outcome and the evidence already collected so I can continue without repeating the brief or losing work.
+These are candidates for the owner to review; no Arc records or new implementation have been started.
 
-**Realistic scenario:** the reference project has a current Vision, a completed prior Arc, an open Arc with one failed prediction, and a pending assignment. The new agent gets the work directory and a literal task query. It must distinguish current purpose from prior work, expose the failed attempt and missing return, and recover the exact next valid action.
+| Product arc | What changes for the developer or agent | Local ISC | Actual product reference |
+|---|---|---|---|
+| **1. Recover and continue** (proposed first) | An interrupted agent returns to an existing project, locates the relevant current intention/Arc, sees failed work and the exact still-pending measurement, and chooses the justified next action without the developer re-explaining anything. | 1–4; native-delivery boundary 9 | Upstream ISC-12, 14, 17, 18, 30, 43 and 52 (confirmed); 16 remains open. |
+| **2. Work from intent to measured result** | The developer specifies an intended outcome; the Blood harness lets the agent form a distinct promise, choose a question and falsifiable prediction, record real negative and positive observations, and assess only sufficient evidence. | 5; preservation 2, 6, 9 as affected | Upstream ISC-1, 2, 3, 14, 22, 28, 42, 43, 45, 59 (confirmed); 4, 21, 53 remain open. |
+| **3. Evolve Vision and understand progress** | The developer sees which exact parts of Vision were implemented, changes direction while retaining earlier promises, and can trace historical differences to the facts that justify them. | 6, 8; native-delivery boundary 9 | Upstream ISC-14, 27, 37, 57, 58, 59 (confirmed); 26, 29, 35 remain open. |
+| **4. Apply the project's own means of work** | The agent discovers and uses an available project-owned guide, sensor or gate at the right moment, can retain and reuse learning, and keeps historical observations readable when tools change. | 7; preservation 8, 9 as affected | Upstream ISC-8, 9, 10, 23, 39, 50, 51, 52, 55, 56 (confirmed); 5, 25, 46–49, 53, 54, 60 remain open. |
 
-The native Arc Loop CLI (`prepare`, then addressed `arc show` as appropriate) is the comparison oracle. Create the synthetic project through ordinary native commands; do not hand-author fake history. A candidate may implement the selected read-only slice using Blood's built-in JSON, filesystem, result types and CLI tooling. Do not recreate the whole tool, mutate upstream or invent an agent policy. A candidate that cannot deliver the observable meaning should be rejected or revised; only after parity is there a reason to compare performance.
+ISC-9 is a cross-cutting condition: a claimed Blood capability must actually execute in the Blood implementation, through the agreed agent interface, without silent use of the original TypeScript implementation or extra owner bookkeeping. Preserve earlier outcomes when future work can disturb them, and confirm only the exact affected current criterion. The table is a first prioritization, not proof of the complete product or a task checklist to run indiscriminately.
 
-### Observable acceptance
+## First arc to play out: Recover and continue
 
-1. With the same task and snapshot, the output recalls the current Vision and the relevant Arc promise/criteria while keeping unrelated Arc status distinct.
-2. The output exposes the recorded failed hypothesis and actual Run result, the still-pending assignment's precise address and missing evidence; it does not mark them completed.
-3. An agent can choose the same next valid native action from the output, including not repeating a potentially completed operation. An optional suggestion never grants authority.
-4. The path is read-only and uses a reproducible snapshot and explicit reference/candidate versions. The developer does not need to reconstruct state manually or add agent steps.
+**Product outcome.** A returning agent carrying out a real engineering change can start working with the Blood implementation, find the actual unfinished work and decide the next action using the project records without depending on the prior conversation. The developer's original brief survives changing the harness implementation.
 
-The first checkpoint is the Vision review. No implementation or test results have been produced for this product slice.
+**Realistic input.** Create one synthetic project through ordinary native Arc Loop commands. It has a versioned Vision, a completed prior Arc, an open Arc with a previous failed prediction and a pending assigned Run. Give an independent cold agent the same literal task and project snapshot on each path. The current Arc Loop's `prepare` and addressed `arc show` are concrete reference operations, but the promise is the developer/agent experience, not a requirement to duplicate the reference's internal structure.
 
-## Primary reference
+**Question to answer during the arc:** can a native Blood representation of the selected recovery experience let a returning agent continue the same actual work with the same known evidence and explicit unknowns? Start with official Blood facilities; decide design and scope after checking the real native capabilities. Reject an approach if it makes a false completion or repeats a potentially completed operation. Do not copy the whole old implementation just to imitate command names.
 
-[Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1); the current native skill documents `prepare`, `arc show`, `arc assign/observe`, and `vision review` as distinct operations. [Blood official source](https://github.com/anomalyco/blood) is a possible implementation toolchain; its pre-alpha status and version-specific behavior must be assessed, not assumed.
+**What would demonstrate the arc:** the cold agent recognizes the same current Vision and relevant promise, reports the prior failed hypothesis and its evidence and exact pending assignment, chooses the same justified continuation with no additional human step, and preserves the original project snapshot. Primary candidate execution and reference evidence are retained. The next arcs build other capabilities rather than treating this one as the complete rewrite.
+
+**Why first:** it makes a useful part of the future Blood harness executable without introducing a second write path or rewriting the evidence protocol prematurely. It addresses a real day-to-day developer need, works from actual Arc Loop artifacts, and gives a strong falsifiable comparison. It is not a benchmark, parser demo or substitute for the wider product.
+
+## Boundaries
+
+Blood's compiler/library capability, exact agent interface, delivery constraints and performance remain unverified. The product reference's existing open criteria are not silently converted into reached claims. Only after a capability meets its observed product promise may the developer evaluate benefits of a Blood implementation. The actual production Arc Loop repository is untouched.
