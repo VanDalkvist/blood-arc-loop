@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000003",
+  "checks": [
+    {
+      "criterion": "Native read-only preparation exposes current Vision and relevant promise/criteria from literal task, distinguishes unrelated completed work and no match.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact failed hypotheses/receipts, pending assignment address and missing checks, pending Vision review and stale/historical boundaries remain recoverable.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Cold executor independently selects justified continuation using native output without prior chat, forced ID, owner restatement or automatic uncertain repeat; record hashes unchanged.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Pinned reference and actual compiled Blood recover same scoped project and meaningful continuation, with explicit provenance/unknown and no hidden reference execution.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "99443aabc3961cd7550fdbd1a5a32296da1c5ff846b2a4e00db21c2c7824b30d",
+  "revision": "b771c7d20a2c0acaf6d2d474f5bb3b482d427b3b",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "Native Blood and exact reference 0.41.1 parity fixtures including independent controls",
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000006",
+  "checks": [
+    {
+      "criterion": "Vision snapshot comparison preserves added, archived, changed, confirmed, revoked and open criteria, denominators and actual review-to-observation proof.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Run samples preserve verified five outcomes, negative and incomplete results, deduplicated identities and exact provenance; tampering is explicit.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Case and comparison projections distinguish recorded capability/recipient result, contract/environment/sample, Git publication and unknown handoff/application/transfer.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Native Blood executes against chosen workspace and immutable revision without modifying evidence; results match the reference on representative synthetic scenarios, and unsupported states are explicit.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "271b8290a6124063a388cf07fbf4470dff13963ab3852040f591456f65afc8ac",
+  "revision": "b771c7d20a2c0acaf6d2d474f5bb3b482d427b3b",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "Native Blood and exact reference 0.41.1 parity fixtures including independent controls",
+  "turnId": "turn-000001"
+}
