@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000006",
+  "checks": [
+    {
+      "criterion": "Pinned/current linked criterion, current condition and exact review state/facts/reason match reference, including pending and changed conditions.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Recipient result and basis plus source-linked lessons retain exact evidence; transfer and observed application remain unknown unless supported.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Measurement lineage exposes one exact selection/contract fingerprint/check/tool identity and actual dispatch/response/measurement provenance without duplicate source counting.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Paired current and immutable Git source fixture demonstrates no mutation and no invented evidence.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000002",
+  "planSha256": "2a7c733aea4593b2273c4f201df013ac5e8c0ecf96a83601dc6f826ca74a4bb3",
+  "revision": "69b7b91d345a3c1bc564625baef762f89347bbdb",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "Corrected native history case and immutable evidence projection",
+  "turnId": "turn-000001"
+}

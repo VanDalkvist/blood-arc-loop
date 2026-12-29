@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000004",
+  "checks": [
+    {
+      "criterion": "Preflight admits exact valid declaration/contract and rejects malformed/unsafe path/schema/settings with no handler effects or authority change.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Owner add/disable/enable/archive; enabled role/purpose/moment discovery read-only and no handler invocation; distinct Guide/Sensor/Gate outputs never authorization, stale provider rejected.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Actual native computational measurement binds target/revision/contract fingerprint and check coverage; wrong target/coverage INCONCLUSIVE; changed/removed provider leaves immutable evidence and CONTRACT_UNAVAILABLE.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Native Blood host using documented owner-controlled provider boundary, synthetic independent provider and exact reference behavior/negative controls; no TS fallback; MCP out of scope until Arc7.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "a18d020c0585227070416692b9d87add5e45b7c05eb15a66435a8c09b9e76b80",
+  "revision": "69b7b91d345a3c1bc564625baef762f89347bbdb",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "Native owner-governed tool host and selected computational measurement",
+  "turnId": "turn-000001"
+}
