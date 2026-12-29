@@ -1,0 +1,32 @@
+CI run https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52613270535. Assigned source 47a82ae; execution checkout df6f0f2. Selected primary receipt:
+2026-12-29T21:03:44.2020006Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:03:44.2353524Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:03:44.9226201Z ok: check
+2026-12-29T21:03:53.7424387Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:03:54.9152228Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:04:10.3236230Z {"instrument":"reference","args":["vision","record"],"status":0,"diagnostic":""}
+2026-12-29T21:04:10.6129165Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:10.9088217Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:11.2094803Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:11.5106653Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:04:11.8073484Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:12.0950604Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:04:12.4018952Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:12.7066935Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.0054240Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.2991938Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3016575Z {"instrument":"blood","args":["vision","record"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3037736Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3060079Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3080773Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3120922Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"CONFLICT:vision\n"}
+2026-12-29T21:04:13.3137937Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3157504Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"DUPLICATE_VISION_CRITERION\n"}
+2026-12-29T21:04:13.3177939Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3198902Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3215636Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3233555Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:04:13.3258877Z ✔ actual reference and native Blood Vision lifecycle (3370.39642ms)
+2026-12-29T21:04:13.3339547Z ℹ pass 1
+2026-12-29T21:04:13.3339747Z ℹ fail 0
+The test asserts deep equality of five reference and candidate Vision projections including version, digest and progress. Native executable, reference tag, actual success/rejection sequence verified. Lineage/decision retrieval, complete invalid/unproven mutation suite and stronger record durability/immutability checks are not yet exercised; this is supporting evidence, not final Vision lifecycle acceptance.
