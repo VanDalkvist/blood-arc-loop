@@ -1,0 +1,39 @@
+{
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Actual Blood lifecycle starts from the same native Vision and records the intended Arc, local criteria and exact Vision contributions, then the Loop question and explicit Turn predictions/falsifier before running intervention; original commitments remain readable.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "An actual failing product test returns a verifiable addressed negative Run with associated exact target/revision, observation and evidence; incomplete, mismatched and ambiguous returns do not become PASS; identical return does not silently duplicate the fact.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "A correction verified on actual recipient output yields a separately addressed positive Run (or new Turn when hypothesis changes), while prior negative evidence and reasons remain unchanged and verifiable; the decision follows observations, not command exit or build success.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Insufficient evidence does not produce reached; the final assessment cites sufficient PASS evidence for every local product criterion and all checks in supporting Runs, retaining negative history. The developer can inspect full provenance and why work is achieved/open/not reached.",
+      "id": "check-0004"
+    },
+    {
+      "criterion": "After reached, the applicable current Vision condition is reviewed against exact evidence; an interruption preserves the pending conclusion and exact repeated review does not duplicate confirmation. Unconfirmed conditions and prior Vision versions remain intact; no broad automatic pass.",
+      "id": "check-0005"
+    },
+    {
+      "criterion": "The whole scoped workflow executes natively in Blood using the documented agent-facing interface on a supported environment, with actual source/test receipts and same scenario reference; no hidden Node core, invented records or extra manual owner action. Unverified capabilities remain clearly separate.",
+      "id": "check-0006"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "0661309083bd41b4a725f91434eee2d1ebd3957577bec49d944169453af92394",
+  "revision": "400b677f9c8d75077133e83f3fb6479c2620d37f",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "Actual release-readiness recipient change, full native Arc lifecycle and linked Vision review",
+  "turnId": "turn-000001"
+}
