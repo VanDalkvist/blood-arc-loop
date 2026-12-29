@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000006",
+  "assignmentSha256": "6646ee05b78e589df496602822b0910c732476b1ff49bec39292068d7f5fcbbd",
+  "checks": [
+    {
+      "evidence": "docs/evidence/history-run-001.txt",
+      "id": "check-0001",
+      "observed": "Actual paired Vision snapshots reconstruct added, archived, changed, confirmed, revoked, open conditions and exact source chain; corrupted parent rejects.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/history-run-001.txt",
+      "id": "check-0002",
+      "observed": "Actual paired Run samples preserve five outcomes, pending and adverse states, deduplicated citations, distinct deliveries, integrity and invalid evidence controls.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/history-run-001.txt",
+      "id": "check-0003",
+      "observed": "Independent case probe found missing pinned/current linked-criterion review state, recipient proof and source lesson, missing structured selected contract evidence and duplicate plan provenance.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/history-run-001.txt",
+      "id": "check-0004",
+      "observed": "Actual matched native/reference selected workspace and immutable Git revision with unchanged records; unsupported and zero-sample conditions are explicit. CI remains unconfirmed.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

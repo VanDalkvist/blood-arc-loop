@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000003",
+  "conditionSha256": "3ffdf5cc2ad2d408fbb1661bb9f56144ea088c2f54c82ff23892a09d71a5c984",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/recovery-run-001.txt",
+        "id": "check-0003",
+        "observed": "Independent cold agent without identifiers selected retrieve actual corrected artifact, then exact addressed observe; no proof currently so wait, no repeat or mutation.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "a81f941a78a3406d990aa0abb1d8e9c9f4907823916237a7824b43355d7bdbfc",
+  "outcome": "confirm",
+  "reason": "Actual independently verified cold external-work recovery matches the current unchanged criterion in scoped native Linux CLI.",
+  "reviewId": "review-008036",
+  "schemaVersion": 1,
+  "seenResults": [
+    "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936"
+  ],
+  "sequence": 13,
+  "verification": "Independent cold agent without identifiers selected retrieve actual corrected artifact, then exact addressed observe; no proof currently so wait, no repeat or mutation. Evidence: docs/evidence/recovery-run-001.txt.",
+  "visionBase": {
+    "sha256": "e547e623dc36741550b4843af0d967d26ec0a247ba2cfd25fb63c0f812f7d0d8",
+    "version": "vision-000011"
+  },
+  "visionCriterionId": "ISC-3"
+}

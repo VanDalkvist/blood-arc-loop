@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000003",
+  "assignmentSha256": "4c5969cc696492c3b0ecd406ed075bebf028267aafe7d69a7ceafa8349fc0a2e",
+  "checks": [
+    {
+      "evidence": "docs/evidence/recovery-run-001.txt",
+      "id": "check-0001",
+      "observed": "Actual paired reference/native literal task resolves current Vision, relevant pinned promise, distinct unrelated reached work and explicit no-match.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/recovery-run-001.txt",
+      "id": "check-0002",
+      "observed": "Actual failed historical receipt, exact unresolved assignment and missing check, pending Vision review, current-v2/pinned-v1 distinction and Run-sourced lesson preserved.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/recovery-run-001.txt",
+      "id": "check-0003",
+      "observed": "Independent cold agent without identifiers selected retrieve actual corrected artifact, then exact addressed observe; no proof currently so wait, no repeat or mutation.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/recovery-run-001.txt",
+      "id": "check-0004",
+      "observed": "Exact source and actual compiled native ELF verified; paired recovery fixture and independent read-only hashes match reference. No hidden reference execution.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000003",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000003",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Scoped native cold external-work recovery independently demonstrated, with actual negative and pending records and source-linked lesson.",
+  "verdict": "reached"
+}

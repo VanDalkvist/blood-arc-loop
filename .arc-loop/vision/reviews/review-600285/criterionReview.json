@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000003",
+  "conditionSha256": "afa65b8a2f19a43241d0f68c2be4a40d5255b9e45c5afa47aa29cba473f95965",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/recovery-run-001.txt",
+        "id": "check-0002",
+        "observed": "Actual failed historical receipt, exact unresolved assignment and missing check, pending Vision review, current-v2/pinned-v1 distinction and Run-sourced lesson preserved.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "a3279eec58307ac07be791e4e60095bfcf5fdddb4e3a255ab2b981dc25d74ea1",
+  "outcome": "confirm",
+  "reason": "Actual independently verified cold external-work recovery matches the current unchanged criterion in scoped native Linux CLI.",
+  "reviewId": "review-600285",
+  "schemaVersion": 1,
+  "seenResults": [
+    "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936"
+  ],
+  "sequence": 12,
+  "verification": "Actual failed historical receipt, exact unresolved assignment and missing check, pending Vision review, current-v2/pinned-v1 distinction and Run-sourced lesson preserved. Evidence: docs/evidence/recovery-run-001.txt.",
+  "visionBase": {
+    "sha256": "f0e38b1147caba069d6187e84d94a06551b64d9eeda99c9136dbe4300e31879b",
+    "version": "vision-000010"
+  },
+  "visionCriterionId": "ISC-2"
+}

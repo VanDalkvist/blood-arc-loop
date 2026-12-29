@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000003",
+  "conditionSha256": "22383a1cbaf316e9a003475b248e4ca081b8b9f0394783ad765109306abcfc04",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/recovery-run-001.txt",
+        "id": "check-0004",
+        "observed": "Exact source and actual compiled native ELF verified; paired recovery fixture and independent read-only hashes match reference. No hidden reference execution.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "3bb27068ea728ac780a6021c1343023d5ca3fa52afb84f6576b593323f7ef990",
+  "outcome": "confirm",
+  "reason": "Actual independently verified cold external-work recovery matches the current unchanged criterion in scoped native Linux CLI.",
+  "reviewId": "review-773025",
+  "schemaVersion": 1,
+  "seenResults": [
+    "08c97bf1ced6a5f8803fc6ac386c3cf1fe8b477c3e561b9d2a3690572539d936"
+  ],
+  "sequence": 14,
+  "verification": "Exact source and actual compiled native ELF verified; paired recovery fixture and independent read-only hashes match reference. No hidden reference execution. Evidence: docs/evidence/recovery-run-001.txt.",
+  "visionBase": {
+    "sha256": "9d22cdc56587dbaeb7a801ba24ba221b60f398519c011e65abb69566a01499be",
+    "version": "vision-000012"
+  },
+  "visionCriterionId": "ISC-4"
+}

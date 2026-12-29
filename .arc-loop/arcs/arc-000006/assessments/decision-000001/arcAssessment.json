@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000006",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "e3d217077981baa827ce41846f2ad4ce22734431a9a6acb5f6046ee2255d54f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "e3d217077981baa827ce41846f2ad4ce22734431a9a6acb5f6046ee2255d54f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "e3d217077981baa827ce41846f2ad4ce22734431a9a6acb5f6046ee2255d54f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "e3d217077981baa827ce41846f2ad4ce22734431a9a6acb5f6046ee2255d54f5",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "History foundation works on paired fixtures, but independent case projection loses material linked criterion/recipient/lesson/measurement evidence; continue only this scope.",
+  "verdict": "open"
+}

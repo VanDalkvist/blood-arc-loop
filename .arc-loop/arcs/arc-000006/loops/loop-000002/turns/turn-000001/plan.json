@@ -1,0 +1,31 @@
+{
+  "alternative": "A reached local Arc appears to confirm current Vision or repeated source paths imply repeated use, while available evidence supporting recipient or lesson is missing.",
+  "arcId": "arc-000006",
+  "checks": [
+    {
+      "criterion": "Pinned/current linked criterion, current condition and exact review state/facts/reason match reference, including pending and changed conditions.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Recipient result and basis plus source-linked lessons retain exact evidence; transfer and observed application remain unknown unless supported.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Measurement lineage exposes one exact selection/contract fingerprint/check/tool identity and actual dispatch/response/measurement provenance without duplicate source counting.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Paired current and immutable Git source fixture demonstrates no mutation and no invented evidence.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Any pending/changed/confirmed criterion misrepresented, evidence source omitted or duplicated, historical invocation counted as present availability, or application/transfer inferred from mere records.",
+  "goal": "Make a historical case useful for a grounded product decision",
+  "hypothesis": "Reusing exact history record sources and structured identities can reconstruct the reference case distinctions without claiming application or transfer.",
+  "intervention": "Paired reference/native case fixtures on pending linked review, historic measurement and archived lesson, deduplicate exact selected contract evidence, compare current availability and past invocation, preserve unknowns/read-only integrity.",
+  "loopId": "loop-000002",
+  "loopSha256": "653d663778b330095989700e9d24807548338180ba9c95317aec840d0d55f599",
+  "observation": "Actual independent Run1 found native case lost current/pinned linked review and substantive recipient, lesson and selected contract provenance.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

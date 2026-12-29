@@ -6,14 +6,16 @@
 
 Arc Loop lets a developer start from incomplete intent, evolve their Vision, develop a product through meaningful Arc promises and let agents choose and test hypotheses. A rewrite needs to preserve this experience and the accumulated evidence. Every completed migration arc must show an actual working Blood capability and preserve the applicable existing behavior.
 
-[Current native Vision v9](.arc-loop/vision/versions/vision-000009/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order](docs/product-slice.md)
+[Current native Vision v13](.arc-loop/vision/versions/vision-000013/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order](docs/product-slice.md)
 
-**Status: 2 of 7 arcs reached; 4/13 Vision criteria confirmed; first foundation milestone 4/4.**
+**Status: 3 of 7 arcs reached; 8/13 Vision criteria confirmed; first foundation milestone 4/4.**
 
 - [Arc 1: Versioned Vision](.arc-loop/arcs/arc-000001/arc.json) — actual native Blood record/show/change, immutable history, criterion lineage, and addressed decisions. [Evidence](docs/evidence/vision-run-005.txt).
 - [Arc 2: Complete scoped Arc lifecycle](.arc-loop/arcs/arc-000002/arc.json) — create, plan, assign, observe, verify, decide, assess, and linked Vision review. Real recipient failure and correction, immutable negative evidence, independent criterion replacement, and exact review replay. [Evidence](docs/evidence/arc-run-003.txt).
 
-The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Both completed journeys execute in Blood 0.0.21, with successful native CI and independent reference replay. Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. The recovery, project tools, memory, history and delivery modules are in active development; their partial implementations and exploratory tests do not close their arcs. Scoped Linux addressed CLI only; complete recovery, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
+- [Arc 3: Cold external-work recovery](.arc-loop/arcs/arc-000003/arc.json) — actual returning agent reconstructs a relevant promise, a historical negative receipt and exact unresolved assignment, and chooses the next evidence-bound action. [Evidence](docs/evidence/recovery-run-001.txt).
+
+The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Three completed scoped journeys execute in Blood 0.0.21, with independent reference replay (foundation native CI succeeded; recovery CI is unconfirmed). Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. The project tools, memory, history and delivery modules are in active development; their partial implementations and exploratory tests do not close their arcs. Scoped Linux addressed CLI only; additional recovery modes, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
 
 ## Run the experiment
 
