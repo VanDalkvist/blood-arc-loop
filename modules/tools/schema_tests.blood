@@ -1,0 +1,30 @@
+namespace arc_loop_blood;
+
+test "native manifest editor metadata is admitted without fetch" {
+    let source=r#"{"$schema":"https://example.invalid/tool.schema.json","tools":[{"id":"guide","role":"guide","execution":"inferential","purpose":"Provide context","inputSchema":{"type":"object"},"entry":"./provider","export":"run"}]}"#
+    let manifest=std.json.decode<ToolManifest>(std.json.encode(tool_json(source)?))?
+    assert manifest.schema_hint==.Some("https://example.invalid/tool.schema.json")
+    assert manifest.tools.len()==1
+}
+test "native tool schema fails closed and validates recursive payload" {
+    let schema=tool_json(r##"{"type":"object","properties":{"items":{"type":"array","items":{"type":"integer"},"minItems":1},"mode":{"type":"string","enum":["read","write"]}},"required":["items","mode"],"additionalProperties":false}"##)?
+    assert tool_schema(schema,0)
+    assert tool_input_matches(schema,tool_json(r##"{"items":[1,2],"mode":"read"}"##)?)
+    assert !tool_input_matches(schema,tool_json(r##"{"items":[],"mode":"read"}"##)?)
+    assert !tool_input_matches(schema,tool_json(r##"{"items":[1],"mode":"unknown"}"##)?)
+    assert !tool_input_matches(schema,tool_json(r##"{"items":[1],"mode":"read","extra":false}"##)?)
+    assert !tool_schema(tool_json(r##"{"type":"object","unknown":true}"##)?,0)
+    assert !tool_unique_json(std.json.Value.parse(r##"{"x":1,"x":2}"##)?,0)
+}
+
+test "native shipped anchored patterns and local schema references" {
+    let schema=tool_json(r##"{"type":"object","properties":{"arc":{"type":"string","pattern":"^arc-[0-9]{6}$"},"signal":{"$ref":"#/$defs/signal"}},"required":["arc"],"additionalProperties":false,"$defs":{"signal":{"type":"object","properties":{"timing":{"type":"string","enum":["before-decision","unknown"]}},"additionalProperties":false}}}"##)?
+    assert tool_schema(schema,0)
+    assert tool_input_matches(schema,tool_json(r##"{"arc":"arc-000014","signal":{"timing":"unknown"}}"##)?)
+    assert !tool_input_matches(schema,tool_json(r##"{"arc":"arc-foo001","signal":{"timing":"unknown"}}"##)?)
+    assert !tool_input_matches(schema,tool_json(r##"{"arc":"arc-000014","signal":{"timing":"other"}}"##)?)
+    assert tool_pattern(r#"^(?:[0-9a-f]{2}|[0-9a-f]{3})$"#,"af9")==.Some(true)
+    assert tool_pattern(r#"^(?:[0-9a-f]{2}|[0-9a-f]{3})$"#,"x99")==.Some(false)
+    assert tool_pattern(r#"^a.*$"#,"abc") is .None
+    assert !tool_schema(tool_json(r##"{"type":"object","properties":{"x":{"$ref":"https://example.invalid/x"}}}"##)?,0)
+}

@@ -42,53 +42,111 @@ pub fn checked_address(arc:str,args:Vec<str>)->str fails {VisionFailure} {
     ensure(address.starts_with("$arc/"),"ARC_ADDRESS_MISMATCH")?
     address
 }
+pub fn prepare_dispatch(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let query:Option<str>=.None;let isc:Option<str>=.None;let moment:Option<str>=.None;let role:Option<str>=.None;let limit:u64=12;let offset:u64=0;let all_tools=false
+    let seen=Vec.new<str>();let i:u64=1
+    while i<args.len(){let key=args[i].clone();i+=1;ensure(!seen.contains(key),"INVALID_ARGUMENT")?;seen.push(key.clone())
+        if key=="--all-tools"{all_tools=true;continue}
+        ensure(i<args.len(),"INVALID_ARGUMENT")?
+        let value=args[i].clone();i+=1
+        match key {
+            "--query"=>{query=.Some(value)}, "--isc"=>{isc=.Some(value)}, "--moment"=>{moment=.Some(value)}, "--tool-role"=>{role=.Some(value)},
+            "--limit"=>{limit=std.num.parse_u64(value) catch {_=>fail VisionFailure.Invalid{code:"INVALID_PREPARE_PAGE"}}},
+            "--offset"=>{offset=std.num.parse_u64(value) catch {_=>fail VisionFailure.Invalid{code:"INVALID_PREPARE_PAGE"}}},
+            _=>fail VisionFailure.Invalid{code:"UNKNOWN_OPTION"}
+        }
+    }
+    recovery_prepare(query,isc,limit,offset,moment,role,all_tools)?
+}
+@derive(std.Json)
+pub struct ArcIndexResponse {pub arcs:Vec<ArcView>}
+pub fn native_arc_list(query:Option<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    if query is .Some(q){ensure(nonempty(q),"EMPTY_WORK_QUERY")?}
+    let rows=Vec.new<ArcView>()
+    for a in all_arcs()? {
+        let match_found=recovery_literal(a.ideal_state,query)
+        for c in a.criteria{if recovery_literal(c.criterion,query){match_found=true}}
+        let card=show_arc(a.arc_id)?
+        for l in card.loops {if recovery_literal(l.question,query){match_found=true}}
+        if match_found{rows.push(move card)}
+    }
+    std.json.encode(ArcIndexResponse{arcs:move rows})
+}
+pub fn dispatch_core(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound} {
+    ensure(args.len()>=1,"INVALID_COMMAND")?
+    if args.contains("--schema"){return delivery_schema(args)?}
+    if args[0]=="--llms"||args[0]=="--llms-full"{return delivery_manifest()?}
+    if args[0]=="skills"||args[0]=="mcp"{return delivery_dispatch(args)?}
+    if args[0]=="prepare"{return prepare_dispatch(args)?}
+    if args[0]=="tools"{return tool_dispatch(args)?}
+    if args[0]=="memory"{return memory_dispatch(args)?}
+    ensure(args.len()>=2,"INVALID_COMMAND")?
+    let operation=args[1].clone()
+    if args[0]=="history" {
+        return match operation {
+            "vision"=>{ensure(args.len()>=4,"INVALID_ARGUMENT")?;validate_flags(args,4,["--revision"].to_vec())?;history_vision(args[2],args[3],arg_value(args,"--revision")?)?},
+            "runs"=>{validate_flags(args,2,["--arcs","--revision"].to_vec())?;history_runs(arg_value(args,"--arcs")?,arg_value(args,"--revision")?)?},
+            "compare"=>{validate_flags(args,2,["--before","--after","--revision"].to_vec())?;history_compare(required_arg(args,"--before")?,required_arg(args,"--after")?,arg_value(args,"--revision")?)?},
+            "case"=>{ensure(args.len()>=3,"INVALID_ARGUMENT")?;validate_flags(args,3,["--revision"].to_vec())?;history_case(args[2],arg_value(args,"--revision")?)?},
+            _=>fail VisionFailure.Invalid{code:"INVALID_COMMAND"}
+        }
+    }
+    if args[0]=="vision" {
+        match operation {
+            "record"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(record(strict_vision(args[3])?)?)},
+            "show"=>{
+                if args.len()==4&&args[2]=="--isc" {std.json.encode(lineage(args[3])?)}
+                else if args.len()==4&&args[2]=="--decision" {std.json.encode(addressed_decision(args[3])?)}
+                else {ensure(args.len()<=3,"INVALID_ARGUMENT")?;std.json.encode(show(if args.len()==3{.Some(args[2].clone())}else{.None})?)}
+            },
+            "change"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(change_input(strict_change(args[3])?)?)},
+            "compare"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;vision_compare(args[2])?},
+            "review"=>{ensure(args.len()==5&&args[3]=="--payload","INVALID_ARGUMENT")?;vision_review(args[2],args[4])?},
+            _=>fail VisionFailure.Invalid{code:"INVALID_COMMAND"}
+        }
+    } else if args[0]=="arc" {
+        if operation=="list"{validate_flags(args,2,["--query"].to_vec())?;return native_arc_list(arg_value(args,"--query")?)?}
+        if operation=="create" {
+            validate_flags(args,2,["--ideal","--criteria","--vision"].to_vec())?
+            let binding=arg_value(args,"--vision")?
+            let parsed:Option<ArcBindingInput>=if binding is .Some(b){ensure(no_null(std.json.Value.parse(b)?),"INVALID_NULL_INPUT")?;.Some(std.json.decode<ArcBindingInput>(b)?)}else{.None}
+            std.json.encode(create_arc(required_arg(args,"--ideal")?,std.json.decode<Vec<ArcCriterion>>(checked_payload(args,"--criteria")?)?,parsed)?)
+        } else {
+            ensure(args.len()>=3,"INVALID_ARGUMENT")?
+            let arc=args[2].clone()
+            match operation {
+                "plan"=>{validate_flags(args,3,["--question","--prediction","--sensor"].to_vec())?;let p=checked_payload(args,"--prediction")?;if arg_value(args,"--sensor")? is .Some(sensor){std.json.encode(plan_arc_selected(arc,required_arg(args,"--question")?,std.json.decode<SelectedPrediction>(p)?,sensor)?)}else{std.json.encode(plan_arc(arc,required_arg(args,"--question")?,std.json.decode<Prediction>(p)?)?)}},
+                "assign"=>{validate_flags(args,3,["--plan","--target","--revision","--sample"].to_vec())?;std.json.encode(assign_run(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,required_arg(args,"--revision")?,arg_value(args,"--sample")?)?)},
+                "observe"=>{validate_flags(args,3,["--address","--revision","--facts"].to_vec())?;std.json.encode(observe_run(arc,arg_value(args,"--address")?,arg_value(args,"--revision")?,std.json.decode<Vec<FactInput>>(checked_payload(args,"--facts")?)?)?)},
+                "check"=>{validate_flags(args,3,["--address","--plan","--target","--sample"].to_vec())?;if arg_value(args,"--address")? is .Some(address){ensure(args.len()==5,"AMBIGUOUS_LOCAL_CHECK_SELECTOR")?;std.json.encode(check_native_address(arc,address)?)}else{std.json.encode(check_native_target(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,arg_value(args,"--sample")?)?)}},
+                "verify"=>{validate_flags(args,3,["--address","--check-id"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(verify_address(address)?)},
+                "decide"=>{validate_flags(args,3,["--address","--check-id","--decision","--reason"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(decide_run(arc,address,required_arg(args,"--decision")?,required_arg(args,"--reason")?)?)},
+                "assess"=>{validate_flags(args,3,["--judgement"].to_vec())?;std.json.encode(assess_arc(arc,std.json.decode<AssessmentInput>(checked_payload(args,"--judgement")?)?)?)},
+                "show"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;std.json.encode(show_arc(arc)?)},
+                _=>fail VisionFailure.Invalid{code:"INVALID_COMMAND"}
+            }
+        }
+    } else {fail VisionFailure.Invalid{code:"INVALID_COMMAND"}}
+}
+pub fn dispatch_native(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound} {
+    let input=Vec.new<str>()
+    let i:u64=0
+    while i<args.len(){let key=args[i].clone();i+=1;if key=="--json"{continue}else if key=="--format"{ensure(i<args.len()&&args[i]=="json","OUTPUT_MODE_NOT_IMPLEMENTED")?;i+=1}else{input.push(key)}}
+    dispatch_core(input)?
+}
 pub fn main()->u8 {
     provide {std.sys.Host} {
         let args=std.os.args()
-        if args.len()==0||args[0]=="--help" {std.sys.Stdio.eprintln("arc-loop-blood vision record|show|change|compare|review; arc create|plan|assign|observe|verify|decide|assess|show");return 0}
+        if args.len()==0||args[0]=="--help" {std.sys.Stdio.eprintln("arc-loop-blood: prepare, vision, arc, tools, memory, history");return 0}
+        if args[0]=="--mcp" {return delivery_mcp_loop()}
         if args[0]=="--version" {std.sys.Stdio.eprintln("arc-loop-blood 0.1.0");return 0}
         try {
-            ensure(args.len()>=2,"INVALID_COMMAND")?
-            let operation=args[1].clone()
-            let result:str=if args[0]=="vision" {
-                match operation {
-                    "record"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(record(strict_vision(args[3])?)?)},
-                    "show"=>{
-                        if args.len()==4&&args[2]=="--isc" {std.json.encode(lineage(args[3])?)}
-                        else if args.len()==4&&args[2]=="--decision" {std.json.encode(addressed_decision(args[3])?)}
-                        else {ensure(args.len()<=3,"INVALID_ARGUMENT")?;std.json.encode(show(if args.len()==3{.Some(args[2].clone())}else{.None})?)}
-                    },
-                    "change"=>{ensure(args.len()==4&&args[2]=="--payload","INVALID_ARGUMENT")?;std.json.encode(change_input(strict_change(args[3])?)?)},
-                    "compare"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;vision_compare(args[2])?},
-                    "review"=>{ensure(args.len()==5&&args[3]=="--payload","INVALID_ARGUMENT")?;vision_review(args[2],args[4])?},
-                    _=>fail VisionFailure.Invalid {code:"INVALID_COMMAND"}
-                }
-            } else if args[0]=="arc" {
-                if operation=="create" {
-                    validate_flags(args,2,["--ideal","--criteria","--vision"].to_vec())?
-                    let binding=arg_value(args,"--vision")?
-                    let parsed:Option<ArcBindingInput>=if binding is .Some(b){ensure(no_null(std.json.Value.parse(b)?),"INVALID_NULL_INPUT")?;.Some(std.json.decode<ArcBindingInput>(b)?)}else{.None}
-                    std.json.encode(create_arc(required_arg(args,"--ideal")?,std.json.decode<Vec<ArcCriterion>>(checked_payload(args,"--criteria")?)?,parsed)?)
-                } else {
-                    ensure(args.len()>=3,"INVALID_ARGUMENT")?
-                    let arc=args[2].clone()
-                    match operation {
-                        "plan"=>{validate_flags(args,3,["--question","--prediction"].to_vec())?;std.json.encode(plan_arc(arc,required_arg(args,"--question")?,std.json.decode<Prediction>(checked_payload(args,"--prediction")?)?)?)},
-                        "assign"=>{validate_flags(args,3,["--plan","--target","--revision","--sample"].to_vec())?;std.json.encode(assign_run(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,required_arg(args,"--revision")?,arg_value(args,"--sample")?)?)},
-                        "observe"=>{validate_flags(args,3,["--address","--revision","--facts"].to_vec())?;std.json.encode(observe_run(arc,arg_value(args,"--address")?,arg_value(args,"--revision")?,std.json.decode<Vec<FactInput>>(checked_payload(args,"--facts")?)?)?)},
-                        "verify"=>{validate_flags(args,3,["--address","--check-id"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(verify_address(address)?)},
-                        "decide"=>{validate_flags(args,3,["--address","--check-id","--decision","--reason"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(decide_run(arc,address,required_arg(args,"--decision")?,required_arg(args,"--reason")?)?)},
-                        "assess"=>{validate_flags(args,3,["--judgement"].to_vec())?;std.json.encode(assess_arc(arc,std.json.decode<AssessmentInput>(checked_payload(args,"--judgement")?)?)?)},
-                        "show"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;std.json.encode(show_arc(arc)?)},
-                        _=>fail VisionFailure.Invalid {code:"INVALID_COMMAND"}
-                    }
-                }
-            } else {fail VisionFailure.Invalid {code:"INVALID_COMMAND"}}
+            let input=Vec.new<str>()
+            let i:u64=0
+            while i<args.len(){let key=args[i].clone();i+=1;if key=="--json"{continue}else if key=="--format"{ensure(i<args.len()&&args[i]=="json","OUTPUT_MODE_NOT_IMPLEMENTED")?;i+=1}else{input.push(key)}}
+            let result=dispatch_native(input)?
             std.sys.Stdio.write_out("${result}\n")?
             0u8
-        } catch {
-            VisionFailure.Invalid {code}=>{std.sys.Stdio.eprintln(code);2u8},
-            _=>{std.sys.Stdio.eprintln("INVALID_IO_OR_DATA");2u8}
-        }
+        } catch {VisionFailure.Invalid {code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_IO_OR_DATA");2u8}}
     }
 }

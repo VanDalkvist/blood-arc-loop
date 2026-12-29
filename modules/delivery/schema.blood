@@ -1,0 +1,82 @@
+namespace arc_loop_blood;
+
+// Native command input metadata based on actual dispatcher flags and native
+// record structures. Reference schema inventory is a test oracle, not loaded
+// by the runtime. No output fields are claimed by input discovery.
+@derive(std.Json)
+pub struct DeliveryField{pub name:str,pub shape:std.json.Value,pub required:bool}
+priv fn ds_text()->std.json.Value{std.json.Value.parse("{\"type\":\"string\",\"pattern\":\"\\\\S\"}")??.Null}
+priv fn ds_raw_text()->std.json.Value{std.json.Value.parse("{\"type\":\"string\"}")??.Null}
+priv fn ds_bool()->std.json.Value{std.json.Value.parse("{\"type\":\"boolean\"}")??.Null}
+priv fn ds_uint(min:u64,max:u64)->std.json.Value{let o=std.json.object();o.push("type",.Str{value:"integer"});o.push("minimum",std.json.Value.from_u64(min));o.push("maximum",std.json.Value.from_u64(max));o.finish()}
+priv fn ds_enum(values:Vec<str>)->std.json.Value{let o=std.json.object();let items=std.buf.new<std.json.Value>();for v in values{items.push(.Str{value:v.clone()})};o.push("type",.Str{value:"string"});o.push("enum",.List{items:move items});o.finish()}
+priv fn ds_const(v:std.json.Value)->std.json.Value{let o=std.json.object();o.push("const",v.clone());o.finish()}
+priv fn ds_any(values:Vec<std.json.Value>)->std.json.Value{let items=std.buf.new<std.json.Value>();for v in values{items.push(v.clone())};let o=std.json.object();o.push("anyOf",.List{items:move items});o.finish()}
+priv fn ds_array(items:std.json.Value,min:u64)->std.json.Value{let o=std.json.object();o.push("type",.Str{value:"array"});o.push("items",items.clone());if min>0{o.push("minItems",std.json.Value.from_u64(min))};o.finish()}
+priv fn ds_field(name:str,shape:std.json.Value,required:bool)->DeliveryField{DeliveryField{name:name.clone(),shape:shape.clone(),required}}
+priv fn ds_s(name:str,required:bool)->DeliveryField{ds_field(name,ds_text(),required)}
+priv fn ds_strings(names:Vec<str>,required:bool)->Vec<DeliveryField>{let out=Vec.new<DeliveryField>();for n in names{out.push(ds_s(n,required))};move out}
+priv fn ds_obj(fields:Vec<DeliveryField>)->std.json.Value{let properties=std.json.object();let req=std.buf.new<std.json.Value>();for f in fields{properties.push(f.name.clone(),f.shape.clone());if f.required{req.push(.Str{value:f.name.clone()})}};let o=std.json.object();o.push("type",.Str{value:"object"});o.push("properties",properties.finish());if req.len()>0{o.push("required",.List{items:move req})};o.push("additionalProperties",.Bool{value:false});o.finish()}
+priv fn ds_args_options(args:Vec<DeliveryField>,options:Vec<DeliveryField>)->str{let o=std.json.object();if args.len()>0{o.push("args",ds_obj(args))};if options.len()>0{o.push("options",ds_obj(options))};std.json.encode(o.finish())}
+priv fn ds_base()->std.json.Value{ds_obj(ds_strings(["version","sha256"].to_vec(),true))}
+priv fn ds_ideal()->std.json.Value{ds_obj(ds_strings(["l1","l2","l3"].to_vec(),true))}
+priv fn ds_probe()->std.json.Value{ds_obj(ds_strings(["check","threshold","tool","type"].to_vec(),true))}
+priv fn ds_verification_source()->std.json.Value{let f=ds_strings(["arcId","decisionId","reviewId"].to_vec(),true);f.push(ds_field("kind",ds_const(.Str{value:"criterionReview"}),true));ds_obj(f)}
+priv fn ds_criterion()->std.json.Value{let f=ds_strings(["id","criterion"].to_vec(),true);f.push(ds_field("probe",ds_probe(),true));f.push(ds_field("archive",ds_obj([ds_s("reason",true)].to_vec()),false));f.push(ds_s("verification",false));f.push(ds_field("verificationSource",ds_verification_source(),false));ds_obj(f)}
+priv fn ds_milestone()->std.json.Value{ds_obj([ds_s("context",true),ds_field("criteria",ds_array(ds_text(),1),true),ds_s("name",true)].to_vec())}
+priv fn ds_vision()->std.json.Value{let f=ds_strings(["constraints","jobs","language","name","outOfScope","phase","principles","problem","references","testStrategyContext","verificationContext","version","vision"].to_vec(),true);f.push(ds_field("criteria",ds_array(ds_criterion(),1),true));f.push(ds_field("decisions",ds_array(ds_text(),0),true));f.push(ds_field("fog",ds_array(ds_text(),0),true));f.push(ds_field("idealState",ds_ideal(),true));f.push(ds_field("milestone",ds_milestone(),true));f.push(ds_field("schemaVersion",ds_const(std.json.Value.from_u64(1)),true));f.push(ds_field("previous",ds_base(),false));ds_obj(f)}
+priv fn ds_change_op(kind:str,fields:Vec<DeliveryField>)->std.json.Value{let f=fields.clone();f.push(ds_field("kind",ds_const(.Str{value:kind.clone()}),true));ds_obj(f)}
+priv fn ds_change()->std.json.Value{let choices=[ds_change_op("revise",[ds_field("idealState",ds_ideal(),true)].to_vec()),ds_change_op("add",[ds_field("criterion",ds_criterion(),true)].to_vec()),ds_change_op("archive",[ds_s("id",true),ds_field("milestone",ds_milestone(),false)].to_vec()),ds_change_op("replace",[ds_s("id",true),ds_field("criterion",ds_criterion(),true),ds_field("milestone",ds_milestone(),false)].to_vec()),ds_change_op("confirm",[ds_s("id",true),ds_s("verification",true),ds_field("source",ds_verification_source(),false)].to_vec()),ds_change_op("revoke",[ds_s("id",true)].to_vec())].to_vec();ds_obj([ds_field("base",ds_base(),true),ds_s("reason",true),ds_field("operation",ds_any(choices),true)].to_vec())}
+priv fn ds_review()->std.json.Value{let f=ds_strings(["visionCriterionId","reason"].to_vec(),true);f.push(ds_field("base",ds_base(),true));f.push(ds_field("outcome",ds_enum(["confirm","retain","open","authority","revoke"].to_vec()),true));for n in ["verification","missing","continuation","question","decisionId"]{f.push(ds_s(n,false))};f.push(ds_field("schemaVersion",ds_const(std.json.Value.from_u64(1)),false));ds_obj(f)}
+priv fn ds_prediction(selected:bool)->std.json.Value{let f=ds_strings(["goal","observation","hypothesis","alternative","intervention","falsifier"].to_vec(),true);if !selected{f.push(ds_field("checks",ds_array(ds_text(),1),true))};f.push(ds_field("lessonRefs",ds_array(ds_text(),1),false));ds_obj(f)}
+priv fn ds_facts()->std.json.Value{ds_array(ds_any([ds_obj([ds_s("id",false),ds_field("outcome",ds_enum(["PASS","FAIL","INCONCLUSIVE"].to_vec()),true),ds_s("observed",true),ds_s("evidence",true)].to_vec()),ds_obj([ds_s("id",false),ds_field("outcome",ds_enum(["BLOCKED","NOT_RUN"].to_vec()),true),ds_s("reason",true)].to_vec())].to_vec()),1)}
+priv fn ds_assessment()->std.json.Value{ds_obj([ds_field("verdict",ds_enum(["open","reached","not_reached"].to_vec()),true),ds_s("summary",true),ds_field("evidence",ds_array(ds_obj(ds_strings(["address","checkId","criterionId"].to_vec(),true)),0),true),ds_field("ownerDecision",ds_obj(ds_strings(["question","reason"].to_vec(),true)),false)].to_vec())}
+priv fn ds_memory_source()->std.json.Value{let run=ds_strings(["arcId","loopId","turnId","runId","resultSha256"].to_vec(),true);run.push(ds_field("kind",ds_const(.Str{value:"run"}),true));let reference=[ds_field("kind",ds_const(.Str{value:"reference"}),true),ds_s("ref",true)].to_vec();ds_any([ds_obj(run),ds_obj(reference)].to_vec())}
+priv fn ds_moment()->std.json.Value{ds_enum(["planning","tool-choice","deviation","handover","assessment"].to_vec())}
+priv fn ds_lesson()->std.json.Value{let f=ds_strings(["lessonId","statement","appliesWhen","reconsiderWhen"].to_vec(),true);f.push(ds_field("schemaVersion",ds_const(std.json.Value.from_u64(3)),true));f.push(ds_field("source",ds_memory_source(),true));f.push(ds_s("title",false));f.push(ds_field("moments",ds_array(ds_moment(),1),false));ds_obj(f)}
+pub fn delivery_schema(args:Vec<str>)->str needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let a=Vec.new<str>();for token in args{if token!="--schema"&&token!="--json"{a.push(token.clone())}}
+    if a.len()==0{return "{}"}
+    let empty=Vec.new<DeliveryField>();let arc=[ds_s("arc",true)].to_vec();let revision=[ds_s("revision",false)].to_vec()
+    if a[0]=="prepare"{return ds_args_options(empty,[ds_field("query",ds_raw_text(),false),ds_field("moment",ds_moment(),false),ds_field("toolRole",ds_enum(["guide","sensor","gate"].to_vec()),false),ds_field("allTools",ds_bool(),false),ds_s("isc",false),ds_field("limit",ds_uint(1,100),false),ds_field("offset",ds_uint(0,9007199254740991u64),false)].to_vec())}
+    ensure(a.len()>=2,"SCHEMA_UNAVAILABLE")?;let k="${a[0]} ${a[1]}"
+    match k{
+       "arc create"=>ds_args_options(empty,[ds_s("ideal",true),ds_field("criteria",ds_array(ds_obj(ds_strings(["id","criterion"].to_vec(),true)),1),true),ds_field("vision",ds_obj([ds_s("version",true),ds_field("contributions",ds_array(ds_obj(ds_strings(["arcCriterionId","visionCriterionId"].to_vec(),true)),1),true)].to_vec()),false)].to_vec()),
+       "arc list"=>ds_args_options(empty,[ds_s("query",false)].to_vec()),
+       "arc show"|"vision compare"=>ds_args_options(arc,empty),
+       "arc plan"=>ds_args_options(arc,[ds_s("question",true),ds_field("prediction",ds_any([ds_prediction(false),ds_prediction(true)].to_vec()),true),ds_s("sensor",false)].to_vec()),
+       "arc assign"=>{let f=ds_strings(["plan","target","revision"].to_vec(),true);f.push(ds_s("sample",false));ds_args_options(arc,f)},
+       "arc observe"=>ds_args_options(arc,[ds_s("address",false),ds_s("revision",false),ds_field("facts",ds_facts(),true)].to_vec()),
+       "arc check"=>ds_args_options(arc,ds_strings(["address","plan","target","sample"].to_vec(),false)),
+       "arc verify"=>ds_args_options(arc,[ds_s("address",true),ds_s("checkId",false)].to_vec()),
+       "arc decide"=>ds_args_options(arc,[ds_s("address",true),ds_s("checkId",false),ds_s("decision",true),ds_s("reason",true)].to_vec()),
+       "arc assess"=>ds_args_options(arc,[ds_field("judgement",ds_assessment(),true)].to_vec()),
+       "vision record"=>ds_args_options(empty,[ds_field("payload",ds_vision(),true)].to_vec()),
+       "vision change"=>ds_args_options(empty,[ds_field("payload",ds_change(),true)].to_vec()),
+       "vision review"=>ds_args_options(arc,[ds_field("payload",ds_review(),true)].to_vec()),
+       "vision show"=>ds_args_options([ds_s("version",false)].to_vec(),ds_strings(["isc","decision"].to_vec(),false)),
+       "history vision"=>ds_args_options(ds_strings(["from","to"].to_vec(),true),revision),
+       "history runs"=>ds_args_options(empty,ds_strings(["arcs","revision"].to_vec(),false)),
+       "history compare"=>ds_args_options(empty,[ds_s("before",true),ds_s("after",true),ds_s("revision",false)].to_vec()),
+       "history case"=>ds_args_options(arc,revision),
+       "memory list"=>ds_args_options(empty,[ds_s("query",false),ds_field("moment",ds_moment(),false),ds_field("archived",ds_bool(),false),ds_field("full",ds_bool(),false)].to_vec()),
+       "memory show"=>ds_args_options([ds_s("lesson",true)].to_vec(),empty),
+       "memory archive"=>ds_args_options([ds_s("lesson",true)].to_vec(),[ds_s("reason",true)].to_vec()),
+       "memory add"=>ds_args_options(empty,[ds_field("payload",ds_lesson(),true)].to_vec()),
+       "tools add"=>ds_args_options([ds_s("package",true)].to_vec(),[ds_s("tool",false),ds_field("settings",std.json.Value.parse("{\"type\":\"object\"}")?,false)].to_vec()),
+       "tools archive"=>ds_args_options([ds_s("package",true)].to_vec(),[ds_s("tool",false),ds_s("reason",true)].to_vec()),
+       "tools enable"|"tools disable"|"tools remove"|"tools preflight"=>ds_args_options([ds_s("package",true)].to_vec(),[ds_s("tool",false)].to_vec()),
+       "tools list"=>ds_args_options(empty,[ds_field("role",ds_enum(["guide","sensor","gate"].to_vec()),false),ds_s("purpose",false),ds_field("moment",ds_moment(),false)].to_vec()),
+       "tools call"=>{ensure(a.len()==3,"SCHEMA_UNAVAILABLE")?;let selected=tool_active(a[2])?;ds_args_options(empty,[ds_field("payload",selected.input_schema,true)].to_vec())},
+       _=>fail VisionFailure.Invalid{code:"SCHEMA_UNAVAILABLE"}
+    }
+}
+// Agent-facing scope intentionally excludes owner attachment mutations and setup integrations.
+pub fn delivery_manifest()->str needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let names=["arc assess","arc assign","arc check","arc create","arc decide","arc list","arc observe","arc plan","arc show","arc verify","history case","history compare","history runs","history vision","memory add","memory archive","memory list","memory show","prepare","vision change","vision compare","vision record","vision review","vision show"].to_vec()
+    let out="# arc-loop (native Blood)\n\nRead exact installed operation input: `arc-loop <command> --schema --json`. A successful command is not a product verdict.\n\n| Command | Availability |\n|---|---|\n"
+    for name in names{out.push("| `arc-loop ${name}` | native command |\n")}
+    for t in tool_list()?.tools{if t.state=="active"&&t.issue is .None{out.push("| `arc-loop tools call ${t.id}` | ${t.role}; ${t.execution} |\n")}}
+    out.push("\nAgent MCP exposes only the intended operations and selected active tools; owner connection mutations remain CLI-only. Exact parity and unsupported selectors/formats are tracked separately in the Arc7 acceptance record.\n")
+    move out
+}

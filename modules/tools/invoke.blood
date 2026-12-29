@@ -1,0 +1,155 @@
+namespace arc_loop_blood;
+
+pub struct ToolSelectedMeasurement {pub selection:ToolMeasurementSelection,pub criterion:str}
+
+// Owner-selected provider executable is trusted code, not sandboxed. The host
+// supplies only values as direct argv; no shell, arbitrary command or JS loader.
+pub fn tool_exec(executable:str,operation:str,payload:std.json.Value,context:std.json.Value)->std.json.Value needs {std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError} {
+    let encoded=std.json.encode(payload)
+    let ctx=std.json.encode(context)
+    ensure(encoded.len()+ctx.len()<=65536,"TOOL_INPUT_TOO_LARGE")?
+    let cmd=std.sys.command(executable)
+    std.sys.arg(mut cmd,operation)
+    std.sys.arg(mut cmd,encoded)
+    std.sys.arg(mut cmd,ctx)
+    std.sys.timeout(mut cmd,30000000000u64)
+    let answer=std.sys.Process.run_status(cmd)?
+    ensure(!answer.timed_out,"TOOL_TIMEOUT")?
+    ensure(match answer.status{.Code{code}=>code==0,_=>false},"TOOL_HANDLER_FAILED")?
+    tool_json(answer.stdout)?
+}
+pub fn tool_call(id:str,payload:std.json.Value)->ToolAnswer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let row=tool_active(id)?
+    let p=tool_checked(row)?
+    ensure(payload.is_object()&&tool_unique_json(payload,0)&&tool_input_matches(p.binding.input_schema,payload),"INVALID_TOOL_INPUT")?
+    let context=ToolCallContext{settings:row.settings.clone(),project_dir:std.sys.Fs.resolve(".")?,arc:.None,lessons:.None,arc_read_error:.None,lessons_read_error:.None}
+    // Project-specific read-only ports carry snapshots, not callbacks or commands.
+    // Failed optional reads remain explicit; they do not block unrelated tools.
+    if p.binding.role=="sensor" {
+        if payload.get_view("arc") is .Some(v){
+            let id=v.as_str()??""
+            if numeric_identifier(id,"arc-",6){
+                context.arc=try{.Some(std.json.Value.parse(std.json.encode(show_arc(id)?))?)}catch{_=>{context.arc_read_error=.Some("ARC_READ_UNAVAILABLE");.None}}
+            }else{context.arc_read_error=.Some("INVALID_ARC_ID")}
+        }
+    }
+    if p.binding.role=="guide" {
+        let moment:Option<str>=if payload.get_view("moment") is .Some(v){v.as_str()}else{.None}
+        context.lessons=try{.Some(std.json.Value.parse(memory_list(.None,moment,false,false)?)?)}catch{_=>{context.lessons_read_error=.Some("LESSONS_READ_UNAVAILABLE");.None}}
+    }
+    let result=tool_exec(p.executable,p.descriptor.export_name,payload,std.json.Value.parse(std.json.encode(context))?)?
+    let latest=tool_active(id)?
+    ensure(tool_binding(latest)==p.binding,"PROVIDER_REVISION_CHANGED")?
+    let _=tool_checked(latest)?
+    ToolAnswer{tool:tool_invoked(p.binding),result:move result}
+}
+pub fn tool_measurement(id:str)->ToolMeasurementBinding needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let p=tool_checked(tool_active(id)?)?
+    ensure(p.binding.role=="sensor"&&p.binding.execution=="computational"&&p.binding.measurement is .Some,"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
+    if p.binding.measurement is .Some(m){return m.clone()}
+    fail VisionFailure.Invalid{code:"MEASUREMENT_CONTRACT_NOT_AVAILABLE"}
+}
+pub fn tool_select_measurement(id:str)->ToolSelectedMeasurement needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let p=tool_checked(tool_active(id)?)?
+    let m=tool_measurement(id)?
+    ToolSelectedMeasurement{selection:ToolMeasurementSelection{tool:ToolIdentity{id:id.clone(),package_name:p.binding.package_name.clone()},contract:m.contract.clone(),fingerprint:m.fingerprint.clone()},criterion:m.criterion.clone()}
+}
+pub fn tool_contract_available(sel:ToolMeasurementSelection)->bool needs {std.sys.Fs} {
+    try {
+        let actual=tool_select_measurement(sel.tool.id)?
+        actual.selection==sel
+    }catch{_=>false}
+}
+pub fn tool_selected_provider(sel:ToolMeasurementSelection)->ToolProvider needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(tool_contract_available(sel),"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
+    tool_checked(tool_active(sel.tool.id)?)?
+}
+pub fn tool_target(target:str)->str needs {std.sys.Fs} fails {VisionFailure,std.sys.IoError} {
+    let parts=target.split("/")
+    ensure(parts.len()>0,"INVALID_MEASUREMENT_TARGET")?
+    for p in parts {ensure(tool_safe_component(p),"INVALID_MEASUREMENT_TARGET")?}
+    let root=std.sys.Fs.resolve(".")?
+    let path=std.sys.Fs.resolve("$root/$target")?
+    ensure(path=="$root/$target"&&std.sys.Fs.stat(path)?.kind==.File,"INVALID_MEASUREMENT_TARGET")?
+    move path
+}
+pub fn tool_interpret(p:ToolProvider,receipt:ToolMeasurementReceipt)->ToolMeasureOutcome needs {std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError} {
+    if receipt.after is .None||(receipt.after??"")!=receipt.before {
+        return ToolMeasureOutcome{outcome:"INCONCLUSIVE",observed:"Assigned file revision changed or could not be read after measurement.",measurement:receipt.clone()}
+    }
+    let declaration=p.descriptor.measurement
+    if declaration is .Some(d){
+        let executable=p.contract_executable??""
+        ensure(nonempty(executable),"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
+        let context=ToolInterpretContext{target:receipt.target.clone(),revision:receipt.revision.clone()}
+        let result=tool_exec(executable,d.interpret,receipt.response,std.json.Value.parse(std.json.encode(context))?)?
+        let r=std.json.decode<ToolInterpretation>(std.json.encode(result))?
+        ensure(["PASS","FAIL","INCONCLUSIVE"].to_vec().contains(r.outcome)&&nonempty(r.observed),"INVALID_MEASUREMENT_INTERPRETATION")?
+        if r.outcome!="INCONCLUSIVE" {
+            let covered=if r.coverage is .Some(c){c.target==receipt.target&&(c.revision??"")==receipt.revision}else{false}
+            if !covered{return ToolMeasureOutcome{outcome:"INCONCLUSIVE",observed:"Measurement contract did not confirm coverage of the assigned target.",measurement:receipt.clone()}}
+        }
+        return ToolMeasureOutcome{outcome:r.outcome.clone(),observed:r.observed.clone(),measurement:receipt.clone()}
+    }
+    fail VisionFailure.Invalid{code:"MEASUREMENT_CONTRACT_NOT_AVAILABLE"}
+}
+pub fn tool_capture(selection:ToolMeasurementSelection,target:str,revision:str,assignment_sha256:str,check_id:str)->ToolMeasurementReceipt needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let p=tool_selected_provider(selection)?
+    let path=tool_target(target)?
+    let before=tool_file_sha(path)?
+    ensure(before==revision,"MEASUREMENT_REVISION_MISMATCH")?
+    if p.descriptor.measurement is .Some(d){
+        let executable=p.contract_executable??""
+        ensure(nonempty(executable),"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
+        let source=std.sys.Fs.read_text(path)?
+        ensure(std.enc.hex_32(std.crypto.sha256(source))==before,"MEASUREMENT_REVISION_MISMATCH")?
+        let context=ToolSourceContext{target:target.clone(),revision:revision.clone(),source:move source}
+        let input=tool_exec(executable,d.input,std.json.Value.parse(std.json.encode(context))?,std.json.Value.parse("{}")?)?
+        let answer=tool_call(selection.tool.id,input)?
+        ensure(answer.tool==tool_invoked(p.binding),"MEASUREMENT_TOOL_MISMATCH")?
+        let after:Option<str>=try{.Some(tool_file_sha(tool_target(target)?)?)}catch{_=>.None}
+        let receipt=ToolMeasurementReceipt{assignment_sha256:assignment_sha256.clone(),check_id:check_id.clone(),target:target.clone(),revision:revision.clone(),mapping:selection.contract.clone(),contract_sha256:selection.fingerprint.clone(),tool:answer.tool.clone(),before:before.clone(),after:move after,response:answer.result.clone()}
+        return move receipt
+    }
+    fail VisionFailure.Invalid{code:"MEASUREMENT_CONTRACT_NOT_AVAILABLE"}
+}
+pub fn tool_measure(selection:ToolMeasurementSelection,target:str,revision:str,assignment_sha256:str,check_id:str)->ToolMeasureOutcome needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let receipt=tool_capture(selection,target,revision,assignment_sha256,check_id)?
+    let p=tool_selected_provider(selection)?
+    tool_interpret(p,receipt)?
+}
+pub fn tool_reverify(selection:ToolMeasurementSelection,receipt:ToolMeasurementReceipt)->Option<ToolMeasureOutcome> needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(receipt.mapping==selection.contract&&receipt.contract_sha256==selection.fingerprint&&receipt.tool.id==selection.tool.id&&receipt.tool.package_name==selection.tool.package_name,"UNKNOWN_MEASUREMENT_CONTRACT")?
+    if !tool_contract_available(selection){return .None}
+    let p=tool_selected_provider(selection)?
+    ensure(receipt.tool.role=="sensor"&&receipt.tool.execution=="computational","MEASUREMENT_TOOL_MISMATCH")?
+    // A compatible repin may change packaging identity while retaining the exact
+    // pure-contract fingerprint. Original receipt bytes remain historical.
+    .Some(tool_interpret(p,receipt)?)
+}
+pub fn tool_dispatch(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(args.len()>=2,"INVALID_COMMAND")?
+    let op=args[1]
+    if op=="list"{
+        validate_flags(args,2,["--role","--purpose","--moment"].to_vec())?
+        if args.len()==2{return std.json.encode(tool_list()?.tools)}
+        return std.json.encode(tool_catalog(arg_value(args,"--role")?,arg_value(args,"--purpose")?,arg_value(args,"--moment")?)?)
+    }
+    ensure(args.len()>=3,"INVALID_ARGUMENT")?
+    let subject=args[2]
+    if op=="call"{
+        validate_flags(args,3,["--payload"].to_vec())?
+        return std.json.encode(tool_call(subject,tool_json(required_arg(args,"--payload")?)?)?)
+    }
+    if op=="preflight"{
+        validate_flags(args,3,["--tool"].to_vec())?
+        let rows=Vec.new<ToolBinding>()
+        for p in tool_describe(subject,arg_value(args,"--tool")?)? {rows.push(p.binding.clone())}
+        ensure(rows.len()>0,"UNKNOWN_PROVIDER_TOOL")?
+        return std.json.encode(ToolCatalog{tools:move rows,disabled:0,issues:Vec.new<str>()})
+    }
+    let options=if op=="add"{["--tool","--settings"].to_vec()}else if op=="archive"{["--tool","--reason"].to_vec()}else{["--tool"].to_vec()}
+    validate_flags(args,3,options)?
+    let settings=tool_json(arg_value(args,"--settings")? ??"{}")?
+    std.json.encode(tool_mutate(op,subject,arg_value(args,"--tool")?,settings,arg_value(args,"--reason")?)?.tools)
+}

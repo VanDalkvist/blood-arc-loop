@@ -1,0 +1,70 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryFact{pub fact:ReviewFact,pub verified:bool,pub address:str,pub result_path:str}
+@derive(std.Json)
+pub struct HistoryProof{pub status:str,pub review:Option<CriterionReview>,pub assessment:Option<ArcAssessment>,pub facts:Vec<HistoryFact>,pub issues:Vec<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryConfirmation{pub id:str,pub criterion:str,pub verification:Option<str>,pub verification_source:Option<VerificationSource>,pub proof:HistoryProof}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryChange{pub id:str,pub kind:str,pub before:Criterion,pub after:Criterion,pub confirmation_carried:bool}
+@derive(std.Json)
+pub struct HistoryOpen{pub count:u64,pub ids:Vec<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryUnchanged{pub active_conditions:u64,pub active_confirmations_unchanged:u64}
+@derive(std.Json)
+pub struct HistoryDelta{pub added:Vec<Criterion>,pub archived:Vec<Criterion>,pub changed:Vec<HistoryChange>,pub confirmed:Vec<HistoryConfirmation>,pub revoked:Vec<Criterion>,pub unchanged:HistoryUnchanged,pub open:HistoryOpen}
+@derive(std.Json)
+pub struct HistoryDifference{pub from:u64,pub to:u64,pub delta:i64}
+@derive(std.Json)
+pub struct HistoryDenominators{pub active:HistoryDifference,pub confirmed:HistoryDifference}
+@derive(std.Json)
+pub struct HistoryVision{pub source:HistorySource,pub from:Projection,pub to:Projection,pub denominators:HistoryDenominators,pub delta:HistoryDelta}
+pub fn hist_proof(s:HistorySource,c:Criterion)->HistoryProof needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let issues=Vec.new<str>();let facts=Vec.new<HistoryFact>()
+ if c.verification_source is .None{return HistoryProof{status:"source_not_recorded",review:.None,assessment:.None,facts,issues}}
+ let v=c.verification_source??fail VisionFailure.Invalid{code:"MISSING_REVIEW_SOURCE"}
+ ensure(numeric_identifier(v.arc_id,"arc-",6)&&numeric_identifier(v.review_id,"review-",6)&&numeric_identifier(v.decision_id,"decision-",6),"INVALID_REVIEW_SOURCE")?
+ let review:Option<CriterionReview>=try{.Some(std.json.decode<CriterionReview>(hist_read(s,".arc-loop/vision/reviews/${v.review_id}/criterionReview.json")?)?)}catch{_=>{issues.push("MISSING_OR_INVALID_REVIEW");.None}}
+ let assessment:Option<ArcAssessment>=try{.Some(std.json.decode<ArcAssessment>(hist_read(s,"${arc_dir(v.arc_id)?}/assessments/${v.decision_id}/arcAssessment.json")?)?)}catch{_=>{issues.push("MISSING_OR_INVALID_ASSESSMENT");.None}}
+ if assessment is .Some(a){if a.arc_id!=v.arc_id||a.decision_id!=v.decision_id||a.verdict!="reached"{issues.push("ASSESSMENT_SOURCE_MISMATCH")}}
+ if review is .Some(r){
+  if r.review_id!=v.review_id||r.arc_id!=v.arc_id||r.decision_id!=v.decision_id||r.vision_criterion_id!=c.id||r.outcome!="confirm"||r.condition_sha256!=review_condition(c)?||r.facts_sha256!=record_hash(std.json.encode(r.facts))?{issues.push("REVIEW_SOURCE_MISMATCH")}
+  for f in r.facts{
+   let address="${v.arc_id}/${f.loop_id}/${f.turn_id}/${f.run_id}";let related=hist_run(s,address)?;let cited=false
+   if assessment is .Some(a){for e in a.evidence{if e.arc_id==v.arc_id&&e.criterion_id==f.criterion_id&&e.loop_id==f.loop_id&&e.turn_id==f.turn_id&&e.run_id==f.run_id&&e.check_id==f.check_id&&e.result_sha256==f.result_sha256{cited=true}}}
+   let verified=false
+   if related.result is .Some(result){if record_hash(std.json.encode(result))?==f.result_sha256&&related.state=="RETURN_RECORDED"&&cited{for actual in related.checks{if actual==f.observation&&actual.id==f.check_id{verified=true}}}}
+   if !verified{issues.push("FACT_SOURCE_MISMATCH:$address/${f.check_id}")}
+   facts.push(HistoryFact{fact:f.clone(),verified,address,result_path:related.result_path.clone()})
+  }
+  if facts.len()==0{issues.push("MISSING_REVIEW_FACTS")}
+ }
+ HistoryProof{status:if issues.len()>0{"issues"}else{"verified"},review,assessment,facts,issues}
+}
+pub fn hist_find_criterion(v:Vision,id:str)->Option<Criterion>{for c in v.criteria{if c.id==id{return .Some(c.clone())}};.None}
+pub fn history_vision(from:str,to:str,revision:Option<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let source=hist_source(revision)?;let a=hist_vision_record(source,from)?;let b=hist_vision_record(source,to)?
+ let delta=HistoryDelta{added:Vec.new<Criterion>(),archived:Vec.new<Criterion>(),changed:Vec.new<HistoryChange>(),confirmed:Vec.new<HistoryConfirmation>(),revoked:Vec.new<Criterion>(),unchanged:HistoryUnchanged{active_conditions:0,active_confirmations_unchanged:0},open:HistoryOpen{count:0,ids:Vec.new<str>()}}
+ for c in b.criteria{let prior=hist_find_criterion(a,c.id);if c.archive is .Some{continue};if c.verification is .None{delta.open.count+=1;delta.open.ids.push(c.id.clone())};if prior is .None{delta.added.push(c.clone())}else if prior is .Some(p){if p.archive is .Some{delta.added.push(c.clone())}}}
+ for p in a.criteria{
+  if p.archive is .Some{continue}
+  let current=hist_find_criterion(b,p.id)
+  if current is .None{delta.archived.push(p.clone());continue}
+  if current is .Some(c){
+   if c.archive is .Some{delta.archived.push(c.clone());continue}
+   if p.criterion!=c.criterion||p.probe!=c.probe{delta.changed.push(HistoryChange{id:p.id.clone(),kind:"condition",before:p.clone(),after:c.clone(),confirmation_carried:false});continue}
+   delta.unchanged.active_conditions+=1
+   if p.verification is .None&&c.verification is .Some{delta.confirmed.push(HistoryConfirmation{id:c.id.clone(),criterion:c.criterion.clone(),verification:c.verification.clone(),verification_source:c.verification_source.clone(),proof:hist_proof(source,c)?})}
+   else if p.verification is .Some&&c.verification is .None{delta.revoked.push(p.clone())}
+   else if p.verification!=c.verification||p.verification_source!=c.verification_source{delta.changed.push(HistoryChange{id:p.id.clone(),kind:"confirmation",before:p.clone(),after:c.clone(),confirmation_carried:false})}
+   else{delta.unchanged.active_confirmations_unchanged+=1}
+  }
+ }
+ delta.open.ids.sort();let x=projection(a)?;let y=projection(b)?
+ let denom=HistoryDenominators{active:HistoryDifference{from:x.progress.total,to:y.progress.total,delta:y.progress.total.to_i64()-x.progress.total.to_i64()},confirmed:HistoryDifference{from:x.progress.reached,to:y.progress.reached,delta:y.progress.reached.to_i64()-x.progress.reached.to_i64()}}
+ std.json.encode(HistoryVision{source,from:x,to:y,denominators:denom,delta})
+}

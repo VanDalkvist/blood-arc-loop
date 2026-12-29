@@ -1,0 +1,207 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryArgs { @std.Json(omit_empty:true) pub arc:Option<str>, @std.Json(omit_empty:true) pub address:Option<str>, @std.Json(omit_empty:true) pub version:Option<str>, @std.Json(omit_empty:true) pub isc:Option<str> }
+@derive(std.Json)
+pub struct RecoveryMcp {pub name:str,pub arguments:RecoveryArgs}
+@derive(std.Json)
+pub struct RecoverySource {pub cli:str,pub mcp:RecoveryMcp}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct PendingRun {pub address:str,pub state:str,pub kind:str,pub target:str,pub revision:str,@std.Json(omit_empty:true) pub sample:Option<str>,@std.Json(omit_empty:true) pub local_check:Option<str>,@std.Json(omit_empty:true) pub delivery:Option<str>,pub missing:Vec<ArcCheck>,pub source:str,pub continue_with:RecoverySource}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryFact {pub address:str,pub loop_id:str,pub turn_id:str,pub run_id:str,pub check_id:str,pub criterion:Option<str>,pub result_sha256:str,pub outcome:str,@std.Json(omit_empty:true) pub observed:Option<str>,@std.Json(omit_empty:true) pub evidence:Option<str>,@std.Json(omit_empty:true) pub reason:Option<str>,pub receipt:str,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryBasis {pub criterion_id:str,pub loop_id:str,pub turn_id:str,pub run_id:str,pub check_id:str,pub result_sha256:str,pub outcome:str,@std.Json(omit_empty:true) pub observed:Option<str>,@std.Json(omit_empty:true) pub evidence:Option<str>,@std.Json(omit_empty:true) pub reason:Option<str>,pub receipt:str,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryAssessment {pub decision_id:str,pub verdict:str,pub summary:str,pub basis:Vec<RecoveryBasis>,pub source:RecoverySource}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryOrientation {pub verdict:str,pub last_assessment:Option<RecoveryAssessment>,pub unassessed_facts:Vec<RecoveryFact>,pub pending_returns:Vec<PendingRun>,pub owner_decision:Option<OwnerDecision>,pub next_read:str,pub source:RecoverySource}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryQuestion {pub loop_id:str,pub question:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryReason {pub kind:str,@std.Json(omit_empty:true) pub query:Option<str>,@std.Json(omit_empty:true) pub id:Option<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryArc {pub arc_id:str,pub ideal_state:str,pub criteria:Vec<ArcCriterion>,@std.Json(omit_empty:true) pub vision:Option<ArcVisionBinding>,pub questions:Vec<RecoveryQuestion>,pub orientation:RecoveryOrientation,pub reassessment:std.json.Value,pub source:RecoverySource,pub reason:RecoveryReason}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryPage {pub status:str,pub total:u64,pub matched:u64,pub shown:u64,pub offset:u64,pub remaining:u64,pub next_offset:Option<u64>,pub items:Vec<std.json.Value>,pub full_index:RecoverySource}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryCriterion {pub id:str,pub criterion:str,pub archived:bool,@std.Json(omit_empty:true) pub archive:Option<Archive>,@std.Json(omit_empty:true) pub probe:Option<Probe>,@std.Json(omit_empty:true) pub verification:Option<str>,@std.Json(omit_empty:true) pub verification_source:Option<VerificationSource>,pub reason:RecoveryReason}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryMilestone {pub name:str,pub criteria:Vec<str>,pub context:str,pub progress:Progress}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryVision {pub status:str,pub version:str,pub sha256:str,pub name:str,pub direction:str,pub constraints:str,pub milestone:RecoveryMilestone,pub progress:Progress,pub source:RecoverySource,pub criteria:std.json.Value,@std.Json(omit_empty:true) pub lineage:Option<RecoverySource>}
+@derive(std.Json)
+pub struct RecoveryUnrequested {pub status:str,pub total:u64}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryRequestPage {pub limit:u64,pub offset:u64,pub continuation:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryContribution {pub arc_id:str,pub vision_version:str,pub vision_sha256:str,pub local_criterion_id:str,pub vision_criterion_id:str,pub reason:str,pub source:RecoverySource}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryLessonCard {pub id:str,pub heading:str,pub heading_source:str,pub applies_when:str,@std.Json(omit_empty:true) pub archived_reason:Option<str>,pub moments:Vec<str>,@std.Json(omit_empty:true) pub moment_match:Option<str>,pub reason:RecoveryReason}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryLessons {pub status:str,pub total:u64,pub matched:u64,pub shown:u64,pub offset:u64,pub remaining:u64,pub next_offset:Option<u64>,pub items:Vec<RecoveryLessonCard>,pub scope:MemoryScope,pub omissions:MemoryOmissions,pub reading:str}
+@derive(std.Json)
+pub struct RecoverySensorArgs {pub sensor:str}
+@derive(std.Json)
+pub struct RecoverySensorMcp {pub name:str,pub arguments:RecoverySensorArgs}
+@derive(std.Json)
+pub struct RecoverySensorAction {pub cli:str,pub mcp:RecoverySensorMcp,pub description:str}
+@derive(std.Json)
+pub struct RecoveryToolInput {pub cli:str,pub mcp:std.json.Value}
+pub fn recovery_sensor_action(t:ToolBinding)->Option<RecoverySensorAction> {if t.measurement is .Some(m){let id="${t.package_name}:${t.id}:${m.fingerprint}";.Some(RecoverySensorAction{cli:"arc-loop arc plan <arc> --sensor $id --question <question> --prediction <prediction-without-checks>",mcp:RecoverySensorMcp{name:"arc_plan",arguments:RecoverySensorArgs{sensor:id.clone()}},description:"Select only if this measurement answers the question. The host freezes the exact declared condition."})}else{.None}}
+pub fn recovery_tool_input(t:ToolBinding)->RecoveryToolInput fails {std.json.Bad} {RecoveryToolInput{cli:"arc-loop tools call ${t.id} --schema",mcp:std.json.Value.parse("{\"status\":\"reconnect_required\",\"reason\":\"Discover current binding with tools/list.\"}")?}}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryToolCard {pub id:str,@std.Json(rename:"package") pub package_name:str,pub version:str,pub revision:str,pub role:str,pub execution:str,pub purpose:str,@std.Json(omit_empty:true) pub moments:Option<Vec<str>>,@std.Json(omit_empty:true) pub measurement:Option<ToolMeasurementBinding>,pub reason:RecoveryReason,pub judgement:str,pub available_only_at_read:bool,@std.Json(omit_empty:true) pub if_selected:Option<RecoverySensorAction>,pub input:RecoveryToolInput}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryToolsPage {pub status:str,pub total:u64,pub matched:Option<u64>,pub shown:u64,pub offset:u64,pub remaining:u64,pub next_offset:Option<u64>,pub items:Vec<std.json.Value>,pub disabled:u64,pub issues:Vec<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct RecoveryView {pub project:str,pub mode:str,pub query:Option<str>,pub isc:Option<str>,pub scope:str,pub selection:str,pub page:RecoveryRequestPage,pub vision:std.json.Value,pub arcs:RecoveryPage,pub lessons:std.json.Value,pub tools:std.json.Value,pub moment_tools:std.json.Value,pub contributions:std.json.Value,pub actions:Vec<RecoverySource>}
+pub fn recovery_source(cli:str,name:str,arc:Option<str>,address:Option<str>,version:Option<str>,isc:Option<str>)->RecoverySource {
+    RecoverySource {cli:cli.clone(),mcp:RecoveryMcp{name:name.clone(),arguments:RecoveryArgs{arc:arc.clone(),address:address.clone(),version:version.clone(),isc:isc.clone()}}}
+}
+pub fn arc_source(id:str)->RecoverySource {
+    recovery_source("arc-loop arc show $id","arc_show",.Some(id.clone()),.None,.None,.None)
+}
+pub fn prepare_source()->RecoverySource { recovery_source("arc-loop prepare","prepare",.None,.None,.None,.None) }
+pub fn recovery_reason(q:Option<str>,isc:Option<str>)->RecoveryReason {
+    if isc is .Some(i){return RecoveryReason{kind:"exact_isc",id:.Some(i.clone()),query:.None}}
+    if q is .Some(s){return RecoveryReason{kind:"literal",query:.Some(s.clone()),id:.None}}
+    RecoveryReason{kind:"available_index",query:.None,id:.None}
+}
+pub fn recovery_literal(text:str,q:Option<str>)->bool {
+    if q is .Some(s){return std.text.lower(text).contains(std.text.lower(s))}
+    true
+}
+pub fn recovery_page(total:u64,selected:Vec<std.json.Value>,limit:u64,offset:u64)->RecoveryPage {
+    let count=selected.len()
+    let items=Vec.new<std.json.Value>()
+    if offset<count {
+        let i=offset
+        while i<count && i-offset<limit {items.push(selected[i].clone());i+=1}
+    }
+    let from=if offset<count {offset}else{count}
+    let remaining=count-from-items.len()
+    let status=if total==0{"empty"}else if count==0{"no_match"}else if offset>0||remaining>0{"truncated"}else{"ready"}
+    let next:Option<u64>=if remaining>0{.Some(offset+items.len())}else{.None}
+    RecoveryPage {status,total,matched:count,shown:items.len(),offset,remaining,next_offset:next,items:move items,full_index:prepare_source()}
+}
+pub fn recover_orientation(arc:str)->RecoveryOrientation needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let position=arc_position(arc)?
+    let basis=Vec.new<RecoveryBasis>()
+    let facts=Vec.new<RecoveryFact>()
+    let pending=Vec.new<PendingRun>()
+    for address in all_run_addresses(arc)? {
+        let a=read_assignment(address)?
+        let path=run_dir(address)?
+        if !std.sys.Fs.exists("$path/result.json")? {
+            let missing=Vec.new<ArcCheck>()
+            if std.sys.Fs.exists("$path/observations.json")? {
+                let partial=std.json.decode<Observations>(read_record("$path/observations.json")?)?
+                ensure(partial.assignment_sha256==record_hash(std.json.encode(a))?,"OBSERVATION_PARENT_MISMATCH")?
+                for c in a.checks {let found=false;for f in partial.checks {if c.id==f.id{found=true}};if !found {missing.push(c.clone())}}
+            } else {for c in a.checks{missing.push(c.clone())}}
+            let local=a.local_check is .Some
+            let delivery:Option<str>=if local {.Some(if std.sys.Fs.exists("$path/response.json")? {"RESPONSE_AVAILABLE"} else if std.sys.Fs.exists("$path/dispatch.json")? {"OUTCOME_UNKNOWN"} else {"NOT_STARTED"})}else{.None}
+            let command=if local {recovery_source("arc-loop arc check $arc --address $address","arc_check",.Some(arc.clone()),.Some(address.clone()),.None,.None)}else{recovery_source("arc-loop arc observe $arc --address $address --facts <JSON>","arc_observe",.Some(arc.clone()),.Some(address.clone()),.None,.None)}
+            pending.push(PendingRun{address:address.clone(),state:"AWAITING_RETURN",kind:if local {"local"}else{"external"},target:a.target.clone(),revision:a.revision.clone(),sample:a.sample.clone(),local_check:a.local_check.clone(),delivery,missing:move missing,source:"$path/assignment.json",continue_with:move command})
+        } else {
+            let r=verify_address(address)?
+            let result_sha256=record_hash(std.json.encode(r.result))?
+            for f in r.observations.checks {
+                let cited=false
+                for e in position.evidence {
+                    if e.loop_id==a.loop_id&&e.turn_id==a.turn_id&&e.run_id==a.run_id&&e.check_id==f.id&&e.result_sha256==result_sha256 {
+                        basis.push(RecoveryBasis{criterion_id:e.criterion_id.clone(),loop_id:a.loop_id.clone(),turn_id:a.turn_id.clone(),run_id:a.run_id.clone(),check_id:f.id.clone(),result_sha256:result_sha256.clone(),outcome:f.outcome.clone(),observed:f.observed.clone(),evidence:f.evidence.clone(),reason:f.reason.clone(),receipt:r.state.clone(),source:"$path/observations.json"})
+                        cited=true
+                    }
+                }
+                if !cited {
+                    let criterion:Option<str>=.None
+                    for c in a.checks {if c.id==f.id{criterion=.Some(c.criterion.clone())}}
+                    facts.push(RecoveryFact{address:address.clone(),loop_id:a.loop_id.clone(),turn_id:a.turn_id.clone(),run_id:a.run_id.clone(),check_id:f.id.clone(),criterion,result_sha256:result_sha256.clone(),outcome:f.outcome.clone(),observed:f.observed.clone(),evidence:f.evidence.clone(),reason:f.reason.clone(),receipt:r.state.clone(),source:"$path/observations.json"})
+                }
+            }
+        }
+    }
+    let last:Option<RecoveryAssessment>=if position.decision_id is .Some(id) {.Some(RecoveryAssessment{decision_id:id.clone(),verdict:position.verdict.clone(),summary:position.summary??"",basis:move basis,source:arc_source(arc)})}else{.None}
+    RecoveryOrientation {verdict:position.verdict.clone(),last_assessment:last,unassessed_facts:move facts,pending_returns:move pending,owner_decision:position.owner_decision.clone(),next_read:"arc show $arc",source:arc_source(arc)}
+}
+pub fn recovery_prepare(q:Option<str>,isc:Option<str>,limit:u64,offset:u64,moment:Option<str>,role:Option<str>,all_tools:bool)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(limit>=1&&limit<=100,"INVALID_PREPARE_PAGE")?
+    if isc is .Some(i){ensure(criterion_id(i),"INVALID_VISION_ISC")?}
+    let query:Option<str>=if q is .Some(s){if nonempty(s){.Some(s.trim())}else{.None}}else{.None}
+    let current=history()?
+    let vision=if current.len()==0 {std.json.Value.parse("{\"status\":\"absent\",\"code\":\"NO_VISION\"}")?}else{
+        let v=show(.None)?
+        let selected=Vec.new<std.json.Value>()
+        let total:u64=0
+        for c in v.vision.criteria {
+            if c.archive is .None {total+=1}
+            let matched=if isc is .Some(i){c.id==i}else if query is .Some {c.archive is .None&&(recovery_literal(c.id,query)||recovery_literal(c.criterion,query)||recovery_literal(c.probe.check,query)||recovery_literal(c.probe.threshold,query))}else{false}
+            if matched {
+                let detail=isc is .Some
+                let card=RecoveryCriterion{id:c.id.clone(),criterion:c.criterion.clone(),archived:c.archive is .Some,archive:c.archive.clone(),probe:if detail{.Some(c.probe.clone())}else{.None},verification:if detail{c.verification.clone()}else{.None},verification_source:if detail{c.verification_source.clone()}else{.None},reason:recovery_reason(query,isc)}
+                selected.push(std.json.Value.parse(std.json.encode(card))?)
+            }
+        }
+        let criteria=if query is .Some||isc is .Some{std.json.Value.parse(std.json.encode(recovery_page(if isc is .Some {v.vision.criteria.len()}else{total},selected,limit,offset)))?}else{std.json.Value.parse(std.json.encode(RecoveryUnrequested{status:"not_requested",total}))?}
+        let lineage:Option<RecoverySource>=if isc is .Some(i){.Some(recovery_source("arc-loop vision show --isc $i","vision_show",.None,.None,.None,.Some(i.clone())))}else{.None}
+        let vcard=RecoveryVision{status:"ready",version:v.vision.version.clone(),sha256:v.sha256.clone(),name:v.vision.name.clone(),direction:v.vision.ideal_state.l3.clone(),constraints:v.vision.constraints.clone(),milestone:RecoveryMilestone{name:v.vision.milestone.name.clone(),criteria:v.vision.milestone.criteria.clone(),context:v.vision.milestone.context.clone(),progress:v.milestone_progress.clone()},progress:v.progress.clone(),source:recovery_source("arc-loop vision show ${v.vision.version}","vision_show",.None,.None,.Some(v.vision.version.clone()),.None),criteria,lineage}
+        std.json.Value.parse(std.json.encode(vcard))?
+    }
+    let all=all_arcs()?
+    let selected=Vec.new<std.json.Value>()
+    let contrib=Vec.new<std.json.Value>()
+    let total_links:u64=0
+    for a in all {
+        let matches=recovery_literal(a.arc_id,query)||recovery_literal(a.ideal_state,query)
+        for c in a.criteria {if recovery_literal(c.id,query)||recovery_literal(c.criterion,query){matches=true}}
+        if a.vision is .Some(pin) {for link in pin.contributions {total_links+=1;if isc is .Some(i){if link.vision_criterion_id==i {contrib.push(std.json.Value.parse(std.json.encode(RecoveryContribution{arc_id:a.arc_id.clone(),vision_version:pin.version.clone(),vision_sha256:pin.sha256.clone(),local_criterion_id:link.arc_criterion_id.clone(),vision_criterion_id:i.clone(),reason:"declared_contribution_not_assessed",source:arc_source(a.arc_id)}))?)}}}}
+        if matches {
+            let questions=Vec.new<RecoveryQuestion>()
+            for l in ids("${arc_dir(a.arc_id)?}/loops","loop-")?{let lr=read_loop(a.arc_id,l)?;questions.push(RecoveryQuestion{loop_id:l.clone(),question:lr.question.clone()})}
+            let review=if a.vision is .Some{std.json.decode<CompareReassessment>(vision_compare(a.arc_id)?)?.reassessment}else{std.json.Value.parse("null")?}
+            let card=RecoveryArc{arc_id:a.arc_id.clone(),ideal_state:a.ideal_state.clone(),criteria:a.criteria.clone(),vision:a.vision.clone(),questions:move questions,orientation:recover_orientation(a.arc_id)?,reassessment:review,source:arc_source(a.arc_id),reason:recovery_reason(query,.None)}
+            selected.push(std.json.Value.parse(std.json.encode(card))?)
+        }
+    }
+    let contributions=if isc is .Some{std.json.Value.parse(std.json.encode(recovery_page(total_links,contrib,limit,offset)))?}else{std.json.Value.parse("{\"status\":\"not_requested\"}")?}
+    let memory=std.json.decode<MemoryIndex>(memory_list(query,moment,false,false)?)?
+    let lesson_items=Vec.new<RecoveryLessonCard>()
+    for l in memory.entries {lesson_items.push(RecoveryLessonCard{id:l.id.clone(),heading:l.heading.clone(),heading_source:l.heading_source.clone(),applies_when:l.applies_when.clone(),archived_reason:l.archived_reason.clone(),moments:l.moments.clone(),moment_match:l.moment_match.clone(),reason:recovery_reason(query,.None)})}
+    let lesson_status=if lesson_items.len()>0{"ready"}else if memory.total>0{"no_match"}else{"empty"}
+    let lessons=std.json.Value.parse(std.json.encode(RecoveryLessons{status:lesson_status,total:memory.total,matched:memory.matched,shown:lesson_items.len(),offset:0,remaining:0,next_offset:.None,items:move lesson_items,scope:memory.scope.clone(),omissions:memory.omissions.clone(),reading:"Complete compact index; open one with memory show for original statement, source and reconsideration condition."}))?
+    let complete=tool_catalog(.None,.None,.None)?
+    let requested=query is .Some||role is .Some||all_tools
+    let filtered=if requested{tool_catalog(role,if all_tools{.None}else{query},.None)?}else{ToolCatalog{tools:Vec.new<ToolBinding>(),disabled:complete.disabled,issues:complete.issues.clone()}}
+    let cards=Vec.new<std.json.Value>()
+    for t in filtered.tools {let card=RecoveryToolCard{id:t.id.clone(),package_name:t.package_name.clone(),version:t.version.clone(),revision:t.revision.clone(),role:t.role.clone(),execution:t.execution.clone(),purpose:t.purpose.clone(),moments:t.moments.clone(),measurement:t.measurement.clone(),reason:recovery_reason(query,.None),judgement:"Provider output is evidence or guidance, never acceptance or authorization.",available_only_at_read:true,if_selected:recovery_sensor_action(t.clone()),input:recovery_tool_input(t.clone())?};cards.push(std.json.Value.parse(std.json.encode(card))?)}
+    let page=recovery_page(complete.tools.len(),cards,limit,offset)
+    let tools=std.json.Value.parse(std.json.encode(RecoveryToolsPage{status:if !requested&&complete.tools.len()>0{"not_requested"}else if complete.issues.len()>0{"partial"}else{page.status.clone()},total:page.total,matched:if requested{.Some(page.matched)}else{.None},shown:page.shown,offset:page.offset,remaining:page.remaining,next_offset:page.next_offset.clone(),items:page.items.clone(),disabled:complete.disabled,issues:complete.issues.clone()}))?
+    let moment_tools=if moment is .Some(m) {
+        let catalog=tool_catalog(.None,.None,.Some(m.clone()))?
+        let entries=Vec.new<std.json.Value>()
+        for t in catalog.tools {let card=RecoveryToolCard{id:t.id.clone(),package_name:t.package_name.clone(),version:t.version.clone(),revision:t.revision.clone(),role:t.role.clone(),execution:t.execution.clone(),purpose:t.purpose.clone(),moments:t.moments.clone(),measurement:t.measurement.clone(),reason:RecoveryReason{kind:"declared_moment",query:.Some(m.clone()),id:.None},judgement:"Provider output is evidence or guidance, never acceptance or authorization.",available_only_at_read:true,if_selected:recovery_sensor_action(t.clone()),input:recovery_tool_input(t.clone())?};entries.push(std.json.Value.parse(std.json.encode(card))?)}
+        std.json.Value.parse(std.json.encode(recovery_page(complete.tools.len(),entries,limit,offset)))?
+    }else{std.json.Value.parse("{\"status\":\"not_requested\"}")?}
+    std.json.encode(RecoveryView{project:".",mode:if query is .Some||isc is .Some{"explicit_filter"}else{"orientation"},query:query.clone(),isc:isc.clone(),scope:"Read-only index. No inferred task, semantic ranking, handler execution, acceptance or authorization.",selection:"Choose or reject candidate by purpose and current work; exact literal matches are not proof of applicability. Stop when evidence is missing.",page:RecoveryRequestPage{limit,offset,continuation:"Repeat prepare with same filters, limit and nextOffset"},vision,arcs:recovery_page(all.len(),selected,limit,offset),lessons,tools,moment_tools,contributions,actions:[prepare_source(),recovery_source("arc-loop arc list --json","arc_list",.None,.None,.None,.None)].to_vec()})
+}

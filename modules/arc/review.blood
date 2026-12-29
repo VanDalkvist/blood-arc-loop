@@ -90,7 +90,7 @@ pub fn review_summary(r: CriterionReview) -> ReviewSummary {
 pub fn review_fact_key(f: ReviewFact) -> str { "${f.criterion_id}/${f.loop_id}/${f.turn_id}/${f.run_id}/${f.check_id}" }
 pub fn review_fact_order(a: ReviewFact,b: ReviewFact) -> Ordering { let x = review_fact_key(a); let y = review_fact_key(b); if x < y { .Less } else if x > y { .Greater } else { .Equal } }
 pub fn review_record_path(id: str) -> str { ".arc-loop/vision/reviews/${id}/criterionReview.json" }
-pub fn review_all() -> Vec<CriterionReview> needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn review_all() -> Vec<CriterionReview> needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let records = Vec.new<CriterionReview>()
     let root = ".arc-loop/vision/reviews"
     if !std.sys.Fs.exists(root)? { return move records }
@@ -124,7 +124,7 @@ pub fn review_all() -> Vec<CriterionReview> needs { std.sys.Fs } fails { VisionF
     }
     move records
 }
-pub fn review_find_facts(a: ArcRecord, criterion: str, assessment: Option<ArcAssessment>) -> ReviewFacts needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn review_find_facts(a: ArcRecord, criterion: str, assessment: Option<ArcAssessment>) -> ReviewFacts needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let local_ids = Set.new<str>()
     if a.vision is .Some(v) { for link in v.contributions { if link.vision_criterion_id == criterion { local_ids.insert(link.arc_criterion_id.clone()) } } }
     ensure(local_ids.len() > 0,"UNLINKED_VISION_CRITERION")?
@@ -176,7 +176,7 @@ pub fn review_assessment(a: Option<ArcAssessment>) -> Option<ReviewAssessment> {
     .None
 }
 pub fn review_revision(c: Criterion, p: Projection) -> ReviewRevision { ReviewRevision { criterion: c.clone(), sha256: p.sha256.clone(), version: p.vision.version.clone() } }
-pub fn review_item(a: ArcRecord, id: str, pinned: Projection, current: Projection, assessment: Option<ArcAssessment>, reviews: Vec<CriterionReview>) -> ReviewItem needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn review_item(a: ArcRecord, id: str, pinned: Projection, current: Projection, assessment: Option<ArcAssessment>, reviews: Vec<CriterionReview>) -> ReviewItem needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let old = review_criterion(pinned.vision,id)?
     let now = review_criterion(current.vision,id)?
     ensure(old.archive is .None,"VISION_CRITERION_MISMATCH")?
@@ -233,7 +233,7 @@ pub fn review_decisions(pin: str) -> Vec<ReviewDecision> needs { std.sys.Fs } fa
     ensure(found,"VISION_PIN_MISMATCH")?
     move items
 }
-pub fn review_compare_data(a: ArcRecord) -> ReviewCompare needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn review_compare_data(a: ArcRecord) -> ReviewCompare needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let binding = a.vision ?? fail VisionFailure.Invalid { code:"NO_PROJECT_CRITERIA" }
     let pinned = show(.Some(binding.version.clone()))?
     let current = show(.None)?
@@ -263,7 +263,7 @@ pub fn review_compare_data(a: ArcRecord) -> ReviewCompare needs { std.sys.Fs } f
     state.distinct_count = items.len()
     ReviewCompare { arc_id:a.arc_id.clone(), binding:"recorded", pinned:VisionBase{version:pinned.vision.version.clone(),sha256:pinned.sha256.clone()}, current:VisionBase{version:current.vision.version.clone(),sha256:current.sha256.clone()}, contributions:move contributions, distinct:move items, decisions_since_pin:review_decisions(binding.version)?, reassessment:move state }
 }
-pub fn vision_compare(arc_id: str) -> str needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn vision_compare(arc_id: str) -> str needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     let a = read_arc(arc_id)?
     if a.vision is .None { return std.json.encode(NoReviewBinding { arc_id:arc_id.clone(), binding:"not-recorded" }) }
     std.json.encode(review_compare_data(a)?)
@@ -284,14 +284,14 @@ pub fn review_identifier(semantic:ReviewSemantic, existing:Vec<CriterionReview>)
     fail VisionFailure.Invalid { code:"NO_REVIEW_ID" }
 }
 pub fn review_position(v:Projection) -> ReviewPosition { ReviewPosition { version:v.vision.version.clone(),sha256:v.sha256.clone(),progress:v.progress.clone(),milestone_progress:v.milestone_progress.clone() } }
-pub fn review_result(saved:CriterionReview, before:Projection, after:Projection, a:ArcRecord, idempotent:bool) -> str needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
+pub fn review_result(saved:CriterionReview, before:Projection, after:Projection, a:ArcRecord, idempotent:bool) -> str needs { std.sys.Fs,std.sys.Process } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let state = review_compare_data(a)?
     let milestone: Option<ReviewMilestone> = if after.vision.milestone.criteria.contains(saved.vision_criterion_id) { .Some(ReviewMilestone{name:after.vision.milestone.name.clone(),before:before.milestone_progress.clone(),after:after.milestone_progress.clone()}) } else { .None }
     let v = ReviewVision { before:review_position(before),after:review_position(after),overall:ReviewOverall{before:before.progress.clone(),after:after.progress.clone()},milestone,source:ReviewSource{review_id:saved.review_id.clone(),arc_id:saved.arc_id.clone(),decision_id:saved.decision_id.clone(),vision_criterion_id:saved.vision_criterion_id.clone(),outcome:saved.outcome.clone(),path:review_record_path(saved.review_id)} }
     let r = state.reassessment
     std.json.encode(ReviewOutput{review:saved.clone(),idempotent,vision_changed:before.vision.version != after.vision.version,vision:move v,reassessment:ReviewReassessment{arc_id:state.arc_id.clone(),assessment:r.assessment.clone(),link_count:r.link_count,distinct_count:r.distinct_count,pending_criterion_ids:r.pending_criterion_ids.clone(),open_criterion_ids:r.open_criterion_ids.clone(),authority_criterion_ids:r.authority_criterion_ids.clone(),stale_criterion_ids:r.stale_criterion_ids.clone(),archived_criterion_ids:r.archived_criterion_ids.clone(),all_concluded:r.all_concluded,decisions_since_pin:move state.decisions_since_pin,items:move state.distinct}})
 }
-pub fn vision_review(arc_id:str,payload:str) -> str needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound } {
+pub fn vision_review(arc_id:str,payload:str) -> str needs { std.sys.Fs,std.sys.Process } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound } {
     ensure(no_null(std.json.Value.parse(payload)?),"INVALID_REVIEW_INPUT")?
     let input = std.json.decode<ReviewInput>(payload)?
     ensure(input.schema_version is .None || input.schema_version == .Some(1u64),"INVALID_REVIEW_SCHEMA")?
@@ -343,7 +343,7 @@ pub fn vision_review(arc_id:str,payload:str) -> str needs { std.sys.Fs } fails {
     write_record(review_record_path(id),std.json.encode(saved))?
     review_result(saved,latest,after,a,false)?
 }
-pub fn arc_contributions(isc:str) -> Vec<DeclaredContribution> needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
+pub fn arc_contributions(isc:str) -> Vec<DeclaredContribution> needs { std.sys.Fs,std.sys.Process } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let out = Vec.new<DeclaredContribution>()
     let arcs = all_arcs()?
     for a in arcs { if a.vision is .Some(v) { for link in v.contributions { if link.vision_criterion_id == isc {

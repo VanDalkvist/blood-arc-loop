@@ -1,0 +1,147 @@
+namespace arc_loop_blood;
+
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolMeasurementDeclaration { pub contract:str,pub criterion:str,pub entry:str,pub input:str,pub interpret:str }
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolDescriptor {
+    pub id:str,pub role:str,pub execution:str,pub purpose:str,pub input_schema:std.json.Value,pub entry:str,
+    @std.Json(rename:"export") pub export_name:str,
+    @std.Json(omit_empty:true) pub moments:Option<Vec<str>>,
+    @std.Json(omit_empty:true) pub measurement:Option<ToolMeasurementDeclaration>
+}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolManifest { @std.Json(rename:"$$schema",omit_empty:true) pub schema_hint:Option<str>,pub tools:Vec<ToolDescriptor> }
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolPackage { pub name:str,pub version:str,pub exports:std.json.Value }
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolIdentity {pub id:str,@std.Json(rename:"package") pub package_name:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolMeasurementSelection {pub tool:ToolIdentity,pub contract:str,pub fingerprint:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolMeasurementBinding {pub contract:str,pub criterion:str,pub fingerprint:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolBinding {
+    pub id:str,@std.Json(rename:"package") pub package_name:str,pub version:str,pub revision:str,
+    pub role:str,pub execution:str,pub purpose:str,pub input_schema:std.json.Value,
+    @std.Json(omit_empty:true) pub moments:Option<Vec<str>>,
+    @std.Json(omit_empty:true) pub measurement:Option<ToolMeasurementBinding>
+}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolConnection {
+    pub id:str,@std.Json(rename:"package") pub package_name:str,pub version:str,pub revision:str,
+    pub role:str,pub execution:str,pub purpose:str,pub input_schema:std.json.Value,
+    @std.Json(omit_empty:true) pub moments:Option<Vec<str>>,
+    @std.Json(omit_empty:true) pub measurement:Option<ToolMeasurementBinding>,
+    pub state:str,pub settings:std.json.Value,@std.Json(omit_empty:true) pub reason:Option<str>,
+    @std.Json(omit_empty:true) pub issue:Option<str>
+}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolConfig {pub schema_version:u64,pub connections:Vec<ToolConnection>}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolList {pub tools:Vec<ToolConnection>}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolCatalog {pub tools:Vec<ToolBinding>,pub disabled:u64,pub issues:Vec<str>}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolInvoked {pub id:str,@std.Json(rename:"package") pub package_name:str,pub version:str,pub revision:str,pub role:str,pub execution:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolAnswer {pub tool:ToolInvoked,pub result:std.json.Value}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolMeasurementReceipt {
+    pub assignment_sha256:str,pub check_id:str,pub target:str,pub revision:str,
+    pub mapping:str,pub contract_sha256:str,pub tool:ToolInvoked,pub before:str,
+    pub after:Option<str>,pub response:std.json.Value
+}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolCoverage {pub target:str,@std.Json(omit_empty:true) pub revision:Option<str>}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolInterpretation {pub outcome:str,pub observed:str,@std.Json(omit_empty:true) pub coverage:Option<ToolCoverage>}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolMeasureOutcome {pub outcome:str,pub observed:str,pub measurement:ToolMeasurementReceipt}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolSourceContext {pub target:str,pub revision:str,pub source:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true)
+pub struct ToolInterpretContext {pub target:str,pub revision:str}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ToolCallContext {
+    pub settings:std.json.Value,pub project_dir:str,
+    @std.Json(omit_empty:true) pub arc:Option<std.json.Value>,
+    @std.Json(omit_empty:true) pub lessons:Option<std.json.Value>,
+    @std.Json(omit_empty:true) pub arc_read_error:Option<str>,
+    @std.Json(omit_empty:true) pub lessons_read_error:Option<str>
+}
+pub struct ToolProvider {pub binding:ToolBinding,pub descriptor:ToolDescriptor,pub executable:str,pub contract_executable:Option<str>}
+
+pub fn tool_binding(c:ToolConnection)->ToolBinding {
+    ToolBinding{id:c.id.clone(),package_name:c.package_name.clone(),version:c.version.clone(),revision:c.revision.clone(),role:c.role.clone(),execution:c.execution.clone(),purpose:c.purpose.clone(),input_schema:c.input_schema.clone(),moments:c.moments.clone(),measurement:c.measurement.clone()}
+}
+pub fn tool_connected(b:ToolBinding,settings:std.json.Value)->ToolConnection{
+    ToolConnection{id:b.id.clone(),package_name:b.package_name.clone(),version:b.version.clone(),revision:b.revision.clone(),role:b.role.clone(),execution:b.execution.clone(),purpose:b.purpose.clone(),input_schema:b.input_schema.clone(),moments:b.moments.clone(),measurement:b.measurement.clone(),state:"active",settings:settings.clone(),reason:.None,issue:.None}
+}
+pub fn tool_invoked(b:ToolBinding)->ToolInvoked {
+    ToolInvoked{id:b.id.clone(),package_name:b.package_name.clone(),version:b.version.clone(),revision:b.revision.clone(),role:b.role.clone(),execution:b.execution.clone()}
+}
+pub fn tool_safe_component(s:str)->bool {
+    if s.len()==0||s.len()>128||s=="."||s==".." {return false}
+    for i in 0..s.len(){let c=s.byte(i);if !((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.'){return false}}
+    true
+}
+pub fn tool_id(s:str)->bool {
+    if s.len()==0||s.len()>63||s.byte(0)<'a'||s.byte(0)>'z'{return false}
+    for i in 0..s.len(){let c=s.byte(i);if !((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'){return false}}
+    true
+}
+pub fn tool_package_name(s:str)->bool {
+    let parts=s.split("/")
+    if parts.len()==1{return tool_safe_component(parts[0])}
+    if parts.len()!=2||!parts[0].starts_with("@")||parts[0].len()<2||!tool_safe_component(parts[1]){return false}
+    for i in 1..parts[0].len(){let c=parts[0].byte(i);if !((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.'){return false}}
+    true
+}
+pub fn tool_member(s:str)->bool {
+    let parts=s.split("/")
+    if parts.len()<2||parts[0]!="."{return false}
+    for i in 1..parts.len(){if !tool_safe_component(parts[i]){return false}}
+    true
+}
+pub fn tool_version(s:str)->bool {
+    let parts=s.split(".")
+    if parts.len()!=3{return false}
+    for p in parts {if p.len()==0{return false};for i in 0..p.len(){let c=p.byte(i);if c<'0'||c>'9'{return false}}}
+    true
+}
+pub fn tool_sha256(s:str)->bool {
+    if s.len()!=64{return false}
+    for i in 0..s.len(){let c=s.byte(i);if !((c>='0'&&c<='9')||(c>='a'&&c<='f')){return false}}
+    true
+}
+pub fn tool_moment(s:str)->bool {["planning","tool-choice","deviation","handover","assessment"].to_vec().contains(s)}
+pub fn tool_validate_descriptor(d:ToolDescriptor) fails {VisionFailure} {
+    ensure(tool_id(d.id)&&["guide","sensor","gate"].to_vec().contains(d.role)&&["computational","inferential"].to_vec().contains(d.execution)&&nonempty(d.purpose)&&tool_member(d.entry)&&tool_safe_component(d.export_name),"INVALID_PROVIDER_DESCRIPTOR")?
+    if d.moments is .Some(ms){ensure(ms.len()>0,"INVALID_PROVIDER_DESCRIPTOR")?;for i in 0..ms.len(){ensure(tool_moment(ms[i]),"INVALID_PROVIDER_DESCRIPTOR")?;for j in 0..i{ensure(ms[i]!=ms[j],"INVALID_PROVIDER_DESCRIPTOR")?}}}
+    if d.measurement is .Some(m){ensure(d.role=="sensor"&&d.execution=="computational"&&tool_id(m.contract)&&nonempty(m.criterion)&&tool_member(m.entry)&&tool_safe_component(m.input)&&tool_safe_component(m.interpret),"INVALID_PROVIDER_CONTRACT")?}
+}
+pub fn tool_validate_input_schema(d:ToolDescriptor) fails {VisionFailure} {
+    ensure(tool_schema(d.input_schema,0),"INVALID_PROVIDER_INPUT_SCHEMA")?
+    ensure(if d.input_schema.get_view("type") is .Some(t){(t.as_str()??"")=="object"}else{false},"INVALID_PROVIDER_INPUT_SCHEMA")?
+}

@@ -63,7 +63,7 @@ pub fn change_kind(a: Criterion, b: Criterion, fields: Vec<str>) -> str {
     }
     "other-changed"
 }
-pub fn lineage(isc: str) -> Lineage needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+pub fn lineage(isc: str) -> Lineage needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
     ensure(criterion_id(isc), "INVALID_VISION_ISC")?
     let values = history()?
     let snapshots = Vec.new<CriterionSnapshot>()

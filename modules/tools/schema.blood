@@ -1,0 +1,98 @@
+namespace arc_loop_blood;
+
+// The supported native profile is intentionally closed. Unsupported keywords
+// are rejected at preflight rather than silently ignored.
+pub fn tool_unique_json(v:std.json.Value,depth:u64)->bool {
+    if depth>64{return false}
+    match v{
+        .Object{keys,values}=>{
+            for i in 0..keys.len(){
+                for j in 0..i{if keys[i]==keys[j]{return false}}
+                if !tool_unique_json(values[i],depth+1){return false}
+            }
+            true
+        },
+        .List{items}=>{for i in 0..items.len(){if !tool_unique_json(items[i],depth+1){return false}};true},
+        _=>true
+    }
+}
+pub fn tool_json(raw:str)->std.json.Value fails {VisionFailure,std.json.Bad}{
+    let v=std.json.Value.parse(raw)?
+    ensure(tool_unique_json(v,0),"INVALID_TOOL_JSON")?
+    move v
+}
+pub fn tool_simple(v:std.json.Value)->bool {v.is_null()||v.is_bool()||v.is_str()||v.is_number()}
+pub fn tool_has(v:std.json.Value,k:str)->bool {v.get_view(k) is .Some}
+pub fn tool_schema(s:std.json.Value,depth:u64)->bool {tool_schema_at(s,s,depth)}
+pub fn tool_local_ref(s:std.json.Value,root:std.json.Value)->Option<std.json.Value>{
+    let ref=if s.get_view("$$ref") is .Some(v){v.as_str()??""}else{""}
+    let pieces=ref.split("/")
+    if pieces.len()!=3||pieces[0]!="#"||pieces[1]!="$$defs"||!tool_safe_component(pieces[2]){return .None}
+    if root.get_view("$$defs") is .Some(d){if d.get_view(pieces[2]) is .Some(v){return .Some(v.to_owned())}}
+    .None
+}
+pub fn tool_schema_at(s:std.json.Value,root:std.json.Value,depth:u64)->bool {
+    if depth>32||!s.is_object()||!tool_unique_json(s,0){return false}
+    if tool_has(s,"$$ref"){if s.len()!=1{return false};if tool_local_ref(s,root) is .Some(r){return tool_schema_at(r,root,depth+1)};return false}
+    let typ=if s.get_view("type") is .Some(t){t.as_str()??""}else{""}
+    if !["object","array","string","boolean","null","integer","number"].to_vec().contains(typ){return false}
+    if s is .Object{keys,values}{
+        for i in 0..keys.len(){
+            let k=keys[i]
+            let v=values[i]
+            if k=="type"{continue}
+            if k=="$$defs"&&depth==0{if v is .Object{keys:names,values:defs}{for n in 0..names.len(){if !tool_safe_component(names[n])||!tool_schema_at(defs[n],root,depth+1){return false}}}else{return false};continue}
+            if typ=="string"&&k=="pattern"{if !v.is_str()||tool_pattern(v.as_str()??"","") is .None{return false};continue}
+            if k=="title"||k=="description"{if !v.is_str(){return false};continue}
+            if k=="const"{if !tool_simple(v){return false};continue}
+            if k=="enum"{
+                if v is .List{items}{if items.len()==0{return false};for i in 0..items.len(){if !tool_simple(items[i]){return false}}}else{return false}
+                continue
+            }
+            if typ=="object"&&k=="properties"{
+                if v is .Object{keys:_,values:schemas}{for i in 0..schemas.len(){if !tool_schema_at(schemas[i],root,depth+1){return false}}}else{return false}
+                continue
+            }
+            if typ=="object"&&k=="required"{
+                if v is .List{items}{
+                    if s.get_view("properties") is .Some(props){
+                        for j in 0..items.len(){let name=items[j].as_str()??"";if !items[j].is_str()||!tool_has(props,name){return false};for l in 0..j{if items[j]==items[l]{return false}}}
+                    }else{if items.len()!=0{return false}}
+                }else{return false}
+                continue
+            }
+            if typ=="object"&&k=="additionalProperties"{if !v.is_bool(){return false};continue}
+            if typ=="array"&&k=="items"{if !tool_schema_at(v,root,depth+1){return false};continue}
+            if (typ=="array"&&(k=="minItems"||k=="maxItems"))||(typ=="string"&&(k=="minLength"||k=="maxLength")){if v.as_u64() is .None{return false};continue}
+            if (typ=="number"||typ=="integer")&&(k=="minimum"||k=="maximum"){if v.as_f64() is .None{return false};continue}
+            return false
+        }
+    }
+    true
+}
+pub fn tool_input_matches(s:std.json.Value,v:std.json.Value)->bool {tool_input_at(s,v,s,0)}
+pub fn tool_input_at(s:std.json.Value,v:std.json.Value,root:std.json.Value,depth:u64)->bool {
+    if depth>64{return false}
+    if tool_has(s,"$$ref"){if tool_local_ref(s,root) is .Some(r){return tool_input_at(r,v,root,depth+1)};return false}
+    let typ=if s.get_view("type") is .Some(t){t.as_str()??""}else{""}
+    let valid=match typ{"object"=>v.is_object(),"array"=>v.is_array(),"string"=>v.is_str(),"boolean"=>v.is_bool(),"null"=>v.is_null(),"integer"=>v.as_i64() is .Some||v.as_u64() is .Some,"number"=>v.is_number(),_=>false}
+    if !valid{return false}
+    if s.get_view("const") is .Some(c){if c!=v{return false}}
+    if s.get_view("enum") is .Some(e){if e is .List{items}{let hit=false;for i in 0..items.len(){if items[i]==v{hit=true}};if !hit{return false}}}
+    if v is .Object{keys,values}{
+        if s.get_view("required") is .Some(r){if r is .List{items}{for i in 0..items.len(){if !tool_has(v,items[i].as_str()??""){return false}}}}
+        let additional=if s.get_view("additionalProperties") is .Some(a){a.as_bool()??false}else{true}
+        for i in 0..keys.len(){
+            if s.get_view("properties") is .Some(p){if p.get_view(keys[i]) is .Some(child){if !tool_input_at(child,values[i],root,depth+1){return false};continue}}
+            if !additional{return false}
+        }
+    }
+    if v is .List{items}{
+        if s.get_view("items") is .Some(child){for i in 0..items.len(){if !tool_input_at(child,items[i],root,depth+1){return false}}}
+        if s.get_view("minItems") is .Some(n){if items.len()<(n.as_u64()??0){return false}}
+        if s.get_view("maxItems") is .Some(n){if items.len()>(n.as_u64()??0){return false}}
+    }
+    if v.is_str(){if s.get_view("pattern") is .Some(p){if !(tool_pattern(p.as_str()??"",v.as_str()??"")??false){return false}};let n=(v.as_str()??"").len();if s.get_view("minLength") is .Some(x){if n<(x.as_u64()??0){return false}};if s.get_view("maxLength") is .Some(x){if n>(x.as_u64()??0){return false}}}
+    if v.is_number(){let n=v.as_f64()??0.0;if s.get_view("minimum") is .Some(x){if n<(x.as_f64()??0.0){return false}};if s.get_view("maximum") is .Some(x){if n>(x.as_f64()??0.0){return false}}}
+    true
+}

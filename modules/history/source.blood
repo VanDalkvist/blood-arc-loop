@@ -1,0 +1,68 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistorySource {pub kind:str,pub revision:Option<str>,pub requested:Option<str>,pub read_only:bool}
+pub fn hist_git(args:Vec<str>)->str needs {std.sys.Process} fails {VisionFailure,std.sys.IoError}{
+ let cmd=std.sys.command("git")
+ for a in args {std.sys.arg(mut cmd,a.clone())}
+ let rs=std.sys.run_batch([cmd].to_vec(),1)?
+ ensure(rs.len()==1,"GIT_READ_FAILED")?
+ let r=rs[0]
+ ensure(r.status is .Code{code}&&code==0,"GIT_READ_FAILED")?
+ r.stdout.clone()
+}
+pub fn hist_source(rev:Option<str>)->HistorySource needs {std.sys.Process} fails {VisionFailure,std.sys.IoError}{
+ if rev is .Some(r){
+  ensure(nonempty(r)&&!r.starts_with("-"),"INVALID_REVISION")?
+  let sha=hist_git(["rev-parse","--verify","--end-of-options","${r}^{commit}"].to_vec())?.trim().clone()
+  ensure(sha.len()==40||sha.len()==64,"INVALID_REVISION")?
+  return HistorySource{kind:"git",revision:.Some(sha),requested:.Some(r.clone()),read_only:true}
+ }
+ HistorySource{kind:"workspace",revision:.None,requested:.None,read_only:true}
+}
+pub fn hist_read(s:HistorySource,path:str)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.sys.IoError,std.Malformed}{
+ if s.revision is .Some(r){return hist_git(["show","${r}:$path"].to_vec())?}
+ ensure(std.sys.Fs.lstat(path)?.kind is std.sys.FileKind.File,"NOT_FILE")?
+ std.sys.Fs.read_text(path)?
+}
+pub fn hist_exists(s:HistorySource,path:str)->bool needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.sys.IoError}{
+ if s.revision is .Some(r){return (hist_git(["cat-file","-e","${r}:$path"].to_vec())catch{_=>"missing"})!="missing"}
+ std.sys.Fs.exists(path)?
+}
+pub fn hist_ids(s:HistorySource,path:str,prefix:str)->Vec<str> needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.sys.IoError}{
+ if s.revision is .Some(r){
+  let raw=hist_git(["ls-tree","--name-only","${r}:$path"].to_vec())catch{_=>""}
+  let out=Vec.new<str>()
+  for item in raw.split("\n"){if numeric_identifier(item,prefix,6){out.push(item.clone())}}
+  out.sort();return out
+ }
+ ids(path,prefix)?
+}
+pub fn hist_selection(s:HistorySource,arcs:Option<str>)->Vec<str> needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.sys.IoError}{
+ if arcs is .Some(strs){let out=Vec.new<str>();for item in strs.split(","){let id=item.trim().clone();ensure(numeric_identifier(id,"arc-",6),"INVALID_ARC_ID")?;if !out.contains(id){out.push(id)}};ensure(out.len()>0,"EMPTY_ARC_SELECTION")?;out.sort();return out}
+ hist_ids(s,".arc-loop/arcs","arc-")?
+}
+pub fn hist_vision_record(s:HistorySource,id:str)->Vision needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ ensure(numeric_identifier(id,"vision-",6),"INVALID_VISION_VERSION")?
+ let vs=hist_ids(s,".arc-loop/vision/versions","vision-")?
+ let prior:Option<Vision>=.None
+ let selected:Option<Vision>=.None
+ let index:u64=0
+ for vid in vs{
+  index+=1
+  ensure(vid==version_id(index),"INVALID_VISION_SEQUENCE")?
+  let v=strict_vision(hist_read(s,record_path(vid))?)?
+  validate(v)?
+  ensure(v.version==vid,"VISION_PATH_MISMATCH")?
+  if prior is .Some(p){transition(v,p,index-1)?}else{ensure(v.previous is .None,"INVALID_VISION_ORIGIN")?}
+  if vid==id{selected=.Some(v.clone())}
+  prior=.Some(move v)
+ }
+ if selected is .Some(v){return v.clone()}
+ fail VisionFailure.Invalid{code:"UNKNOWN_VISION_VERSION"}
+}
+pub fn hist_arc_record(s:HistorySource,id:str)->ArcRecord needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let a=std.json.decode<ArcRecord>(hist_read(s,"${arc_dir(id)?}/arc.json")?)?
+ ensure(a.arc_id==id,"ARC_PATH_MISMATCH")?
+ a
+}

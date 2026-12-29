@@ -1,0 +1,50 @@
+# Arc 7 — delivery preparation, reference and partial native probes
+
+Native Arc7 Loop1 Turn1 is recorded at main `48d08f6caa206f187b6a43acef70ca8c24f386f3`. Arc7 remains open. This is a staged implementation/evidence checkpoint, not an integrated candidate acceptance or installation release. No production deployment, package publication, live agent configuration or private data. All test inputs are synthetic.
+
+## Exact reference
+
+Arc Loop v0.41.1 release `946bac9f505ee7c0d9f06c649d82a656cc9e19dd`; Blood official v0.0.21 (`blood 0.0.21 (#ecd70744, store vintage #84dcf744)`). Reference sources: [CLI composition](https://github.com/VanDalkvist/arc-loop/blob/v0.41.1/src/composition/arc-loop.ts), [shipped toolboxes](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1/src/tools), [operating skill](https://github.com/VanDalkvist/arc-loop/blob/v0.41.1/src/skills/arc-loop/SKILL.md), [Blood official v0.0.21](https://github.com/anomalyco/blood/tree/v0.0.21). Workspace policies MAIN-001, Development-first, MOD-001 and NATIVE-001 at Projects Home `fa04639695ea728502d756f7badcff917393b4c8`.
+
+`modules/delivery/reference-inventory.mjs` directly exercised the pinned reference binary in a disposable HOME and project, with installed reference package dependencies. Actual 31 core CLI schemas:
+
+| Group | Operations | Candidate integrated behavior |
+|---|---|---|
+| Root | root, prepare | Open; owner shared composition/recovery |
+| Arc | assess, assign, check, create, decide, list, observe, plan, show, verify | Native Arc1/2 earlier scoped evidence; integrated exact interface and missing selectors/check open |
+| History | case, compare, runs, vision | Open; Arc6 |
+| Memory | add, archive, list, show | Open; Arc5 |
+| Tools | add, archive, disable, enable, list, remove; dynamic call with individual schema | Open; Arc4, owner-only management not in agent MCP |
+| Vision | change, compare, record, review, show | Native Arc1/2 earlier scoped evidence; current integrated interface open |
+| Integration | completions, skills add/list, mcp add/doctor | Partial native staging only; exact final open |
+| Global | help, version, llms/llms-full, schema, mcp, filter-output, format toon/json/yaml/md/jsonl, full-output, token-count/limit/offset | Reference actually exposed; five output formats probed; integrated candidate open |
+
+Reference default five selected tools are release evidence and ISA quality; duplicate tools add refuses `TOOL_ID_ALREADY_CONNECTED`. Discovery-first attached the remaining six tools. Reference MCP `tools/list` returned 35 actual names: 24 business agent operations (Arc10, History4, Memory4, Prepare1, Vision5) and 11 actual dynamic calls. Owner-only connection mutations, root shell presentation and setup integrations are not agent MCP calls. Dynamic disable invalidates a prior MCP listing. Reference `skills add --schema` does **not** show a schema; it invokes sync, and `mcp add --schema` attempts registration. Initial read-only attempts encountered EROFS and installed nothing. Actual registration probes then used explicit disposable HOME/project and correct options only.
+
+## Shipped toolbox actual reference cases
+
+`modules/delivery/toolbox-cases.mjs` passed 25 actual reference cases covering all 11 tools in one disposable project, including invalid input, lesson candidate selection, actual empty report FAIL + pending Run in outcome-review, exact repeated delivery and stale MCP refusal/re-enable. Earlier fixture failures corrected against actual public reference schemas/tests: ready mechanism makes create-local `not-indicated` (not `contradicted`), disable/enable expects package argument plus `--tool` rather than ID alone. The fixture never executes a fake candidate provider. Positive release and Effect provider cases require additional real transport/diagnostics and remain open.
+
+| Package (exact reference version) | Tool / role | Reference observed | Candidate |
+|---|---|---|---|
+| release-evidence 0.2.2 | semver-change-guide / Guide | compatible fix 1.2.3→1.2.4; incomplete work no release; invalid input, disable/re-enable | Open |
+| release-evidence 0.2.2 | git-release-observation / computational Sensor | unavailable without valid remote; invalid commit refused | Positive exact tag re-read, manifest/ancestry + native provider open |
+| release-evidence 0.2.2 | git-release-claim / computational Gate | hold without valid remote; invalid commit refused | Positive eligibility on exact observed remote, no publication/Arc authority, open |
+| isa-quality 0.1.0 | isa-draft-guide / Guide | independent observable criteria, no verdict | Open |
+| isa-quality 0.1.0 | isa-draft-review / inferential Sensor | missing probe fields anchored to criterion; invalid input refused | Open |
+| effect-quality 0.2.2 | effect-file-diagnostics / computational Sensor | missing official tool unavailable; outside path refused | Positive official diagnostics, exact measurement/coverage contract open |
+| outcome-review 0.1.1 | outcome-review / inferential Sensor | actual failed and pending native Runs distinct, no outcome claim | Open |
+| experience-guide 0.1.1 | experience-guide / Guide | actual source-linked lesson candidate, no applied lesson or transfer verdict | Open |
+| harness-improvement 0.2.1 | harness-change-guide / Guide | absent vs late protection, justified options and incomplete required boundary | Open |
+| harness-improvement 0.2.1 | harness-repetition-sensor / inferential Sensor | same-address repeat delivery not new independent case | Open |
+| harness-improvement 0.2.1 | repeated-work-guide / Guide | ready command excludes unnecessary creation; absent cost incomplete | Open |
+
+All descriptors and exact CLI/MCP schemas are collected dynamically from the pinned running reference, not a second runtime registry. The generated snapshot files were lost in an executor restart; the tested generator and case source were reconstructed and saved privately for exact replay. Do not claim a retained generated snapshot or integrated candidate verification.
+
+## Actual staged native proof before executor reset
+
+Blood native `check` and focused pure Amp config and structured MCP mapping tests passed in isolated stage. A temporary stage-only CLI bridge called native delivery helpers and existing native Arc show; it was not committed to shared product dispatch. `modules/delivery/install.sh` built a genuine x86-64 ELF, installed only into explicit disposable prefix. In a separate synthetic HOME/project: skills list false, add, list true; installed skill exact SHA256 `43989c538ac2f00005f8c0e99db98e1eb8c61d98170b3cec1a408ff158c80fc7`. Native Amp local registration produced `.amp/settings.json` with `amp.mcpServers.arc-loop.command=arc-loop`, args `["--mcp"]`, matching actual reference direct registration. Native MCP stdio initialized and listed only actual supported stage Arc show; actual Arc show MCP result deep-equal to CLI; unknown argument and owner `tools_disable` refused. This is a narrow transport proof, not integrated all-operation parity.
+
+Additional actual reference registration observations in isolated HOME: Claude Code local `.mcp.json`, global `~/.claude.json`; Cursor local `.cursor/mcp.json`, global `~/.cursor/mcp.json`; all use `mcpServers.arc-loop` with command and args. Reference Codex global registration failed in this environment; no configuration created. Native current staged helper implements Amp only; others and arbitrary overrides, skill depth other than 1, completions, actual doctor and final linked dispatcher remain open. No live agent registration.
+
+The executor disconnected and volatile `/tmp` vanished. Source reconstructed from exact visible command content and compiler corrections. Registration/install and MCP source restored privately and await revalidation; prior execution is not proof of recovered or integrated source. No native Arc7 reached decision until exact integrated candidate, independent reviewer and all four criteria are satisfied.

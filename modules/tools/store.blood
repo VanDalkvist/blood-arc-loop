@@ -1,0 +1,172 @@
+namespace arc_loop_blood;
+
+priv const TOOL_CONFIG:str="arc-loop.tools.json";
+pub fn tool_file_sha(path:str)->str needs {std.sys.Fs} fails {std.sys.IoError}{
+    std.enc.hex_32(std.crypto.sha256(std.sys.Fs.read(path)?))
+}
+pub fn tool_exact_file(root:str,member:str)->str needs {std.sys.Fs} fails {VisionFailure,std.sys.IoError}{
+    ensure(tool_member(member),"INVALID_PROVIDER_MEMBER")?
+    let path=root.clone()
+    let parts=member.split("/")
+    for i in 1..parts.len(){path.push("/");path.push(parts[i])}
+    ensure(std.sys.Fs.resolve(path)?==path&&std.sys.Fs.stat(path)?.kind==.File,"INVALID_PROVIDER_MEMBER")?
+    move path
+}
+pub fn tool_executable(root:str,member:str)->str needs {std.sys.Fs} fails {VisionFailure,std.sys.IoError}{
+    let path=tool_exact_file(root,member)?
+    let bytes=std.sys.Fs.read(path)?
+    ensure((std.sys.Fs.stat(path)?.mode & 73u16)!=0u16,"INVALID_NATIVE_EXECUTABLE")?
+    ensure(bytes.len()>=4&&bytes[0]==127&&bytes[1]==69&&bytes[2]==76&&bytes[3]==70,"INVALID_NATIVE_EXECUTABLE")?
+    move path
+}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct ToolContractFingerprint {pub contract:str,pub criterion:str,pub input:str,pub interpret:str,pub module_sha256:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct ToolRevisionFingerprint {pub descriptor_sha256:str,pub entry:str,pub entry_sha256:str,pub manifest_sha256:str,pub measurement_sha256:Option<str>}
+pub fn tool_describe(package_name:str,selected:Option<str>)->Vec<ToolProvider> needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(tool_package_name(package_name),"INVALID_PACKAGE_NAME")?
+    if selected is .Some(id){ensure(tool_id(id),"INVALID_TOOL_ID")?}
+    let project=std.sys.Fs.resolve(".")?
+    let root="$project/.arc-loop/tools/$package_name"
+    ensure(std.sys.Fs.resolve(root)?==root,"INVALID_PROVIDER_PACKAGE")?
+    let manifest_path=tool_exact_file(root,"./package.json")?
+    let manifest_raw=std.sys.Fs.read_text(manifest_path)?
+    let manifest_json=tool_json(manifest_raw)?
+    let manifest=std.json.decode<ToolPackage>(std.json.encode(manifest_json))?
+    ensure(manifest.name==package_name&&tool_version(manifest.version)&&manifest.exports.is_object(),"INVALID_PROVIDER_PACKAGE")?
+    let member=if manifest.exports.get_view("./arc-loop-tools") is .Some(v){v.as_str()??""}else{""}
+    let descriptor_path=tool_exact_file(root,member)?
+    let raw=std.sys.Fs.read_text(descriptor_path)?
+    let descriptors=std.json.decode<ToolManifest>(std.json.encode(tool_json(raw)?))?
+    if descriptors.schema_hint is .Some(hint){ensure(nonempty(hint),"INVALID_PROVIDER_MANIFEST")?}
+    ensure(descriptors.tools.len()>0,"INVALID_PROVIDER_MANIFEST")?
+    let output=Vec.new<ToolProvider>()
+    for i in 0..descriptors.tools.len(){
+        let d=descriptors.tools[i]
+        tool_validate_descriptor(d)?
+        for j in 0..i{ensure(d.id!=descriptors.tools[j].id,"DUPLICATE_PROVIDER_TOOL")?}
+        if selected is .Some(id){if d.id!=id{continue}}
+        tool_validate_input_schema(d)?
+        let exec=tool_executable(root,d.entry)?
+        let contract_exec:Option<str>=.None
+        let contract_sha:Option<str>=.None
+        let fingerprint:Option<ToolMeasurementBinding>=.None
+        if d.measurement is .Some(m){
+            let path=tool_executable(root,m.entry)?
+            let sha=tool_file_sha(path)?
+            let pure=ToolContractFingerprint{contract:m.contract.clone(),criterion:m.criterion.clone(),input:m.input.clone(),interpret:m.interpret.clone(),module_sha256:sha.clone()}
+            let identity=std.enc.hex_32(std.crypto.sha256("${std.json.format_pretty(std.json.encode(pure))?}\n"))
+            fingerprint=.Some(ToolMeasurementBinding{contract:m.contract.clone(),criterion:m.criterion.clone(),fingerprint:identity})
+            contract_exec=.Some(move path)
+            contract_sha=.Some(move sha)
+        }
+        let rev=ToolRevisionFingerprint{descriptor_sha256:tool_file_sha(descriptor_path)?,entry:d.entry.clone(),entry_sha256:tool_file_sha(exec)?,manifest_sha256:tool_file_sha(manifest_path)?,measurement_sha256:contract_sha.clone()}
+        let revision=std.enc.hex_32(std.crypto.sha256(std.json.encode(rev)))
+        let binding=ToolBinding{id:d.id.clone(),package_name:package_name.clone(),version:manifest.version.clone(),revision:revision,role:d.role.clone(),execution:d.execution.clone(),purpose:d.purpose.trim(),input_schema:d.input_schema.clone(),moments:d.moments.clone(),measurement:move fingerprint}
+        output.push(ToolProvider{binding:move binding,descriptor:d.clone(),executable:move exec,contract_executable:move contract_exec})
+    }
+    move output
+}
+pub fn tool_config()->ToolConfig needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    if !std.sys.Fs.exists(TOOL_CONFIG)?{
+        let dangling=try{let _=std.sys.Fs.lstat(TOOL_CONFIG)?;true}catch{_=>false}
+        ensure(!dangling,"INVALID_PROJECT_TOOLS_FILE")?
+        return ToolConfig{schema_version:1,connections:Vec.new<ToolConnection>()}
+    }
+    let project=std.sys.Fs.resolve(".")?
+    ensure(std.sys.Fs.resolve(TOOL_CONFIG)?=="$project/$TOOL_CONFIG"&&std.sys.Fs.stat(TOOL_CONFIG)?.kind==.File,"INVALID_PROJECT_TOOLS_FILE")?
+    let c=std.json.decode<ToolConfig>(std.json.encode(tool_json(std.sys.Fs.read_text(TOOL_CONFIG)?)?))?
+    ensure(c.schema_version==1,"INVALID_PROJECT_TOOLS_FILE")?
+    for i in 0..c.connections.len(){
+        let r=c.connections[i]
+        ensure(tool_id(r.id)&&tool_package_name(r.package_name)&&tool_version(r.version)&&tool_sha256(r.revision)&&["guide","sensor","gate"].to_vec().contains(r.role)&&["computational","inferential"].to_vec().contains(r.execution)&&nonempty(r.purpose)&&["active","disabled","archived"].to_vec().contains(r.state)&&r.settings.is_object()&&tool_schema(r.input_schema,0)&&r.input_schema.get_view("type") is .Some,"INVALID_PROJECT_TOOLS_FILE")?
+        ensure(r.issue is .None,"INVALID_PROJECT_TOOLS_FILE")?
+        if r.state=="archived"{ensure(nonempty(r.reason??""),"INVALID_PROJECT_TOOLS_FILE")?}else{ensure(r.reason is .None,"INVALID_PROJECT_TOOLS_FILE")?}
+        if r.moments is .Some(ms){for i in 0..ms.len(){ensure(tool_moment(ms[i]),"INVALID_PROJECT_TOOLS_FILE")?;for j in 0..i{ensure(ms[i]!=ms[j],"INVALID_PROJECT_TOOLS_FILE")?}}}
+        if r.measurement is .Some(m){ensure(r.role=="sensor"&&r.execution=="computational"&&tool_id(m.contract)&&nonempty(m.criterion)&&tool_sha256(m.fingerprint),"INVALID_PROJECT_TOOLS_FILE")?}
+        for j in 0..i {
+            let prev=c.connections[j]
+            ensure(!(prev.id==r.id&&prev.state!="archived"&&r.state!="archived"),"INVALID_PROJECT_TOOLS_FILE")?
+            ensure(!(prev.id==r.id&&prev.package_name==r.package_name&&prev.revision==r.revision),"INVALID_PROJECT_TOOLS_FILE")?
+        }
+    }
+    move c
+}
+pub fn tool_checked(row:ToolConnection)->ToolProvider needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let found=tool_describe(row.package_name,.Some(row.id.clone()))?
+    ensure(found.len()==1&&found[0].binding==tool_binding(row),"PROVIDER_REVISION_CHANGED")?
+    found[0].clone()
+}
+pub fn tool_active(id:str)->ToolConnection needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    ensure(tool_id(id),"INVALID_TOOL_ID")?
+    let c=tool_config()?
+    for r in c.connections {if r.id==id&&r.state=="active"{return r.clone()}}
+    fail VisionFailure.Invalid{code:"TOOL_NOT_ACTIVE"}
+}
+pub fn tool_list()->ToolList needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let c=tool_config()?
+    let rows=Vec.new<ToolConnection>()
+    for r in c.connections {
+        let row=r.clone()
+        if r.state!="archived"{
+            row.issue=try{let _=tool_checked(r)?;.None}catch{VisionFailure.Invalid{code}=>.Some(code.clone()),_=>.Some("PROVIDER_UNAVAILABLE")}
+        }
+        rows.push(move row)
+    }
+    ToolList{tools:move rows}
+}
+pub fn tool_catalog(role:Option<str>,purpose:Option<str>,moment:Option<str>)->ToolCatalog needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    if role is .Some(r){ensure(["guide","sensor","gate"].to_vec().contains(r),"INVALID_TOOL_ROLE")?}
+    if moment is .Some(m){ensure(tool_moment(m),"INVALID_TOOL_MOMENT")?}
+    let bindings=Vec.new<ToolBinding>()
+    let issues=Vec.new<str>()
+    let disabled:u64=0
+    for r in tool_list()?.tools{
+        if r.state=="disabled"{disabled+=1}
+        if r.state!="active"{continue}
+        if r.issue is .Some(issue){issues.push("${r.package_name}:${r.id}:$issue");continue}
+        if role is .Some(val){if r.role!=val{continue}}
+        if purpose is .Some(val){if !r.purpose.contains(val){continue}}
+        if moment is .Some(val){if r.moments is .Some(ms){if !ms.contains(val){continue}}else{continue}}
+        bindings.push(tool_binding(r))
+    }
+    ToolCatalog{tools:move bindings,disabled:disabled,issues:move issues}
+}
+pub fn tool_mutate(op:str,package_name:str,selected:Option<str>,settings:std.json.Value,reason:Option<str>)->ToolList needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    ensure(["add","disable","enable","remove","archive"].to_vec().contains(op)&&tool_package_name(package_name),"INVALID_COMMAND")?
+    ensure(settings.is_object()&&tool_unique_json(settings,0),"INVALID_TOOL_SETTINGS")?
+    let c=tool_config()?
+    let next=Vec.new<ToolConnection>()
+    let changed=Vec.new<ToolConnection>()
+    if op=="add"{
+        for r in c.connections{next.push(r.clone())}
+        let providers=tool_describe(package_name,selected)?
+        ensure(providers.len()>0,"UNKNOWN_PROVIDER_TOOL")?
+        for p in providers{
+            for r in next{
+                ensure(!(r.id==p.binding.id&&r.state!="archived"),"TOOL_ID_ALREADY_CONNECTED")?
+                ensure(!(r.id==p.binding.id&&r.package_name==p.binding.package_name&&r.revision==p.binding.revision),"ARCHIVED_REVISION")?
+            }
+            let row=tool_connected(p.binding,settings)
+            next.push(row.clone());changed.push(move row)
+        }
+    }else{
+        if op=="archive"{ensure(nonempty(reason??""),"ARCHIVE_REASON_REQUIRED")?}
+        for r in c.connections{
+            let match_id=if selected is .Some(id){r.id==id}else{true}
+            if r.package_name!=package_name||!match_id||r.state=="archived"{next.push(r.clone());continue}
+            let row=r.clone()
+            if op=="enable"{let _=tool_checked(r)?;row.state="active"}
+            if op=="disable"{row.state="disabled"}
+            if op=="archive"{row.state="archived";row.reason=.Some((reason??"").trim())}
+            changed.push(row.clone())
+            if op!="remove"{next.push(move row)}
+        }
+        ensure(changed.len()>0,"UNKNOWN_CONNECTION")?
+    }
+    let encoded=std.json.format_pretty(std.json.encode(ToolConfig{schema_version:1,connections:move next}))?
+    std.sys.Fs.write_atomic(TOOL_CONFIG,"${encoded}\n")?
+    ToolList{tools:move changed}
+}

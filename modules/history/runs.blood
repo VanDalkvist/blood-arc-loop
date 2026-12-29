@@ -1,0 +1,96 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryRunRow {pub address:str,pub assignment:Option<RunAssignment>,pub observations:Option<Observations>,pub result:Option<RunResult>,pub state:str,pub status:Option<str>,pub checks:Vec<Observation>,pub issues:Vec<str>,pub assignment_path:str,pub observations_path:str,pub result_path:str,pub plan:Option<TurnPlan>}
+@derive(std.Json)
+pub struct HistoryRunStatus { @std.Json(rename:"SATISFIED") pub satisfied:u64,@std.Json(rename:"FAILED") pub failed:u64,@std.Json(rename:"INCOMPLETE") pub incomplete:u64 }
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryCounts {pub runs:u64,pub checks:u64,pub outcomes:OutcomeCounts,pub run_status:HistoryRunStatus,pub awaiting_return:u64,pub awaiting_result:u64}
+@derive(std.Json)
+pub struct HistoryIntegrity {pub status:str,pub issues:Vec<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryIdentity{pub checks_by_address:u64,pub independent_deliveries:u64,pub assessment_citations:HistoryCitations}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryCitations {pub links:u64,pub distinct_cited_runs:u64,pub distinct_cited_results:u64}
+@derive(std.Json)
+pub struct HistoryAssessment {pub source:str,pub assessment:ArcAssessment}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistorySample {pub source:HistorySource,pub arcs:Vec<str>,pub runs:Vec<HistoryRunRow>,pub counts:HistoryCounts,pub verified:HistoryCounts,pub negative_runs:Vec<str>,pub incomplete_runs:Vec<str>,pub issues:Vec<str>,pub integrity:HistoryIntegrity,pub identity:HistoryIdentity,pub assessments:Vec<HistoryAssessment>}
+pub fn hist_run(s:HistorySource,address:str)->HistoryRunRow needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let path=run_dir(address)?
+ let assignment_path="$path/assignment.json";let observations_path="$path/observations.json";let result_path="$path/result.json"
+ let issues=Vec.new<str>()
+ let a:Option<RunAssignment>=try{.Some(std.json.decode<RunAssignment>(hist_read(s,assignment_path)?)?)}catch{_=>{issues.push("INVALID_OR_MISSING_ASSIGNMENT");.None}}
+ let o:Option<Observations>=if hist_exists(s,observations_path)?{try{.Some(std.json.decode<Observations>(hist_read(s,observations_path)?)?)}catch{_=>{issues.push("INVALID_OBSERVATIONS");.None}}}else{.None}
+ let r:Option<RunResult>=if hist_exists(s,result_path)?{try{.Some(std.json.decode<RunResult>(hist_read(s,result_path)?)?)}catch{_=>{issues.push("INVALID_RESULT");.None}}}else{.None}
+ let p=address.split("/")
+ let plan_path="${plan_dir("${p[0]}/${p[1]}/${p[2]}")?}/plan.json"
+ let plan:Option<TurnPlan>=try{.Some(std.json.decode<TurnPlan>(hist_read(s,plan_path)?)?)}catch{_=>{issues.push("INVALID_OR_MISSING_PLAN");.None}}
+ if a is .Some(assignment){
+  if assignment.arc_id!=p[0]||assignment.loop_id!=p[1]||assignment.turn_id!=p[2]||assignment.run_id!=p[3]{issues.push("ASSIGNMENT_PATH_MISMATCH")}
+  if plan is .Some(x){if assignment.plan_sha256!=record_hash(std.json.encode(x))?||assignment.checks!=x.checks{issues.push("PLAN_ASSIGNMENT_MISMATCH")}}
+  if o is .Some(obs){
+   if obs.assignment_sha256!=record_hash(std.json.encode(assignment))?||obs.arc_id!=assignment.arc_id||obs.loop_id!=assignment.loop_id||obs.turn_id!=assignment.turn_id||obs.run_id!=assignment.run_id{issues.push("OBSERVATION_ASSIGNMENT_MISMATCH")}
+   let valid=try{let expected=compute_result(assignment,obs)?;if r is .Some(result){expected==result}else{true}}catch{_=>false}
+   if !valid{issues.push("RUN_RECEIPT_MISMATCH")}
+  }else if r is .Some{issues.push("MISSING_OBSERVATIONS")}
+ }
+ let checks=if o is .Some(x){x.checks.clone()}else{Vec.new<Observation>()}
+ let status:Option<str>=if r is .Some(x){.Some(x.status.clone())}else{.None}
+ let state=if issues.len()>0{"INCONSISTENT"}else if r is .Some{"RETURN_RECORDED"}else if o is .Some{"AWAITING_RESULT"}else{"AWAITING_RETURN"}
+ HistoryRunRow{address:address.clone(),assignment:a,observations:o,result:r,state,status,checks,issues,assignment_path,observations_path,result_path,plan}
+}
+pub fn hist_count(rows:Vec<HistoryRunRow>,verified:bool)->HistoryCounts{
+ let counts=HistoryCounts{runs:0,checks:0,outcomes:OutcomeCounts{blocked:0,fail_count:0,inconclusive:0,not_run:0,pass_count:0},run_status:HistoryRunStatus{satisfied:0,failed:0,incomplete:0},awaiting_return:0,awaiting_result:0}
+ for row in rows{
+  if verified&&row.state=="INCONSISTENT"{continue}
+  counts.runs+=1
+  if row.state=="AWAITING_RETURN"{counts.awaiting_return+=1}
+  if row.state=="AWAITING_RESULT"{counts.awaiting_result+=1}
+  if row.status==.Some("SATISFIED"){counts.run_status.satisfied+=1}
+  if row.status==.Some("FAILED"){counts.run_status.failed+=1}
+  if row.status==.Some("INCOMPLETE"){counts.run_status.incomplete+=1}
+  for c in row.checks{counts.checks+=1;match c.outcome{"PASS"=>counts.outcomes.pass_count+=1,"FAIL"=>counts.outcomes.fail_count+=1,"INCONCLUSIVE"=>counts.outcomes.inconclusive+=1,"BLOCKED"=>counts.outcomes.blocked+=1,"NOT_RUN"=>counts.outcomes.not_run+=1,_=>{}}}
+ }
+ counts
+}
+pub fn hist_sample(s:HistorySource,arcs:Option<str>)->HistorySample needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let selections=hist_selection(s,arcs)?
+ let rows=Vec.new<HistoryRunRow>();let issues=Vec.new<str>();let negative=Vec.new<str>();let incomplete=Vec.new<str>();let assessments=Vec.new<HistoryAssessment>()
+ let cited_runs=Vec.new<str>();let cited_results=Vec.new<str>();let delivery_hashes=Vec.new<str>();let links:u64=0
+ for a in selections{
+  let arcpath=arc_dir(a)?
+  if !hist_exists(s,"$arcpath/arc.json")?{issues.push("MISSING_ARC:$a");continue}
+  for d in hist_ids(s,"$arcpath/assessments","decision-")?{
+   let path="$arcpath/assessments/$d/arcAssessment.json"
+   let record:Option<ArcAssessment>=try{.Some(std.json.decode<ArcAssessment>(hist_read(s,path)?)?)}catch{_=>{issues.push("INVALID_ASSESSMENT:$path");.None}}
+   if record is .Some(assess){
+    if assess.arc_id!=a||assess.decision_id!=d{issues.push("ASSESSMENT_PATH_MISMATCH:$path")}
+    for fact in assess.evidence{links+=1;let addr="${fact.arc_id}/${fact.loop_id}/${fact.turn_id}/${fact.run_id}";if !cited_runs.contains(addr){cited_runs.push(addr)};if !cited_results.contains(fact.result_sha256){cited_results.push(fact.result_sha256.clone())}}
+    assessments.push(HistoryAssessment{source:path.clone(),assessment:assess.clone()})
+   }
+  }
+  for l in hist_ids(s,"$arcpath/loops","loop-")?{for t in hist_ids(s,"$arcpath/loops/$l/turns","turn-")?{for r in hist_ids(s,"$arcpath/loops/$l/turns/$t/runs","run-")?{
+   let row=hist_run(s,"$a/$l/$t/$r")?
+   if row.status==.Some("FAILED")||row.status==.Some("INCOMPLETE"){negative.push(row.address.clone())}
+   if row.state!="RETURN_RECORDED"||row.status==.Some("INCOMPLETE"){incomplete.push(row.address.clone())}
+   for issue in row.issues{issues.push("${row.address}:$issue")}
+   if row.observations is .Some(obs){let h=record_hash(std.json.encode(obs))?;if !delivery_hashes.contains(h){delivery_hashes.push(h)}}
+   rows.push(move row)
+  }}}
+ }
+ let counts=hist_count(rows,false);let verified=hist_count(rows,true)
+ for item in assessments{for fact in item.assessment.evidence{
+  let addr="${fact.arc_id}/${fact.loop_id}/${fact.turn_id}/${fact.run_id}";let matched=false
+  for row in rows{if row.address==addr&&row.state=="RETURN_RECORDED"{if row.result is .Some(r){if record_hash(std.json.encode(r))?==fact.result_sha256{for check in row.checks{if check.id==fact.check_id{matched=true}}}}}}
+  if !matched{issues.push("ASSESSMENT_CITATION_MISMATCH:$addr/${fact.check_id}")}
+ }}
+ let integrity=HistoryIntegrity{status:if issues.len()>0{"issues"}else{"ok"},issues:issues.clone()}
+ let identity=HistoryIdentity{checks_by_address:counts.checks,independent_deliveries:delivery_hashes.len(),assessment_citations:HistoryCitations{links,distinct_cited_runs:cited_runs.len(),distinct_cited_results:cited_results.len()}}
+ HistorySample{source:s.clone(),arcs:selections,runs:move rows,counts,verified,negative_runs:move negative,incomplete_runs:move incomplete,issues,integrity,identity,assessments}
+}
+pub fn history_runs(arcs:Option<str>,revision:Option<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{std.json.encode(hist_sample(hist_source(revision)?,arcs)?)}
