@@ -1,0 +1,23 @@
+{
+  "alternative": "The report can be green while obscuring the failed hypothesis or treating unmatched throughput claims as proof.",
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "The published decision preserves the actual reference 17/17 result with a verifiable fixture/test source and primary receipt.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "The published decision compares all three native duplicate probes to the rejected reference cases, links the negative Run and explicit rejection, and accurately states that performance and migration are unverified.",
+      "id": "check-0002"
+    }
+  ],
+  "falsifier": "The reader cannot recover each duplicate case and exact observations, or the document claims migration parity/performance without evidence.",
+  "goal": "A developer can reconstruct the eligibility decision from the repository's exact primary evidence without relying on the conversation.",
+  "hypothesis": "Publishing a concise, source-linked comparison will allow the developer to reproduce the conclusion and know the boundary of the result.",
+  "intervention": "Publish a comparison table, exact native source/run links, and measured conclusion; inspect the committed artifact against reference and candidate receipts.",
+  "loopId": "loop-000002",
+  "loopSha256": "5bf131caba9261a250c004564031bfadb1558ccb9e908a1f7a4c16bb46775f3c",
+  "observation": "Turn 1 has a VERIFIED failed equivalence Run: baseline 17/17 and candidate rejects-duplicates check FAIL; all three characterization cases ran successfully.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

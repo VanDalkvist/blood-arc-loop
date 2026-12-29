@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Reject unmodified Blood Value.parse as a drop-in replacement.",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "All three candidate duplicate probes accepted inputs that the reference rejects. A passing characterization test is a negative compatibility result. Retain the Node reference; do not benchmark an ineligible candidate.",
+  "resultSha256": "d144f505a5dd8024184680a8f34b61b0dec5087b5faf6a1c0e052dc55873f895",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
