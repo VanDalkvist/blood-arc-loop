@@ -177,10 +177,13 @@ pub fn review_assessment(a: Option<ArcAssessment>) -> Option<ReviewAssessment> {
 }
 pub fn review_revision(c: Criterion, p: Projection) -> ReviewRevision { ReviewRevision { criterion: c.clone(), sha256: p.sha256.clone(), version: p.vision.version.clone() } }
 pub fn review_item(a: ArcRecord, id: str, pinned: Projection, current: Projection, assessment: Option<ArcAssessment>, reviews: Vec<CriterionReview>) -> ReviewItem needs { std.sys.Fs,std.sys.Process } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let data = review_find_facts(a,id,assessment)?
+    review_item_from_data(a,id,pinned,current,assessment,reviews,move data)?
+}
+pub fn review_item_from_data(a: ArcRecord, id: str, pinned: Projection, current: Projection, assessment: Option<ArcAssessment>, reviews: Vec<CriterionReview>,move data:ReviewFacts) -> ReviewItem fails {VisionFailure,std.json.Bad} {
     let old = review_criterion(pinned.vision,id)?
     let now = review_criterion(current.vision,id)?
     ensure(old.archive is .None,"VISION_CRITERION_MISMATCH")?
-    let data = review_find_facts(a,id,assessment)?
     let condition_sha = review_condition(now)?
     let facts_sha = record_hash(std.json.encode(data.facts))?
     let matching: Option<CriterionReview> = .None

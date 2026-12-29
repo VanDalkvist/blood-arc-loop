@@ -399,9 +399,10 @@ pub fn check_native_address(arc:str,address:str)->RunReceipt needs {std.sys.Fs,s
             ensure(!std.sys.Fs.exists("$root/dispatch.json")?,"UNCERTAIN_MEASUREMENT_DELIVERY")?
             ensure(tool_contract_available(selection),"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
             ensure(tool_file_sha(tool_target(a.target)?)?==a.revision,"MEASUREMENT_REVISION_MISMATCH")?
+            let planned=tool_prepare_capture(selection,a.target,a.revision)?
             let dispatch=NativeMeasurementDispatch{assignment_sha256:sha.clone(),attempt:"attempt-000001",schema_version:2}
             reserve_dispatch("$root/dispatch.json",std.json.encode(dispatch))?
-            let captured=tool_capture(selection,a.target,a.revision,sha,a.checks[0].id)?
+            let captured=tool_execute_capture(planned,sha,a.checks[0].id)?
             write_record("$root/response.json",std.json.encode(NativeMeasurementResponse{measurement:captured.clone(),schema_version:2}))?
             move captured
         }

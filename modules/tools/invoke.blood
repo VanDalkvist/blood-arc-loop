@@ -18,10 +18,7 @@ pub fn tool_exec(executable:str,operation:str,payload:std.json.Value,context:std
     ensure(match answer.status{.Code{code}=>code==0,_=>false},"TOOL_HANDLER_FAILED")?
     tool_json(answer.stdout)?
 }
-pub fn tool_call(id:str,payload:std.json.Value)->ToolAnswer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
-    let row=tool_active(id)?
-    let p=tool_checked(row)?
-    ensure(payload.is_object()&&tool_unique_json(payload,0)&&tool_input_matches(p.binding.input_schema,payload),"INVALID_TOOL_INPUT")?
+pub fn tool_context(row:ToolConnection,p:ToolProvider,payload:std.json.Value)->std.json.Value needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let context=ToolCallContext{settings:row.settings.clone(),project_dir:std.sys.Fs.resolve(".")?,arc:.None,lessons:.None,arc_read_error:.None,lessons_read_error:.None}
     // Project-specific read-only ports carry snapshots, not callbacks or commands.
     // Failed optional reads remain explicit; they do not block unrelated tools.
@@ -37,7 +34,14 @@ pub fn tool_call(id:str,payload:std.json.Value)->ToolAnswer needs {std.sys.Fs,st
         let moment:Option<str>=if payload.get_view("moment") is .Some(v){v.as_str()}else{.None}
         context.lessons=try{.Some(std.json.Value.parse(memory_list(.None,moment,false,false)?)?)}catch{_=>{context.lessons_read_error=.Some("LESSONS_READ_UNAVAILABLE");.None}}
     }
-    let result=tool_exec(p.executable,p.descriptor.export_name,payload,std.json.Value.parse(std.json.encode(context))?)?
+    std.json.Value.parse(std.json.encode(context))?
+}
+pub fn tool_call(id:str,payload:std.json.Value)->ToolAnswer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let row=tool_active(id)?
+    let p=tool_checked(row)?
+    ensure(payload.is_object()&&tool_unique_json(payload,0)&&tool_input_matches(p.binding.input_schema,payload),"INVALID_TOOL_INPUT")?
+    let context=tool_context(row,p,payload)?
+    let result=tool_exec(p.executable,p.descriptor.export_name,payload,context)?
     let latest=tool_active(id)?
     ensure(tool_binding(latest)==p.binding,"PROVIDER_REVISION_CHANGED")?
     let _=tool_checked(latest)?
@@ -93,8 +97,14 @@ pub fn tool_interpret(p:ToolProvider,receipt:ToolMeasurementReceipt)->ToolMeasur
     }
     fail VisionFailure.Invalid{code:"MEASUREMENT_CONTRACT_NOT_AVAILABLE"}
 }
-pub fn tool_capture(selection:ToolMeasurementSelection,target:str,revision:str,assignment_sha256:str,check_id:str)->ToolMeasurementReceipt needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+pub struct ToolCapturePlan {
+    pub selection:ToolMeasurementSelection,pub binding:ToolBinding,pub target:str,pub revision:str,
+    pub input:std.json.Value,pub context:std.json.Value,pub settings:std.json.Value
+}
+pub fn tool_prepare_capture(selection:ToolMeasurementSelection,target:str,revision:str)->ToolCapturePlan needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let p=tool_selected_provider(selection)?
+    let row=tool_active(selection.tool.id)?
+    ensure(tool_binding(row)==p.binding,"PROVIDER_REVISION_CHANGED")?
     let path=tool_target(target)?
     let before=tool_file_sha(path)?
     ensure(before==revision,"MEASUREMENT_REVISION_MISMATCH")?
@@ -103,15 +113,28 @@ pub fn tool_capture(selection:ToolMeasurementSelection,target:str,revision:str,a
         ensure(nonempty(executable),"MEASUREMENT_CONTRACT_NOT_AVAILABLE")?
         let source=std.sys.Fs.read_text(path)?
         ensure(std.enc.hex_32(std.crypto.sha256(source))==before,"MEASUREMENT_REVISION_MISMATCH")?
-        let context=ToolSourceContext{target:target.clone(),revision:revision.clone(),source:move source}
-        let input=tool_exec(executable,d.input,std.json.Value.parse(std.json.encode(context))?,std.json.Value.parse("{}")?)?
-        let answer=tool_call(selection.tool.id,input)?
-        ensure(answer.tool==tool_invoked(p.binding),"MEASUREMENT_TOOL_MISMATCH")?
-        let after:Option<str>=try{.Some(tool_file_sha(tool_target(target)?)?)}catch{_=>.None}
-        let receipt=ToolMeasurementReceipt{assignment_sha256:assignment_sha256.clone(),check_id:check_id.clone(),target:target.clone(),revision:revision.clone(),mapping:selection.contract.clone(),contract_sha256:selection.fingerprint.clone(),tool:answer.tool.clone(),before:before.clone(),after:move after,response:answer.result.clone()}
-        return move receipt
+        let source_context=ToolSourceContext{target:target.clone(),revision:revision.clone(),source:move source}
+        let input=tool_exec(executable,d.input,std.json.Value.parse(std.json.encode(source_context))?,std.json.Value.parse("{}")?)?
+        ensure(input.is_object()&&tool_unique_json(input,0)&&tool_input_matches(p.binding.input_schema,input),"INVALID_TOOL_INPUT")?
+        let context=tool_context(row,p,input)?
+        ensure(std.json.encode(input).len()+std.json.encode(context).len()<=65536,"TOOL_INPUT_TOO_LARGE")?
+        let current=tool_checked(tool_active(selection.tool.id)?)?
+        ensure(current.binding==p.binding&&tool_file_sha(tool_target(target)?)?==revision,"MEASUREMENT_PREFLIGHT_CHANGED")?
+        return ToolCapturePlan{selection:selection.clone(),binding:p.binding.clone(),target:target.clone(),revision:revision.clone(),input:move input,context:move context,settings:row.settings.clone()}
     }
     fail VisionFailure.Invalid{code:"MEASUREMENT_CONTRACT_NOT_AVAILABLE"}
+}
+pub fn tool_execute_capture(plan:ToolCapturePlan,assignment_sha256:str,check_id:str)->ToolMeasurementReceipt needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let row=tool_active(plan.selection.tool.id)?
+    let p=tool_checked(row)?
+    ensure(p.binding==plan.binding&&row.settings==plan.settings,"PROVIDER_REVISION_CHANGED")?
+    ensure(tool_file_sha(tool_target(plan.target)?)?==plan.revision,"MEASUREMENT_REVISION_MISMATCH")?
+    let response=tool_exec(p.executable,p.descriptor.export_name,plan.input,plan.context)?
+    let after:Option<str>=try{.Some(tool_file_sha(tool_target(plan.target)?)?)}catch{_=>.None}
+    ToolMeasurementReceipt{assignment_sha256:assignment_sha256.clone(),check_id:check_id.clone(),target:plan.target.clone(),revision:plan.revision.clone(),mapping:plan.selection.contract.clone(),contract_sha256:plan.selection.fingerprint.clone(),tool:tool_invoked(p.binding),before:plan.revision.clone(),after:move after,response:move response}
+}
+pub fn tool_capture(selection:ToolMeasurementSelection,target:str,revision:str,assignment_sha256:str,check_id:str)->ToolMeasurementReceipt needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    tool_execute_capture(tool_prepare_capture(selection,target,revision)?,assignment_sha256,check_id)?
 }
 pub fn tool_measure(selection:ToolMeasurementSelection,target:str,revision:str,assignment_sha256:str,check_id:str)->ToolMeasureOutcome needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let receipt=tool_capture(selection,target,revision,assignment_sha256,check_id)?

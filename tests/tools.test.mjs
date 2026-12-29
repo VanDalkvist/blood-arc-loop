@@ -31,7 +31,7 @@ pub fn main()->u8 {
             let op=args[0]
             let input=std.json.Value.parse(args[1])?
             let ctx=std.json.Value.parse(args[2])?
-            let answer=if op=="make-input"{args[1].clone()}
+            let answer=if op=="make-input"{let source=if input.get_view("source") is .Some(v){v.as_str()??""}else{""};if source=="invalid-mapping"{"{}"}else{args[1].clone()}}
             else if op=="interpret"{
                 let target=if input.get_view("target") is .Some(t){t.as_str()??""}else{""}
                 let revision=if input.get_view("revision") is .Some(t){t.as_str()??""}else{""}
@@ -126,6 +126,15 @@ test('native selected computational measurement persists actual response and ref
   const prediction={goal:'Measure source',observation:'An actual result identifies coverage',hypothesis:'Measure the selected source',alternative:'An unrelated result is not proof',intervention:'Invoke the selected sensor',falsifier:'Coverage identifies another target'};
   const plan=run(root,['arc','plan',id,'--sensor','fixture:source-sensor:'+added.measurement.fingerprint,'--question','Does actual coverage match?', '--prediction',JSON.stringify(prediction)]);
   const address=[id,plan.loopId,plan.turnId].join('/');
+  writeFileSync(join(root,'invalid.txt'),'invalid-mapping');
+  run(root,['arc','check',id,'--plan',address,'--target','invalid.txt'],false);
+  assert.equal(existsSync(join(root,'provider-called')),false);
+  const invalidRecords=join(root,'.arc-loop/arcs',id,'loops',plan.loopId,'turns',plan.turnId,'runs');
+  for(const entry of readdirSync(invalidRecords)){
+    const dir=join(invalidRecords,entry);
+    assert.equal(existsSync(join(dir,'dispatch.json')),false);
+    assert.equal(existsSync(join(dir,'response.json')),false);
+  }
   writeFileSync(join(root,'source.txt'),'good');
   const first=run(root,['arc','check',id,'--plan',address,'--target','source.txt']);
   assert.equal(first.result.status,'SATISFIED');
