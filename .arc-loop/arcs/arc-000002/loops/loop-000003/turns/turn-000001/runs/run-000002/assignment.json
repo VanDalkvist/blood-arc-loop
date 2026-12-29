@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000002",
+  "checks": [
+    {
+      "criterion": "Exact identical Arc creation replays original identity and full prediction replay reuses Turn; changed complete prediction (same hypothesis) creates distinct Turn with previous frozen plan unchanged.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Unaddressed retry considers all matching assignments including completed ones; ambiguous return refuses with no writes, actual explicit addressed replay preserves original facts and does not redirect.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Explicit open ownerDecision with empty evidence valid and readback preserves question/reason; invalid ownerDecision combinations refuse without mutation.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Actual native/reference fixture incl prior independent regression controls passes; independently assigned old negative facts remain intact.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000003",
+  "planSha256": "220428a7f16829cb792ce0dbd53a63aca6d5aaf0e9cddc4b32ad094a5c9eb7cc",
+  "revision": "f75871fd8af829ed614d03b21a54585beb3561b3",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "Corrected exact retry, no observation redirect, explicit owner authority plus regressions",
+  "turnId": "turn-000001"
+}
