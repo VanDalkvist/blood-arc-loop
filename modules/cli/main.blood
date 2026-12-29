@@ -7,22 +7,23 @@ pub fn main() -> u8 {
         try {
             ensure(args.len() >= 2 && args[0] == "vision", "INVALID_COMMAND")?
             let operation = args[1].clone()
-            let result: Projection = match operation {
+            let result: str = match operation {
                 "record" => {
                     ensure(args.len() == 4 && args[2] == "--payload", "INVALID_ARGUMENT")?
-                    record(std.json.decode<Vision>(args[3])?)?
+                    std.json.encode(record(strict_vision(args[3])?)?)
                 },
                 "show" => {
-                    ensure(args.len() <= 3, "INVALID_ARGUMENT")?
-                    show(if args.len() == 3 { .Some(args[2].clone()) } else { .None })?
+                    if args.len() == 4 && args[2] == "--isc" { std.json.encode(lineage(args[3])?) }
+                    else if args.len() == 4 && args[2] == "--decision" { std.json.encode(addressed_decision(args[3])?) }
+                    else { ensure(args.len() <= 3, "INVALID_ARGUMENT")?; std.json.encode(show(if args.len() == 3 { .Some(args[2].clone()) } else { .None })?) }
                 },
                 "change" => {
                     ensure(args.len() == 4 && args[2] == "--payload", "INVALID_ARGUMENT")?
-                    change_input(std.json.decode<Change>(args[3])?)?
+                    std.json.encode(change_input(strict_change(args[3])?)?)
                 },
                 _ => fail VisionFailure.Invalid { code: "INVALID_COMMAND" },
             }
-            std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+            std.sys.Stdio.write_out("${result}\n")?
             0u8
         } catch {
             VisionFailure.Invalid { code } => { std.sys.Stdio.eprintln(code); 2u8 },

@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Continue to complete lineage and negative-path evidence before Arc acceptance.",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "Native Vision operations already match the reference on the exercised scenario, but the stated criterion includes additional history/lineage observations. Do not equate this successful subset with the whole promise.",
+  "resultSha256": "eb3089c73cabd8f7b714cdd7372dd1e1634ec1588c79949b8d393453fcfad7ef",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,22 @@
+namespace arc_loop_blood;
+priv fn fixture() -> Vision fails { std.json.Bad } { std.json.decode<Vision>(r#"{"schemaVersion":1,"version":"vision-000001","name":"Arc Loop on Blood","phase":"explore","idealState":{"l1":"Native agent workflow","l2":"Preserve product guarantees","l3":"Develop intent with agents"},"jobs":"Rewrite Arc Loop on Blood","problem":"New technology must preserve the product","vision":"A working Blood harness","outOfScope":"Production deployment","language":"English","principles":"Observe real outcomes","constraints":"Synthetic project only","criteria":[{"id":"ISC-1","criterion":"A developer can record a Vision","probe":{"type":"test","check":"Read it","threshold":"Current and historical match","tool":"native CLI"}}],"fog":["Which implementation is suitable?"],"milestone":{"name":"First capability","criteria":["ISC-1"],"context":"Initial incomplete understanding"},"testStrategyContext":"Reference and candidate on equal input","decisions":["Start with product intent"],"verificationContext":"Only actual evidence","references":"Arc Loop 0.41.1"}"#)? }
+test "canonical Vision bytes match reference digest" {
+    let v = fixture()?
+    validate(v)?
+    assert digest(v)? == "61c14823902e1d3f70f9da4738293a9988645bea4a7b048c1118623199f9b17d"
+}
+test "real native vision transition in isolated memory filesystem" {
+    provide { std.sys.MemFs } {
+        let first = record(fixture()?)?
+        assert first.progress.reached == 0
+        assert first.progress.total == 1
+        let op = std.json.Value.parse(r#"{"kind":"revise","idealState":{"l1":"Native Vision and Arc lifecycle","l2":"Preserve product guarantees","l3":"Develop intent with agents"}}"#)?
+        let change = Change { base: VisionBase { version:first.vision.version.clone(), sha256:first.sha256.clone() }, operation:op, reason:"Clarify target" }
+        let second = change_input(change)?
+        assert second.vision.version == "vision-000002"
+        assert second.progress.reached == 0
+        assert show(.Some("vision-000001"))?.sha256 == first.sha256
+        assert show(.None)?.sha256 == second.sha256
+        assert change_input(change)?.sha256 == second.sha256
+    }
+}

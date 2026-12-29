@@ -108,6 +108,7 @@ pub fn validate(v: Vision) fails { VisionFailure } {
         if c.archive is .Some(a) { ensure(nonempty(a.reason), "INVALID_VISION")? } else { active.insert(c.id.clone()) }
         if c.verification is .Some(s) { ensure(nonempty(s), "INVALID_VISION")? }
         else { ensure(c.verification_source is .None, "INVALID_VISION_VERIFICATION_SOURCE")? }
+        if c.verification_source is .Some(s) { ensure(s.kind == "criterionReview" && numeric_identifier(s.review_id, "review-", 6) && numeric_identifier(s.arc_id, "arc-", 6) && numeric_identifier(s.decision_id, "decision-", 6), "INVALID_VISION_VERIFICATION_SOURCE")? }
     }
     let included = Set.new<str>()
     ensure(v.milestone.criteria.len() > 0 && nonempty(v.milestone.name) && nonempty(v.milestone.context), "INVALID_MILESTONE_CRITERION")?
@@ -121,8 +122,6 @@ pub fn validate(v: Vision) fails { VisionFailure } {
 pub fn transition(v: Vision, prior: Vision, count: u64) fails { VisionFailure, std.json.Bad } {
     ensure(v.version == version_id(count + 1), "INVALID_VISION_PARENT")?
     ensure(v.previous == .Some(VisionBase { version: prior.version.clone(), sha256: digest(prior)? }), "INVALID_VISION_PARENT")?
-    ensure(v.decisions.len() >= prior.decisions.len(), "VISION_DECISION_HISTORY_MISMATCH")?
-    for i in 0..prior.decisions.len() { ensure(v.decisions[i] == prior.decisions[i], "VISION_DECISION_HISTORY_MISMATCH")? }
     for old in prior.criteria {
         let found: bool = false
         for c in v.criteria {
@@ -130,6 +129,17 @@ pub fn transition(v: Vision, prior: Vision, count: u64) fails { VisionFailure, s
                 found = true
                 ensure(old.criterion == c.criterion && old.probe == c.probe, "IMMUTABLE_VISION_CRITERION")?
                 if old.archive is .Some { ensure(old == c, "ARCHIVED_VISION_CRITERION")? }
+
+            }
+        }
+        ensure(found, "IMMUTABLE_VISION_CRITERION")?
+    }
+
+}
+pub fn admission(v: Vision, prior: Vision) fails { VisionFailure } {
+    for old in prior.criteria {
+        for c in v.criteria {
+            if old.id == c.id {
                 if old.verification is .Some && c.verification is .None && c.archive is .None {
                     let allowed: bool = false
                     let prefix: str = "revoke ${old.id}: "
@@ -138,13 +148,36 @@ pub fn transition(v: Vision, prior: Vision, count: u64) fails { VisionFailure, s
                 }
             }
         }
-        ensure(found, "IMMUTABLE_VISION_CRITERION")?
     }
     for c in v.criteria {
         let known: bool = false
         for old in prior.criteria { if c.id == old.id { known = true } }
         if !known { ensure(c.verification is .None && c.verification_source is .None, "NEW_VISION_CRITERION_VERIFIED")? }
     }
+}
+pub fn decision_history(values: Vec<Vision>) fails { VisionFailure } {
+    for j in 1..values.len() {
+        let old = values[j-1]
+        let current = values[j]
+        ensure(current.decisions.len() >= old.decisions.len(), "VISION_DECISION_HISTORY_MISMATCH")?
+        for i in 0..old.decisions.len() { ensure(current.decisions[i] == old.decisions[i], "VISION_DECISION_HISTORY_MISMATCH")? }
+    }
+}
+pub fn no_null(v: std.json.Value) -> bool {
+    match v {
+        .Null => false,
+        .List { items } => { for i in 0..items.len() { if !no_null(items.get(i)) { return false } }; true },
+        .Object { keys: _, values } => { for i in 0..values.len() { if !no_null(values.get(i)) { return false } }; true },
+        _ => true,
+    }
+}
+pub fn strict_vision(text: str) -> Vision fails { VisionFailure, std.json.Bad } {
+    ensure(no_null(std.json.Value.parse(text)?), "INVALID_VISION")?
+    std.json.decode<Vision>(text)?
+}
+pub fn strict_change(text: str) -> Change fails { VisionFailure, std.json.Bad } {
+    ensure(no_null(std.json.Value.parse(text)?), "INVALID_VISION_CHANGE")?
+    std.json.decode<Change>(text)?
 }
 pub fn projection(move v: Vision) -> Projection fails { std.json.Bad } {
     let all = Progress { reached: 0, total: 0 }

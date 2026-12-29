@@ -1,0 +1,106 @@
+namespace arc_loop_blood;
+
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct CriterionSnapshot { pub criterion: Criterion, pub sha256: str, pub version: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct CriterionChange { pub after: Criterion, pub before: Criterion, pub fields: Vec<str>, pub kind: str, pub sha256: str, pub version: str }
+@derive(std.Json)
+pub struct Editions { pub changed: u64, pub total: u64, pub unchanged: u64 }
+@derive(std.Json)
+pub struct Confirmation { pub recorded: bool, pub source: Option<VerificationSource>, pub verification: Option<str> }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct Provenance { pub author: Option<str>, pub global_confirmation: Option<str>, pub motive: Option<str>, pub note: str }
+@derive(std.Json)
+pub struct ShowArgs { @std.Json(omit_empty: true) pub decision: Option<str>, @std.Json(omit_empty: true) pub isc: Option<str> }
+@derive(std.Json)
+pub struct McpSource { pub arguments: ShowArgs, pub name: str }
+@derive(std.Json)
+pub struct ShowSource { pub cli: str, pub mcp: McpSource }
+@derive(std.Json)
+pub struct Lineage { pub archive: Option<Archive>, pub changes: Vec<CriterionChange>, pub confirmation: Confirmation, pub current: CriterionSnapshot, pub editions: Editions, pub first: CriterionSnapshot, pub isc: str, pub provenance: Provenance, pub source: ShowSource, pub status: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct IntroducedAfter { pub decisions_count: u64, pub sha256: str, pub version: str }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct AddressedDecision { pub address: str, pub canonical: str, pub first_version: str, pub first_version_sha256: str, pub index: u64, pub introduced_after: Option<IntroducedAfter>, pub source: ShowSource, pub text: str, pub version: str, pub version_sha256: str }
+pub fn show_source(kind: str, value: str) -> ShowSource {
+    ShowSource { cli: "arc-loop vision show --${kind} ${value}", mcp: McpSource { name: "vision_show", arguments: ShowArgs { isc: if kind == "isc" { .Some(value.clone()) } else { .None }, decision: if kind == "decision" { .Some(value.clone()) } else { .None } } } }
+}
+pub fn changed_fields(a: Criterion, b: Criterion) -> Vec<str> {
+    let fields = Vec.new<str>()
+    if a.criterion != b.criterion { fields.push("criterion") }
+    if a.probe != b.probe { fields.push("probe") }
+    if a.verification != b.verification { fields.push("verification") }
+    if a.verification_source != b.verification_source { fields.push("verificationSource") }
+    if a.archive != b.archive { fields.push("archive") }
+    fields
+}
+pub fn change_kind(a: Criterion, b: Criterion, fields: Vec<str>) -> str {
+    let condition = fields.contains("criterion") || fields.contains("probe")
+    let verification = fields.contains("verification") || fields.contains("verificationSource")
+    let archive = fields.contains("archive")
+    if (condition && verification) || (archive && (condition || verification)) { return "mixed" }
+    if condition { return "condition-changed" }
+    if archive { return "archived" }
+    if verification {
+        if a.verification is .Some && b.verification is .None { return "verification-revoked" }
+        if a.verification is .None { return "verification-added" }
+        return "verification-changed"
+    }
+    "other-changed"
+}
+pub fn lineage(isc: str) -> Lineage needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    ensure(criterion_id(isc), "INVALID_VISION_ISC")?
+    let values = history()?
+    let snapshots = Vec.new<CriterionSnapshot>()
+    for v in values {
+        for c in v.criteria {
+            if c.id == isc { snapshots.push(CriterionSnapshot { criterion: c.clone(), sha256: digest(v)?, version: v.version.clone() }) }
+        }
+    }
+    ensure(snapshots.len() > 0, "UNKNOWN_VISION_ISC")?
+    let first = snapshots[0].clone()
+    let current = snapshots[snapshots.len() - 1].clone()
+    let previous = first.clone()
+    let changes = Vec.new<CriterionChange>()
+    let unchanged: u64 = 0
+    for i in 1..snapshots.len() {
+        let next = snapshots[i].clone()
+        let fields = changed_fields(previous.criterion, next.criterion)
+        if fields.len() == 0 { unchanged += 1 }
+        else {
+            changes.push(CriterionChange { after: next.criterion.clone(), before: previous.criterion.clone(), kind: change_kind(previous.criterion, next.criterion, fields), fields: move fields, sha256: next.sha256.clone(), version: next.version.clone() })
+            previous = move next
+        }
+    }
+    let archive = current.criterion.archive.clone()
+    let verification = current.criterion.verification.clone()
+    let status = if archive is .Some { "archived" } else { "active" }
+    let confirmation = Confirmation { recorded: verification is .Some, source: current.criterion.verification_source.clone(), verification: verification.clone() }
+    let provenance = Provenance { author: .None, motive: .None, global_confirmation: verification, note: "Vision records contain no structured motive or author for a criterion. Absence is reported as null; it is not inferred from decisions, comments, Git or local arc outcomes." }
+    Lineage { archive, editions: Editions { changed: changes.len(), total: snapshots.len(), unchanged }, changes: move changes, confirmation, current: move current, first: move first, isc: isc.clone(), provenance, source: show_source("isc", isc), status }
+}
+pub fn addressed_decision(address: str) -> AddressedDecision needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let parts = address.split("/")
+    ensure(parts.len() == 3 && parts[1] == "decisions" && numeric_identifier(parts[0], "vision-", 6), "INVALID_VISION_DECISION_ADDRESS")?
+    let index = std.num.parse_u64(parts[2]) catch { _ => fail VisionFailure.Invalid { code: "INVALID_VISION_DECISION_ADDRESS" } }
+    ensure("${index}" == parts[2], "INVALID_VISION_DECISION_ADDRESS")?
+    let values = history()?
+    decision_history(values)?
+    let target: Option<u64> = .None
+    for i in 0..values.len() { if values[i].version == parts[0] { target = .Some(i) } }
+    let at = target ?? values.len()
+    ensure(at < values.len(), "UNKNOWN_VISION_VERSION")?
+    let selected = values[at].clone()
+    ensure(index < selected.decisions.len(), "UNKNOWN_VISION_DECISION")?
+    let text = selected.decisions[index].clone()
+    let earliest = at
+    for i in 0..at { if values[i].decisions.len() > index && values[i].decisions[index] == text { earliest = i; break } }
+    let first = values[earliest].clone()
+    let introduced: Option<IntroducedAfter> = if earliest > 0 { .Some(IntroducedAfter { decisions_count: values[earliest-1].decisions.len(), sha256: digest(values[earliest-1])?, version: values[earliest-1].version.clone() }) } else { .None }
+    AddressedDecision { address: address.clone(), canonical: "${first.version}/decisions/${index}", first_version: first.version.clone(), first_version_sha256: digest(first)?, index, introduced_after: introduced, source: show_source("decision", address), text, version: selected.version.clone(), version_sha256: digest(selected)? }
+}

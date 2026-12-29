@@ -19,6 +19,7 @@ jobs:
         run: |
           blood --version
           blood check
+          blood test
           blood build -o /tmp/arc-loop-blood
       - name: Compare Vision lifecycle
         run: |

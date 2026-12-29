@@ -6,7 +6,7 @@ pub fn read_vision(version: str) -> Vision needs { std.sys.Fs } fails { VisionFa
     ensure(numeric_identifier(version, "vision-", 6), "INVALID_VISION_VERSION")?
     let path = record_path(version)
     ensure(std.sys.Fs.exists(path)?, "UNKNOWN_VISION_VERSION")?
-    let value = std.json.decode<Vision>(std.sys.Fs.read_text(path)?)?
+    let value = strict_vision(std.sys.Fs.read_text(path)?)?
     validate(value)?
     ensure(value.version == version, "VISION_PATH_MISMATCH")?
     move value
@@ -47,7 +47,7 @@ pub fn record(move v: Vision) -> Projection needs { std.sys.Fs } fails { VisionF
         }
     }
     if prior.len() == 0 { ensure(v.version == version_id(1) && v.previous is .None, "INVALID_VISION_ORIGIN")? }
-    else { transition(v, prior[prior.len()-1], prior.len())? }
+    else { transition(v, prior[prior.len()-1], prior.len())?; admission(v, prior[prior.len()-1])? }
     write_immutable(v)?
     projection(move v)?
 }

@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "5c0021b5447b8e9b323a29fcd7272b39c65a619242ff1a7c3939b62252515b1c",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/768c42db32f2c8de34a8d54b4be6c1c1e3415273/docs/evidence/vision-run-003.txt",
+      "id": "check-0001",
+      "observed": "Official native Blood executable built and the actual reference comparison passed: initial Vision record/show and exact projection equality include criteria, milestone, progress, version and digest; old initial Vision read after subsequent changes.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/768c42db32f2c8de34a8d54b4be6c1c1e3415273/docs/evidence/vision-run-003.txt",
+      "id": "check-0002",
+      "observed": "Revise, add, replace and archive passed deep projection comparison, including exact old and current hashes. Dedicated criterion lineage, addressed decision and milestone-change checks are not yet exercised.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/768c42db32f2c8de34a8d54b4be6c1c1e3415273/docs/evidence/vision-run-003.txt",
+      "id": "check-0003",
+      "observed": "Exact replay succeeded, stale conflicting request and duplicate criterion rejected. The broader invalid/unproven mutation and immutable state checks are not yet exercised.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/768c42db32f2c8de34a8d54b4be6c1c1e3415273/docs/evidence/vision-run-003.txt",
+      "id": "check-0004",
+      "observed": "Native Blood build and direct executable comparison passed, no reference fallback. Complete promised scope (lineage and stronger negative coverage) remains to be demonstrated.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
