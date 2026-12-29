@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "edcb3a587092b53b1bcb60435eb2a6c106b3626db862a84112301dd95720ac49",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Compiler rejected the candidate before comparison."
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "No candidate executable; lifecycle comparison skipped."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "No candidate executable; stale/replay scenarios skipped."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/8441a3d42c592747351a5867f959db7e3dc04454/docs/evidence/vision-run-001.txt",
+      "id": "check-0004",
+      "observed": "Official Blood 0.0.21 check refused definition ensure due to moving a read-borrowed diagnostic string into an owned error (moved_read_param); no native candidate built.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

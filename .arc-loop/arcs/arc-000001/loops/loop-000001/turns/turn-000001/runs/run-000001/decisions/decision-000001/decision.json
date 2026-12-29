@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Correct the borrowed diagnostic ownership and rerun the same prediction.",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "The compiler provides an exact local ownership diagnostic; copying the diagnostic string at its ownership boundary is sufficient to test the same product hypothesis. No behavior acceptance has been measured yet.",
+  "resultSha256": "ebaaaa6bd880b8a6061aca099f602e75c5a1c3c1c682ac556cf56831606de567",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
