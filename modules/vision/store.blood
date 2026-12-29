@@ -1,0 +1,66 @@
+namespace arc_loop_blood;
+
+priv const ROOT: str = ".arc-loop/vision/versions"
+pub fn record_path(version: str) -> str { "${ROOT}/${version}/vision.json" }
+pub fn read_vision(version: str) -> Vision needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    ensure(numeric_identifier(version, "vision-", 6), "INVALID_VISION_VERSION")?
+    let path = record_path(version)
+    ensure(std.sys.Fs.exists(path)?, "UNKNOWN_VISION_VERSION")?
+    let value = std.json.decode<Vision>(std.sys.Fs.read_text(path)?)?
+    validate(value)?
+    ensure(value.version == version, "VISION_PATH_MISMATCH")?
+    move value
+}
+pub fn history() -> Vec<Vision> needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let values = Vec.new<Vision>()
+    if !std.sys.Fs.exists(ROOT)? { return move values }
+    let entries = std.sys.Fs.list(ROOT)?
+    let total: u64 = 0
+    for e in entries { if numeric_identifier(e.name, "vision-", 6) { total += 1 } }
+    for i in 1..=total {
+        let current = read_vision(version_id(i))?
+        if i == 1 { ensure(current.previous is .None, "INVALID_VISION_ORIGIN")? }
+        else { transition(current, values[i - 2], i - 1)? }
+        values.push(move current)
+    }
+    move values
+}
+pub fn write_immutable(v: Vision) needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError } {
+    let parent = "${ROOT}/${v.version}"
+    std.sys.Fs.make_dir_all(parent)?
+    let path = record_path(v.version)
+    let contents = canonical(v)?
+    let staged = std.sys.AtomicFile.create(path, 420u32)?
+    try {
+        staged.write_all(contents)?
+        std.sys.Fs.link_os(staged.temp_path(), std.path.OsPath.from_str(path))?
+    } catch { err => { staged.abort(); fail err } }
+    staged.abort()
+}
+pub fn record(move v: Vision) -> Projection needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    validate(v)?
+    let prior = history()?
+    for existing in prior {
+        if existing.version == v.version {
+            ensure(existing == v, "CONFLICT:vision")?
+            return projection(move v)?
+        }
+    }
+    if prior.len() == 0 { ensure(v.version == version_id(1) && v.previous is .None, "INVALID_VISION_ORIGIN")? }
+    else { transition(v, prior[prior.len()-1], prior.len())? }
+    write_immutable(v)?
+    projection(move v)?
+}
+pub fn show(version: Option<str>) -> Projection needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed } {
+    let all = history()?
+    ensure(all.len() > 0, "NO_VISION")?
+    if version is .Some(id) { return projection(read_vision(id)?)? }
+    projection(read_vision(version_id(all.len()))?)?
+}
+pub fn change_input(change: Change) -> Projection needs { std.sys.Fs } fails { VisionFailure, std.json.Bad, std.sys.IoError, std.Malformed, NotFound } {
+    let all = history()?
+    let origin: u64 = 0
+    for i in 0..all.len() { if all[i].version == change.base.version && digest(all[i])? == change.base.sha256 { origin = i + 1 } }
+    ensure(origin > 0, "INVALID_VISION_PARENT")?
+    record(apply_change(read_vision(change.base.version)?, change, origin)?)?
+}

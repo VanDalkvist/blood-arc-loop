@@ -1,0 +1,29 @@
+name: Native Blood Vision
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: anomalyco/blood/.github/actions/setup-blood@37743b769c9addf5c6ed0357caede6d6e8979992
+        with:
+          version: '0.0.21'
+          cache: 'false'
+      - name: Build native Blood candidate
+        run: |
+          blood --version
+          blood check
+          blood build -o /tmp/arc-loop-blood
+      - name: Compare Vision lifecycle
+        run: |
+          git clone --depth 1 --branch v0.41.1 https://github.com/VanDalkvist/arc-loop.git /tmp/arc-loop-reference
+          test "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"
+          npm --prefix /tmp/arc-loop-reference ci
+          npm --prefix /tmp/arc-loop-reference run build
+          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js node --test tests/vision.test.mjs

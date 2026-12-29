@@ -1,0 +1,219 @@
+namespace arc_loop_blood;
+
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct VisionBase { pub sha256: str, pub version: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true)
+pub struct IdealState { pub l1: str, pub l2: str, pub l3: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true)
+pub struct Probe { pub check: str, pub threshold: str, pub tool: str, @std.Json(rename: "type") pub probe_type: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true)
+pub struct Archive { pub reason: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct VerificationSource { pub arc_id: str, pub decision_id: str, pub kind: str, pub review_id: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct Criterion {
+    @std.Json(omit_empty: true) pub archive: Option<Archive>,
+    pub criterion: str, pub id: str, pub probe: Probe,
+    @std.Json(omit_empty: true) pub verification: Option<str>,
+    @std.Json(omit_empty: true) pub verification_source: Option<VerificationSource>,
+}
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true)
+pub struct Milestone { pub context: str, pub criteria: Vec<str>, pub name: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct Vision {
+    pub constraints: str, pub criteria: Vec<Criterion>, pub decisions: Vec<str>, pub fog: Vec<str>,
+    pub ideal_state: IdealState, pub jobs: str, pub language: str, pub milestone: Milestone,
+    pub name: str, pub out_of_scope: str, pub phase: str,
+    @std.Json(omit_empty: true) pub previous: Option<VisionBase>,
+    pub principles: str, pub problem: str, pub references: str, pub schema_version: u64,
+    pub test_strategy_context: str, pub verification_context: str, pub version: str, pub vision: str,
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct Change { pub base: VisionBase, pub operation: std.json.Value, pub reason: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct ReviseOperation { pub ideal_state: IdealState, pub kind: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct AddOperation { pub criterion: Criterion, pub kind: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct ArchiveOperation { pub id: str, pub kind: str, @std.Json(omit_empty: true) pub milestone: Option<Milestone> }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct ReplaceOperation { pub criterion: Criterion, pub id: str, pub kind: str, @std.Json(omit_empty: true) pub milestone: Option<Milestone> }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct ConfirmOperation { pub id: str, pub kind: str, @std.Json(omit_empty: true) pub source: Option<VerificationSource>, pub verification: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields: true)
+pub struct RevokeOperation { pub id: str, pub kind: str }
+@derive(std.Json)
+pub struct Progress { pub reached: u64, pub total: u64 }
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+pub struct Projection { pub milestone_progress: Progress, pub progress: Progress, pub sha256: str, pub vision: Vision }
+@derive(std.Show)
+pub enum VisionFailure { Invalid { code: str } }
+pub fn ensure(condition: bool, code: str) fails { VisionFailure } {
+    if !condition { fail VisionFailure.Invalid { code: code } }
+}
+pub fn nonempty(s: str) -> bool { !s.trim().is_empty() }
+pub fn numeric_identifier(s: str, prefix: str, size: u64) -> bool {
+    if !s.starts_with(prefix) { return false }
+    let n: u64 = s.len() - prefix.len()
+    if n == 0 || (size != 0 && n != size) { return false }
+    for i in prefix.len()..s.len() {
+        let c = s.byte(i)
+        if c < '0' || c > '9' { return false }
+    }
+    true
+}
+pub fn criterion_id(s: str) -> bool { numeric_identifier(s, "ISC-", 0) && s.byte(4) != '0' }
+pub fn version_id(n: u64) -> str {
+    let digits: str = "$n"
+    let prefix: str = "vision-"
+    if digits.len() < 6 { for _ in digits.len()..6 { prefix.push("0") } }
+    prefix.push(digits)
+    prefix
+}
+pub fn canonical(v: Vision) -> str fails { std.json.Bad } {
+    let pretty = std.json.format_pretty(std.json.encode(v))?
+    "${pretty}\n"
+}
+pub fn digest(v: Vision) -> str fails { std.json.Bad } {
+    // Official native SHA-256, synthetic record equivalence only.
+    std.enc.hex_32(std.crypto.sha256(canonical(v)?))
+}
+pub fn validate(v: Vision) fails { VisionFailure } {
+    ensure(v.schema_version == 1 && numeric_identifier(v.version, "vision-", 6), "INVALID_VISION")?
+    ensure(nonempty(v.name) && nonempty(v.phase) && nonempty(v.ideal_state.l1) && nonempty(v.ideal_state.l2) && nonempty(v.ideal_state.l3), "INVALID_VISION")?
+    for s in [v.constraints, v.jobs, v.language, v.out_of_scope, v.principles, v.problem, v.references, v.test_strategy_context, v.verification_context, v.vision] { ensure(nonempty(s), "INVALID_VISION")? }
+    let ids = Set.new<str>()
+    let active = Set.new<str>()
+    ensure(v.criteria.len() > 0, "INVALID_VISION")?
+    for c in v.criteria {
+        ensure(criterion_id(c.id) && nonempty(c.criterion) && nonempty(c.probe.check) && nonempty(c.probe.threshold) && nonempty(c.probe.tool) && nonempty(c.probe.probe_type), "INVALID_VISION")?
+        ensure(!ids.contains(c.id), "DUPLICATE_VISION_CRITERION")?
+        ids.insert(c.id.clone())
+        if c.archive is .Some(a) { ensure(nonempty(a.reason), "INVALID_VISION")? } else { active.insert(c.id.clone()) }
+        if c.verification is .Some(s) { ensure(nonempty(s), "INVALID_VISION")? }
+        else { ensure(c.verification_source is .None, "INVALID_VISION_VERIFICATION_SOURCE")? }
+    }
+    let included = Set.new<str>()
+    ensure(v.milestone.criteria.len() > 0 && nonempty(v.milestone.name) && nonempty(v.milestone.context), "INVALID_MILESTONE_CRITERION")?
+    for id in v.milestone.criteria {
+        ensure(active.contains(id) && !included.contains(id), "INVALID_MILESTONE_CRITERION")?
+        included.insert(id.clone())
+    }
+    for s in v.fog { ensure(nonempty(s), "INVALID_VISION")? }
+    for s in v.decisions { ensure(nonempty(s), "INVALID_VISION")? }
+}
+pub fn transition(v: Vision, prior: Vision, count: u64) fails { VisionFailure, std.json.Bad } {
+    ensure(v.version == version_id(count + 1), "INVALID_VISION_PARENT")?
+    ensure(v.previous == .Some(VisionBase { version: prior.version.clone(), sha256: digest(prior)? }), "INVALID_VISION_PARENT")?
+    ensure(v.decisions.len() >= prior.decisions.len(), "VISION_DECISION_HISTORY_MISMATCH")?
+    for i in 0..prior.decisions.len() { ensure(v.decisions[i] == prior.decisions[i], "VISION_DECISION_HISTORY_MISMATCH")? }
+    for old in prior.criteria {
+        let found: bool = false
+        for c in v.criteria {
+            if old.id == c.id {
+                found = true
+                ensure(old.criterion == c.criterion && old.probe == c.probe, "IMMUTABLE_VISION_CRITERION")?
+                if old.archive is .Some { ensure(old == c, "ARCHIVED_VISION_CRITERION")? }
+                if old.verification is .Some && c.verification is .None && c.archive is .None {
+                    let allowed: bool = false
+                    let prefix: str = "revoke ${old.id}: "
+                    for i in prior.decisions.len()..v.decisions.len() { if v.decisions[i].starts_with(prefix) { allowed = true } }
+                    ensure(allowed, "MISSING_REVOCATION_REASON")?
+                }
+            }
+        }
+        ensure(found, "IMMUTABLE_VISION_CRITERION")?
+    }
+    for c in v.criteria {
+        let known: bool = false
+        for old in prior.criteria { if c.id == old.id { known = true } }
+        if !known { ensure(c.verification is .None && c.verification_source is .None, "NEW_VISION_CRITERION_VERIFIED")? }
+    }
+}
+pub fn projection(move v: Vision) -> Projection fails { std.json.Bad } {
+    let all = Progress { reached: 0, total: 0 }
+    let milestone = Progress { reached: 0, total: 0 }
+    for c in v.criteria {
+        if c.archive is .None {
+            all.total += 1
+            if c.verification is .Some { all.reached += 1 }
+            if v.milestone.criteria.contains(c.id) {
+                milestone.total += 1
+                if c.verification is .Some { milestone.reached += 1 }
+            }
+        }
+    }
+    Projection { milestone_progress: milestone, progress: all, sha256: digest(v)?, vision: move v }
+}
+pub fn active_index(v: Vision, id: str) -> u64 fails { VisionFailure } {
+    for i in 0..v.criteria.len() { if v.criteria[i].id == id && v.criteria[i].archive is .None { return i } }
+    fail VisionFailure.Invalid { code: "UNKNOWN_ACTIVE_VISION_ISC" }
+}
+pub fn add_criterion(mut v: Vision, move c: Criterion) fails { VisionFailure } {
+    for old in v.criteria { ensure(old.id != c.id, "DUPLICATE_VISION_CRITERION")? }
+    ensure(c.archive is .None && c.verification is .None && c.verification_source is .None, "NEW_VISION_CRITERION_VERIFIED")?
+    v.criteria.push(move c)
+}
+pub fn apply_change(move source: Vision, change: Change, count: u64) -> Vision fails { VisionFailure, std.json.Bad, NotFound } {
+    ensure(nonempty(change.reason), "INVALID_VISION_CHANGE")?
+    let old = std.json.encode(source)
+    let op = change.operation.encode()
+    let kind = change.operation.get("kind")?.as_str() ?? ""
+    let label = kind.clone()
+    match kind {
+        "revise" => { let r = std.json.decode<ReviseOperation>(op)?; source.ideal_state = r.ideal_state },
+        "add" => { let r = std.json.decode<AddOperation>(op)?; label = "add ${r.criterion.id}"; add_criterion(mut source, move r.criterion)? },
+        "archive" => {
+            let r = std.json.decode<ArchiveOperation>(op)?
+            let i = active_index(source, r.id)?
+            source.criteria[i].archive = .Some(Archive { reason: change.reason.clone() })
+            if r.milestone is .Some(m) { source.milestone = m.clone() }
+            label = "archive ${r.id}"
+        },
+        "replace" => {
+            let r = std.json.decode<ReplaceOperation>(op)?
+            let i = active_index(source, r.id)?
+            source.criteria[i].archive = .Some(Archive { reason: "${change.reason}; replacement: ${r.criterion.id}" })
+            label = "replace ${r.id} -> ${r.criterion.id}"
+            if r.milestone is .Some(m) { source.milestone = m.clone() }
+            add_criterion(mut source, move r.criterion)?
+        },
+        "confirm" => {
+            let r = std.json.decode<ConfirmOperation>(op)?
+            let i = active_index(source, r.id)?
+            source.criteria[i].verification = .Some(r.verification)
+            source.criteria[i].verification_source = r.source
+            label = "confirm ${r.id}"
+        },
+        "revoke" => {
+            let r = std.json.decode<RevokeOperation>(op)?
+            let i = active_index(source, r.id)?
+            ensure(source.criteria[i].verification is .Some, "VISION_ISC_NOT_CONFIRMED")?
+            source.criteria[i].verification = .None
+            source.criteria[i].verification_source = .None
+            label = "revoke ${r.id}"
+        },
+        _ => fail VisionFailure.Invalid { code: "INVALID_VISION_CHANGE" },
+    }
+    ensure(old != std.json.encode(source), "NO_VISION_CHANGE")?
+    source.version = version_id(count + 1)
+    source.previous = .Some(change.base.clone())
+    source.decisions.push("${label}: ${change.reason}")
+    move source
+}
