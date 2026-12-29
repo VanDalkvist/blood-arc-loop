@@ -1,0 +1,132 @@
+namespace arc_loop_blood;
+
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryCaseFact{pub criterion_id:str,pub loop_id:str,pub turn_id:str,pub run_id:str,pub check_id:str,pub result_sha256:str,pub observation:Observation,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryLinkedItem{
+ pub vision_criterion_id:str,pub status:str,pub confirmed:bool,pub has_conclusion:bool,pub unresolved:bool,pub links:Vec<ReviewLink>,
+ pub current_revision:ReviewRevision,pub original_revision:ReviewRevision,pub probe:Probe,pub threshold:str,pub original_confirmation:Option<str>,pub confirmation:Option<ReviewConfirmation>,pub facts:Vec<HistoryCaseFact>,pub unseen:Vec<RelatedReviewRun>,pub conclusion:Option<ReviewSummary>,pub conclusion_absent_reason:Option<str>,pub previous_review:Option<ReviewSummary>
+}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryLinkedCounts{pub links:u64,pub distinct_criteria:u64,pub confirmed:Vec<str>,pub open:Vec<str>,pub retained:Vec<str>,pub authority:Vec<str>,pub stale:Vec<str>,pub pending:Vec<str>,pub archived:Vec<str>,pub revoked:Vec<str>}
+@derive(std.Json)
+pub struct HistoryLinkedCriteria{pub status:str,pub reason:Option<str>,pub assessment:Option<ReviewAssessment>,pub counts:Option<HistoryLinkedCounts>,pub reassessment:Option<ReviewState>,pub items:Vec<HistoryLinkedItem>,pub meaning:str}
+pub fn hist_review_facts(a:ArcRecord,id:str,assessment:Option<ArcAssessment>,sample:HistorySample)->ReviewFacts fails {VisionFailure,std.json.Bad}{
+ let local=Vec.new<str>()
+ if a.vision is .Some(b){for l in b.contributions{if l.vision_criterion_id==id{local.push(l.arc_criterion_id.clone())}}}
+ ensure(local.len()>0,"UNLINKED_VISION_CRITERION")?
+ let facts=Vec.new<ReviewFact>()
+ if assessment is .Some(pos){
+  for e in pos.evidence{
+   if !local.contains(e.criterion_id){continue}
+   let address="${a.arc_id}/${e.loop_id}/${e.turn_id}/${e.run_id}";let found=false
+   for row in sample.runs{if row.address==address&&row.state=="RETURN_RECORDED"{if row.result is .Some(r){ensure(record_hash(std.json.encode(r))?==e.result_sha256,"REVIEW_FACT_RECEIPT_MISMATCH")?;for o in row.checks{if o.id==e.check_id{found=true;facts.push(ReviewFact{criterion_id:e.criterion_id.clone(),loop_id:e.loop_id.clone(),turn_id:e.turn_id.clone(),run_id:e.run_id.clone(),check_id:e.check_id.clone(),result_sha256:e.result_sha256.clone(),observation:o.clone()})}}}}}
+   ensure(found,"REVIEW_FACT_OBSERVATION_MISMATCH")?
+  }
+ }
+ facts.sort_by(review_fact_order)
+ let related=Vec.new<RelatedReviewRun>()
+ for row in sample.runs{if row.state=="RETURN_RECORDED"{if row.assignment is .Some(ass){if row.result is .Some(res){
+  let checks=Vec.new<Observation>()
+  for o in row.checks{
+   let same=false
+   for f in facts{if ass.loop_id==f.loop_id&&ass.turn_id==f.turn_id&&o.id==f.check_id{let origin="${a.arc_id}/${f.loop_id}/${f.turn_id}/${f.run_id}";for other in sample.runs{if other.address==origin{if other.assignment is .Some(x){if x.target==ass.target{same=true}}}}}}
+   if same{checks.push(o.clone())}
+  }
+  if checks.len()>0{related.push(RelatedReviewRun{address:row.address.clone(),target:ass.target.clone(),revision:ass.revision.clone(),result_sha256:record_hash(std.json.encode(res))?,checks})}
+ }}}}
+ ReviewFacts{facts,related}
+}
+pub fn hist_case_reviews(a:ArcRecord,sample:HistorySample)->Vec<CriterionReview> needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let records=Vec.new<CriterionReview>()
+ for id in hist_ids(sample.source,".arc-loop/vision/reviews","review-")?{
+  let path=review_record_path(id)
+  if !hist_exists(sample.source,path)?{continue}
+  let review=std.json.decode<CriterionReview>(hist_read(sample.source,path)?)?
+  if review.arc_id!=a.arc_id{continue}
+  ensure(review.review_id==id&&review.schema_version==1&&review.sequence>0,"INVALID_REVIEW_RECORD")?
+  ensure(record_hash(std.json.encode(review.facts))?==review.facts_sha256,"REVIEW_FACTS_MISMATCH")?
+  let ass:Option<ArcAssessment>=.None
+  for item in sample.assessments{if item.assessment.decision_id==review.decision_id{ass=.Some(item.assessment.clone())}}
+  ensure(ass is .Some,"REVIEW_ASSESSMENT_MISSING")?
+  let actual=hist_review_facts(a,review.vision_criterion_id,ass,sample)?
+  ensure(record_hash(std.json.encode(actual.facts))?==review.facts_sha256,"REVIEW_FACT_RECEIPT_MISMATCH")?
+  let base=projection(hist_vision_record(sample.source,review.vision_base.version)?)?
+  ensure(base.sha256==review.vision_base.sha256&&review_condition(review_criterion(base.vision,review.vision_criterion_id)?)?==review.condition_sha256,"REVIEW_CONDITION_MISMATCH")?
+  records.push(move review)
+ }
+ records
+}
+pub fn hist_linked(a:ArcRecord,latest:Option<ArcAssessment>,sample:HistorySample)->HistoryLinkedCriteria needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let meaning="A recorded local Arc verdict is distinct from a project criterion review and confirmation."
+ let items=Vec.new<HistoryLinkedItem>()
+ if a.vision is .None{return HistoryLinkedCriteria{status:"not_recorded",reason:.Some("The arc is not bound to a recorded ISA snapshot."),assessment:.None,counts:.None,reassessment:.None,items,meaning}}
+ let binding=a.vision??fail VisionFailure.Invalid{code:"NO_PROJECT_CRITERIA"}
+ let vs=hist_ids(sample.source,".arc-loop/vision/versions","vision-")?
+ ensure(vs.len()>0,"NO_VISION")?
+ let pinned=projection(hist_vision_record(sample.source,binding.version)?)?
+ let current=projection(hist_vision_record(sample.source,vs[vs.len()-1])?)?
+ ensure(pinned.sha256==binding.sha256,"VISION_PIN_MISMATCH")?
+ let reviews=hist_case_reviews(a,sample)?
+ let counts=HistoryLinkedCounts{links:binding.contributions.len(),distinct_criteria:0,confirmed:Vec.new<str>(),open:Vec.new<str>(),retained:Vec.new<str>(),authority:Vec.new<str>(),stale:Vec.new<str>(),pending:Vec.new<str>(),archived:Vec.new<str>(),revoked:Vec.new<str>()}
+ let state=ReviewState{assessment:review_assessment(latest),link_count:binding.contributions.len(),distinct_count:0,pending_criterion_ids:Vec.new<str>(),open_criterion_ids:Vec.new<str>(),authority_criterion_ids:Vec.new<str>(),stale_criterion_ids:Vec.new<str>(),archived_criterion_ids:Vec.new<str>(),all_concluded:true}
+ let seen=Vec.new<str>()
+ for link in binding.contributions{
+  let id=link.vision_criterion_id.clone()
+  if seen.contains(id){continue}
+  seen.push(id.clone())
+  let data=hist_review_facts(a,id,latest,sample)?
+  let i=review_item_from_data(a,id,pinned,current,latest,reviews,move data)?
+  if !i.has_conclusion&&i.status!="archived"{state.pending_criterion_ids.push(id.clone());state.all_concluded=false}
+  match i.status{
+   "confirmed"=>counts.confirmed.push(id.clone()),"pending"=>counts.pending.push(id.clone()),"open"=>{counts.open.push(id.clone());state.open_criterion_ids.push(id.clone())},"authority"=>{counts.authority.push(id.clone());state.authority_criterion_ids.push(id.clone())},"stale"=>{counts.stale.push(id.clone());state.stale_criterion_ids.push(id.clone())},"retained"=>counts.retained.push(id.clone()),"revoked"=>counts.revoked.push(id.clone()),"archived"=>{counts.archived.push(id.clone());state.archived_criterion_ids.push(id.clone())},_=>{}
+  }
+  let facts=Vec.new<HistoryCaseFact>()
+  for f in i.facts{facts.push(HistoryCaseFact{criterion_id:f.criterion_id.clone(),loop_id:f.loop_id.clone(),turn_id:f.turn_id.clone(),run_id:f.run_id.clone(),check_id:f.check_id.clone(),result_sha256:f.result_sha256.clone(),observation:f.observation.clone(),source:"${run_dir("${a.arc_id}/${f.loop_id}/${f.turn_id}/${f.run_id}")?}/observations.json"})}
+  let absent=i.conclusion_absent_reason.clone()
+  if i.status=="pending"&&absent==.Some("The project criterion still needs a review of the arc assessment."){if latest is .Some(pos){absent=.Some("Review of assessment ${pos.decision_id} has not been recorded for this criterion.")}}
+  items.push(HistoryLinkedItem{vision_criterion_id:id.clone(),status:i.status.clone(),confirmed:i.confirmed,has_conclusion:i.has_conclusion,unresolved:i.unresolved,links:i.links.clone(),current_revision:i.current_revision.clone(),original_revision:i.original_revision.clone(),probe:i.probe.clone(),threshold:i.threshold.clone(),original_confirmation:i.original_confirmation.clone(),confirmation:i.confirmation.clone(),facts,unseen:i.unseen.clone(),conclusion:i.conclusion.clone(),conclusion_absent_reason:absent,previous_review:i.previous_review.clone()})
+ }
+ counts.distinct_criteria=items.len();state.distinct_count=items.len()
+ HistoryLinkedCriteria{status:"recorded",reason:.None,assessment:review_assessment(latest),counts:.Some(counts),reassessment:.Some(state),items,meaning}
+}
+
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryRecipientBasis{pub criterion_id:str,pub address:str,pub check_id:str,pub outcome:str,pub observed:Option<str>,pub evidence:Option<str>,pub reason:Option<str>,pub result_sha256:str,pub receipt:str,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistorySourcedLesson{pub lesson_id:str,pub statement:str,pub source:MemorySource,pub record:str,pub receipt_verified:bool}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryTransfer{pub status:str,pub lessons_sourced_from_arc:Vec<HistorySourcedLesson>,pub reason:str}
+pub fn hist_recipient_basis(latest:Option<ArcAssessment>,sample:HistorySample)->Vec<HistoryRecipientBasis> fails {VisionFailure,std.json.Bad}{
+ let records=Vec.new<HistoryRecipientBasis>()
+ if latest is .Some(a){for e in a.evidence{
+  let address="${e.arc_id}/${e.loop_id}/${e.turn_id}/${e.run_id}"
+  for row in sample.runs{if row.address==address&&row.state=="RETURN_RECORDED"{if row.result is .Some(r){if record_hash(std.json.encode(r))?==e.result_sha256{for o in row.checks{if o.id==e.check_id{
+   records.push(HistoryRecipientBasis{criterion_id:e.criterion_id.clone(),address:address.clone(),check_id:e.check_id.clone(),outcome:o.outcome.clone(),observed:o.observed.clone(),evidence:o.evidence.clone(),reason:o.reason.clone(),result_sha256:e.result_sha256.clone(),receipt:"HISTORICAL",source:row.observations_path.clone()})
+  }}}}}}
+ }}
+ records
+}
+pub fn hist_transfer(arc:str,sample:HistorySample)->HistoryTransfer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let lessons=Vec.new<HistorySourcedLesson>()
+ for id in hist_ids(sample.source,".arc-loop/memory","lesson-")?{
+  let record=".arc-loop/memory/$id/lesson.json"
+  if !hist_exists(sample.source,record)?{continue}
+  let l=std.json.decode<MemoryLesson>(hist_read(sample.source,record)?)?
+  memory_validate(l)?
+  ensure(l.lesson_id==id,"LESSON_PATH_MISMATCH")?
+  if l.source.kind!="run"||l.source.arc_id!=.Some(arc.clone()){continue}
+  let verified=false
+  let address="$arc/${l.source.loop_id??""}/${l.source.turn_id??""}/${l.source.run_id??""}"
+  for r in sample.runs{if r.address==address&&r.state=="RETURN_RECORDED"{if r.result is .Some(res){if l.source.result_sha256==.Some(record_hash(std.json.encode(res))?){verified=true}}}}
+  lessons.push(HistorySourcedLesson{lesson_id:id.clone(),statement:l.statement.clone(),source:l.source.clone(),record,receipt_verified:verified})
+ }
+ HistoryTransfer{status:"unknown",lessons_sourced_from_arc:lessons,reason:"A source-linked lesson is not proof of transfer. A later independent comparable case is required."}
+}
+

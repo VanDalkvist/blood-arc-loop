@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,writeFileSync,chmodSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 const candidate=process.env.BLOOD_CLI, reference=process.env.REFERENCE_CLI;
 assert.ok(candidate&&reference);
@@ -41,6 +42,18 @@ test('pending, negative citations, damaged evidence and immutable snapshot contr
   if(value==='correct'){
    const judgement={verdict:'reached',summary:'Observed accepted output after genuine rejection',evidence:[{criterionId:'ISC-1',address:failAddress,checkId:'check-0001'},{criterionId:'ISC-1',address:assigned.address,checkId:'check-0001'}]};
    const assessment=run(['arc','assess',a,'--judgement',JSON.stringify(judgement)]);
+   const cases=['history','case',a], pc=run(cases), bc=blood(cases);
+   assert.equal(bc.linkedCriteria.status,pc.linkedCriteria.status);
+   assert.deepEqual(bc.linkedCriteria.counts.pending,pc.linkedCriteria.counts.pending);
+   assert.deepEqual(bc.linkedCriteria.items.map(i=>[i.visionCriterionId,i.status,i.originalRevision.version,i.currentRevision.version]),pc.linkedCriteria.items.map(i=>[i.visionCriterionId,i.status,i.originalRevision.version,i.currentRevision.version]));
+   assert.match(bc.linkedCriteria.items[0].conclusionAbsentReason,/decision-000001/);
+   assert.ok(pc.linkedCriteria.items[0].conclusionAbsentReason);
+   assert.deepEqual(bc.linkedCriteria.items[0].facts.map(x=>[x.checkId,x.source,x.observation.outcome]),pc.linkedCriteria.items[0].facts.map(x=>[x.checkId,x.source,x.observation.outcome]));
+   assert.equal(bc.capabilityLayers.recipientResult.summary,pc.capabilityLayers.recipientResult.summary);
+   assert.deepEqual(bc.capabilityLayers.recipientResult.basis.map(x=>[x.address,x.checkId,x.outcome,x.source]),pc.capabilityLayers.recipientResult.basis.map(x=>[x.address,x.checkId,x.outcome,x.source]));
+   const [arcId,loopId,turnId,runId]=assigned.address.split('/');
+   const resultPath=join(root,'.arc-loop','arcs',arcId,'loops',loopId,'turns',turnId,'runs',runId,'result.json');
+   run(['memory','add','--payload',JSON.stringify({schemaVersion:3,lessonId:'lesson-000001',statement:'Inspect actual recipient process results.',appliesWhen:'A synthetic recipient reports completion.',reconsiderWhen:'The consumer changes.',source:{kind:'run',arcId,loopId,turnId,runId,resultSha256:createHash('sha256').update(readFileSync(resultPath)).digest('hex')}})]);
    run(['vision','review',a,'--payload',JSON.stringify({decisionId:assessment.decisionId,visionCriterionId:'ISC-1',base:{version:v.vision.version,sha256:v.sha256},outcome:'confirm',reason:'Actual success following negative evidence',verification:'Real process exit 0'})]);
   }
  }
@@ -49,7 +62,12 @@ test('pending, negative citations, damaged evidence and immutable snapshot contr
   const rr=run([...runs,...rev]),br=blood([...runs,...rev]);assert.deepEqual(br.counts.outcomes,rr.counts.outcomes);assert.deepEqual(br.counts.runStatus,rr.counts.runStatus);assert.deepEqual(br.identity.assessmentCitations,rr.identity.assessmentCitations);assert.equal(br.verified.runs,rr.verified.runs);assert.equal(br.integrity.status,'ok');
   const cv=['history','vision',v.vision.version,'vision-000002',...rev],er=run(cv),ac=blood(cv);assert.deepEqual(ac.delta.confirmed.map(x=>x.id),er.delta.confirmed.map(x=>x.id));assert.equal(ac.delta.confirmed[0].proof.status,'verified');
   const ec=run([...compare,...rev]).comparison,cc=blood([...compare,...rev]).comparison;assert.equal(cc.status,ec.status);assert.deepEqual(cc.ordering.before.rows.map(row=>row.relation),ec.ordering.before.rows.map(row=>row.relation));
-  assert.equal(blood(['history','case',a,...rev]).capabilityLayers.transfer.status,'unknown');
+  const rc=run(['history','case',a,...rev]),bc=blood(['history','case',a,...rev]);
+  assert.equal(bc.capabilityLayers.transfer.status,'unknown');
+  assert.deepEqual(bc.capabilityLayers.transfer.lessonsSourcedFromArc.map(x=>[x.lessonId,x.source,x.record]),rc.capabilityLayers.transfer.lessonsSourcedFromArc.map(x=>[x.lessonId,{kind:'run',...x.source},x.record]));
+  assert.equal(bc.capabilityLayers.transfer.lessonsSourcedFromArc[0].receiptVerified,true);
+  assert.deepEqual(bc.linkedCriteria.counts.confirmed,rc.linkedCriteria.counts.confirmed);
+  assert.equal(bc.linkedCriteria.items[0].conclusion.outcome,rc.linkedCriteria.items[0].conclusion.outcome);
  }
  assert.deepEqual(snapshot(root),before);
  const paths=Object.keys(before),observation=paths.find(p=>p.endsWith('/observations.json'));
@@ -68,3 +86,4 @@ test('Vision replacement and revocation',()=>{
  const confirmed=change(replaced,{kind:'confirm',id:'ISC-3',verification:'Explicit fixture owner confirmation'}),revoked=change(confirmed,{kind:'revoke',id:'ISC-3'});
  for(const [a,b] of [[v,replaced],[replaced,confirmed],[confirmed,revoked]]){const args=['history','vision',a.vision.version,b.vision.version],expected=run(args),actual=invoke(candidate,root,args);for(const kind of ['added','archived','changed','confirmed','revoked'])assert.deepEqual(actual.delta[kind].map(x=>x.id),expected.delta[kind].map(x=>x.id));assert.deepEqual(actual.denominators.active,expected.denominators.active);assert.deepEqual(actual.denominators.confirmed,expected.denominators.confirmed)}
 });
+

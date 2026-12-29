@@ -3,7 +3,7 @@ namespace arc_loop_blood;
 pub struct HistoryLayer{pub status:str,pub meaning:str}
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
-pub struct HistoryRecipient{pub status:str,pub verdict:str,pub decision_id:Option<str>,pub independently_verified:bool}
+pub struct HistoryRecipient{pub status:str,pub verdict:str,pub decision_id:Option<str>,pub independently_verified:bool,pub kind:str,pub summary:Option<str>,pub basis:Vec<HistoryRecipientBasis>,pub meaning:str}
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
 pub struct HistoryToolAvailability{pub id:str,@std.Json(rename:"package") pub package_name:str,pub role:str,pub state:str,pub revision:str,pub available_in_snapshot:Option<bool>,pub issue:Option<str>}
@@ -23,39 +23,49 @@ pub fn hist_availability(s:HistorySource)->HistoryAvailability needs {std.sys.Fs
 @std.Json(rename_all:"camelCase")
 pub struct HistoryRecordedInvocation{pub address:str,pub kind:str,pub source:str}
 @derive(std.Json)
-pub struct HistoryInvocationLayer{pub status:str,pub evidence:Vec<HistoryRecordedInvocation>,pub meaning:str}
-pub fn hist_invocation(sample:HistorySample)->HistoryInvocationLayer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
- let evidence=Vec.new<HistoryRecordedInvocation>()
+@std.Json(rename_all:"camelCase")
+pub struct HistorySelectedContract{pub address:str,pub check_id:str,pub selection:ToolMeasurementSelection,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryLocalMeasurement{pub address:str,pub local_check:str,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryTypedMeasurement{pub address:str,pub check_id:str,pub tool:ToolInvoked,pub mapping:str,pub contract_sha256:str,pub source:str}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryInvocationLayer{pub status:str,pub selected_contracts:Vec<HistorySelectedContract>,pub local_measurements:Vec<HistoryLocalMeasurement>,pub dispatches:Vec<HistoryRecordedInvocation>,pub responses:Vec<HistoryRecordedInvocation>,pub typed_measurements:Vec<HistoryTypedMeasurement>,pub meaning:str}
+pub fn hist_invocation(arc:str,sample:HistorySample)->HistoryInvocationLayer needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let selected=Vec.new<HistorySelectedContract>();let local=Vec.new<HistoryLocalMeasurement>();let dispatches=Vec.new<HistoryRecordedInvocation>();let responses=Vec.new<HistoryRecordedInvocation>();let measured=Vec.new<HistoryTypedMeasurement>()
+ let base="${arc_dir(arc)?}/loops"
+ for l in hist_ids(sample.source,base,"loop-")?{for t in hist_ids(sample.source,"$base/$l/turns","turn-")?{
+  let path="$base/$l/turns/$t/plan.json"
+  let plan=std.json.decode<TurnPlan>(hist_read(sample.source,path)?)?
+  ensure(plan.arc_id==arc&&plan.loop_id==l&&plan.turn_id==t,"PLAN_PATH_MISMATCH")?
+  for c in plan.checks{if c.measurement_contract is .Some(sel){selected.push(HistorySelectedContract{address:"$arc/$l/$t",check_id:c.id.clone(),selection:sel.clone(),source:path.clone()})}}
+ }}
  for row in sample.runs{
+  if row.assignment is .Some(a){if a.local_check is .Some(check){local.push(HistoryLocalMeasurement{address:row.address.clone(),local_check:check.clone(),source:row.assignment_path.clone()})}}
   let path=run_dir(row.address)?
-  for item in ["dispatch.json","response.json"].to_vec(){let file="$path/$item";if hist_exists(sample.source,file)?{let valid=try{std.json.Value.parse(hist_read(sample.source,file)?)?.is_object()}catch{_=>false};if valid{evidence.push(HistoryRecordedInvocation{address:row.address.clone(),kind:item.clone(),source:file})}}}
-  let parts=row.address.split("/")
-  let plan="${plan_dir("${parts[0]}/${parts[1]}/${parts[2]}")?}/plan.json"
-  for file in [plan,row.assignment_path.clone(),row.observations_path.clone()].to_vec(){
-   if !hist_exists(sample.source,file)?{continue}
-   let value:Option<std.json.Value>=try{.Some(std.json.Value.parse(hist_read(sample.source,file)?)?)}catch{_=>.None}
-   if value is .Some(v){
-    if v.get_view("localCheck") is .Some{evidence.push(HistoryRecordedInvocation{address:row.address.clone(),kind:"localCheck",source:file.clone()})}
-    if v.get_view("checks") is .Some(checks){match checks{.List{items}=>{for i in 0..items.len(){let item=items.get(i);if item.get_view("measurementContract") is .Some{evidence.push(HistoryRecordedInvocation{address:row.address.clone(),kind:"measurementContract",source:file.clone()})};if item.get_view("measurement") is .Some{evidence.push(HistoryRecordedInvocation{address:row.address.clone(),kind:"measurement",source:file.clone()})}}},_=>{}}}
-   }
-  }
+  for item in ["dispatch.json","response.json"].to_vec(){let file="$path/$item";if hist_exists(sample.source,file)?{let valid=try{std.json.Value.parse(hist_read(sample.source,file)?)?.is_object()}catch{_=>false};if valid{let entry=HistoryRecordedInvocation{address:row.address.clone(),kind:item.clone(),source:file};if item=="dispatch.json"{dispatches.push(move entry)}else{responses.push(move entry)}}}}
+  for c in row.checks{if c.measurement is .Some(m){measured.push(HistoryTypedMeasurement{address:row.address.clone(),check_id:c.id.clone(),tool:m.tool.clone(),mapping:m.mapping.clone(),contract_sha256:m.contract_sha256.clone(),source:row.observations_path.clone()})}}
  }
- HistoryInvocationLayer{status:if evidence.len()>0{"recorded"}else{"not_recorded_in_native_records"},evidence,meaning:"Structured selection or dispatch paths only. Actual observed application and causal recipient results require independent evidence."}
+ let recorded=selected.len()+local.len()+dispatches.len()+responses.len()+measured.len()>0
+ HistoryInvocationLayer{status:if recorded{"recorded"}else{"not_recorded_in_native_records"},selected_contracts:selected,local_measurements:local,dispatches,responses,typed_measurements:measured,meaning:"Recorded measurement selection and delivery facts do not prove actual observed application or causal recipient outcome."}
 }
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
-pub struct HistoryLayers{pub availability:HistoryAvailability,pub invocation_or_contract:HistoryInvocationLayer,pub observed_application:HistoryLayer,pub recipient_result:HistoryRecipient,pub transfer:HistoryLayer}
+pub struct HistoryLayers{pub availability:HistoryAvailability,pub invocation_or_contract:HistoryInvocationLayer,pub observed_application:HistoryLayer,pub recipient_result:HistoryRecipient,pub transfer:HistoryTransfer}
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
-pub struct HistoryCase{pub source:HistorySource,pub arc:ArcRecord,pub assessments:Vec<ArcAssessment>,pub latest_assessment:Option<ArcAssessment>,pub linked_criteria:Vec<Criterion>,pub capability_layers:HistoryLayers,pub runs:HistorySample}
+pub struct HistoryCase{pub source:HistorySource,pub arc:ArcRecord,pub assessments:Vec<ArcAssessment>,pub latest_assessment:Option<ArcAssessment>,pub linked_criteria:HistoryLinkedCriteria,pub capability_layers:HistoryLayers,pub runs:HistorySample}
 pub fn history_case(arc:str,revision:Option<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
  let source=hist_source(revision)?;let a=hist_arc_record(source,arc)?;let assessments=Vec.new<ArcAssessment>();let base="${arc_dir(arc)?}/assessments"
  for id in hist_ids(source,base,"decision-")?{let record=std.json.decode<ArcAssessment>(hist_read(source,"$base/$id/arcAssessment.json")?)?;ensure(record.arc_id==arc&&record.decision_id==id,"ASSESSMENT_SOURCE_MISMATCH")?;assessments.push(move record)}
  let latest:Option<ArcAssessment>=if assessments.len()>0{.Some(assessments[assessments.len()-1].clone())}else{.None}
- let linked=Vec.new<Criterion>()
- if a.vision is .Some(binding){let visions=hist_ids(source,".arc-loop/vision/versions","vision-")?;if visions.len()>0{let current=hist_vision_record(source,visions[visions.len()-1])?;for contribution in binding.contributions{if hist_find_criterion(current,contribution.vision_criterion_id) is .Some(c){linked.push(c)}}}}
  let runs=hist_sample(source,.Some(arc.clone()))?
- let layers=HistoryLayers{availability:hist_availability(source)?,invocation_or_contract:hist_invocation(runs)?,observed_application:HistoryLayer{status:"unknown",meaning:"Free-text observations do not establish actual application."},recipient_result:if latest is .Some(x){HistoryRecipient{status:"recorded",verdict:x.verdict.clone(),decision_id:.Some(x.decision_id.clone()),independently_verified:false}}else{HistoryRecipient{status:"unknown",verdict:"unknown",decision_id:.None,independently_verified:false}},transfer:HistoryLayer{status:"unknown",meaning:"Comparable independent later application is required."}}
+ let linked=hist_linked(a,latest,runs)?
+ let basis=hist_recipient_basis(latest,runs)?
+ let layers=HistoryLayers{availability:hist_availability(source)?,invocation_or_contract:hist_invocation(arc,runs)?,observed_application:HistoryLayer{status:"unknown",meaning:"Free-text observations do not establish actual application."},recipient_result:if latest is .Some(x){HistoryRecipient{status:"recorded",verdict:x.verdict.clone(),decision_id:.Some(x.decision_id.clone()),independently_verified:false,kind:"recorded_local_assessment",summary:.Some(x.summary.clone()),basis,meaning:"Recorded local assessment and cited observations; not independent verification or global confirmation."}}else{HistoryRecipient{status:"unknown",verdict:"unknown",decision_id:.None,independently_verified:false,kind:"recorded_local_assessment",summary:.Some("The actual Arc outcome has not yet been established."),basis,meaning:"Recorded local assessment and cited observations; not independent verification or global confirmation."}},transfer:hist_transfer(arc,runs)?}
  std.json.encode(HistoryCase{source,arc:a,assessments,latest_assessment:latest,linked_criteria:linked,capability_layers:layers,runs})
 }
 @derive(std.Json)
@@ -105,3 +115,4 @@ pub fn history_compare(before:str,after:str,revision:Option<str>)->str needs {st
  let comparison=HistoryComparison{status:status.clone(),equal_conditions:status=="compared"&&contract&&environment&&sample,contract_equal:contract,environment_equal:environment,sample_equal:sample,before:x,after:y,handoff:HistoryLayer{status:"unknown",meaning:"Publication order does not establish a causal handoff."},ordering:HistoryOrderingPair{before:hist_publication(a)?,after:hist_publication(b)?},withheld:HistoryLayer{status:"unknown",meaning:"Causality, time benefit and quality are not established by recorded outcomes."}}
  std.json.encode(HistoryCompare{source,before:a,after:b,comparison})
 }
+

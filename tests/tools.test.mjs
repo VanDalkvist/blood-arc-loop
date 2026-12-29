@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync, copyFileSync, chmodSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
 const cli=process.env.BLOOD_CLI;
@@ -47,6 +47,7 @@ pub fn main()->u8 {
                 std.json.encode(result.finish())
             }else{
                 std.sys.write_text("provider-called","yes")?
+                if op=="measure"{let pid=std.sys.Process.pid();std.sys.write_text("handler-$pid","yes")?;std.sys.Clock.sleep(std.time.millis(100))}
                 if op=="inspect"{args[2].clone()}else{args[1].clone()}
             }
             std.sys.Stdio.write_out(answer)?
@@ -211,4 +212,31 @@ test('native preflight accepts all pinned shipped provider input schemas without
   }
   assert.equal(count,11);
   assert.equal(existsSync(join(root,'provider-called')),false);
+});
+
+test('concurrent identical native check requests admit exactly one handler and one immutable Run',async()=>{
+  for(let trial=0;trial<5;trial++){
+    const {root}=setup();
+    const added=run(root,['tools','add','fixture','--tool','source-sensor'])[0];
+    const id=run(root,['arc','create','--ideal','Measure an assigned source','--criteria',JSON.stringify([{id:'ISC-1',criterion:'Source is measured at the assigned revision.'}])]).arcId;
+    const prediction={goal:'Measure source',observation:'An actual result identifies coverage',hypothesis:'Measure the selected source',alternative:'An unrelated result is not proof',intervention:'Invoke the selected sensor',falsifier:'Coverage identifies another target'};
+    const plan=run(root,['arc','plan',id,'--sensor','fixture:source-sensor:'+added.measurement.fingerprint,'--question','Does actual coverage match?', '--prediction',JSON.stringify(prediction)]);
+    const address=[id,plan.loopId,plan.turnId].join('/');
+    writeFileSync(join(root,'source.txt'),'good');
+    const requests=await Promise.all(Array.from({length:20},()=>new Promise((resolve,reject)=>{
+      const child=spawn(cli,['arc','check',id,'--plan',address,'--target','source.txt'],{cwd:root,stdio:'ignore'});
+      child.on('error',reject);child.on('close',code=>resolve(code));
+    })));
+    assert.ok(requests.some(code=>code===0),'No request returned successful measurement');
+    assert.equal(readdirSync(root).filter(x=>x.startsWith('handler-')).length,1,'Duplicate actual handler');
+    const runs=join(root,'.arc-loop/arcs',id,'loops',plan.loopId,'turns',plan.turnId,'runs');
+    assert.deepEqual(readdirSync(runs),['run-000001']);
+    const dir=join(runs,'run-000001');
+    const before=['assignment.json','dispatch.json','response.json','observations.json','result.json'].map(f=>hash(readFileSync(join(dir,f))));
+    const replay=run(root,['arc','check',id,'--address',address+'/run-000001']);
+    assert.equal(replay.result.status,'SATISFIED');
+    assert.equal(readdirSync(root).filter(x=>x.startsWith('handler-')).length,1,'Addressed replay invoked handler again');
+    assert.deepEqual(['assignment.json','dispatch.json','response.json','observations.json','result.json'].map(f=>hash(readFileSync(join(dir,f)))),before);
+    console.log(JSON.stringify({trial,requests:20,handlers:1,runs:1,unchanged:true}));
+  }
 });
