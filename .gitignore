@@ -1,0 +1,5 @@
+.agent-tools/
+node_modules/
+prototype/.blood/
+prototype/out/
+prototype/bin/

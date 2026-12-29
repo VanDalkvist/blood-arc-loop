@@ -1,0 +1,108 @@
+[
+  {
+    "id": "canonical-order",
+    "input": "{\"z\":3,\"a\":{\"z\":2,\"a\":1},\"arr\":[{\"y\":0,\"x\":1}]}",
+    "outcome": "accepted",
+    "sha256": "98519c1787895195569513584cffe2d8461db9663d37cf4bc933cf35c4589569"
+  },
+  {
+    "id": "duplicate",
+    "input": "{\"a\":1,\"a\":2}",
+    "outcome": "rejected",
+    "code": "DUPLICATE_KEY"
+  },
+  {
+    "id": "escaped-duplicate",
+    "input": "{\"a\":1,\"\\u0061\":2}",
+    "outcome": "rejected",
+    "code": "DUPLICATE_KEY"
+  },
+  {
+    "id": "nested-duplicate",
+    "input": "{\"a\":{\"x\":1,\"x\":2}}",
+    "outcome": "rejected",
+    "code": "DUPLICATE_KEY"
+  },
+  {
+    "id": "different-object",
+    "input": "[{\"a\":1},{\"a\":2}]",
+    "outcome": "accepted",
+    "sha256": "c094454e51cc03f0408f91100f756d3c758feb90307053d961c2c30f6132bbd1"
+  },
+  {
+    "id": "comments",
+    "input": "{\"a\":1 /* nope */}",
+    "outcome": "rejected",
+    "code": "INVALID_JSON"
+  },
+  {
+    "id": "trailing-comma",
+    "input": "{\"a\":1,}",
+    "outcome": "rejected",
+    "code": "INVALID_JSON"
+  },
+  {
+    "id": "trailing-root",
+    "input": "{} {}",
+    "outcome": "rejected",
+    "code": "INVALID_JSON"
+  },
+  {
+    "id": "number-rounding",
+    "input": "{\"safe\":9007199254740991,\"over\":9007199254740993,\"minusZero\":-0,\"exp\":1e309}",
+    "outcome": "accepted",
+    "sha256": "ca62dc632a8cd6778b324d310ae5838c9c1864bdc5d85d01f6f1b6a91fa5ec90"
+  },
+  {
+    "id": "integer-keys",
+    "input": "{\"2\":\"two\",\"10\":\"ten\",\"1\":\"one\",\"a\":\"letter\"}",
+    "outcome": "accepted",
+    "sha256": "5332272fea5e2cb4d81f14a886502c3f1671115382863337165b039ee07b4c46"
+  },
+  {
+    "id": "escaped-surrogate",
+    "input": "{\"\\ud800\":\"\\udc00\"}",
+    "outcome": "accepted",
+    "sha256": "d8b3b8cff982211d827c470892c5eb4cc73120cf59fbdf0367d3a3fbdb8f1500"
+  },
+  {
+    "id": "BOM",
+    "input": {
+      "hex": "efbbbf7b7d"
+    },
+    "outcome": "rejected",
+    "code": "INVALID_JSON"
+  },
+  {
+    "id": "invalid-utf8",
+    "input": {
+      "hex": "22c08022"
+    },
+    "outcome": "rejected",
+    "code": "ERR_ENCODING_INVALID_ENCODED_DATA"
+  },
+  {
+    "id": "empty",
+    "input": "",
+    "outcome": "rejected",
+    "code": "INVALID_JSON"
+  },
+  {
+    "id": "root-scalar",
+    "input": "true",
+    "outcome": "accepted",
+    "sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74"
+  },
+  {
+    "id": "unicode-duplicate",
+    "input": "{\"é\":1,\"\\u00e9\":2}",
+    "outcome": "rejected",
+    "code": "DUPLICATE_KEY"
+  },
+  {
+    "id": "unicode-normalization",
+    "input": "{\"é\":1,\"e\\u0301\":2}",
+    "outcome": "accepted",
+    "sha256": "38d090b7fd0c16efcbcf84d1aa177671a7ba30a4d081e97c0e58eda120e47001"
+  }
+]
