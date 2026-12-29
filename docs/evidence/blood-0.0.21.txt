@@ -1,0 +1,13 @@
+Observed GitHub Actions run 52605674838, job 162782695670, https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52605674838. Source checkout 11edd8cfb3bdd93b67999fe44b987690c2a02194; candidate blob is identical to assigned source 7064f6c. Selected primary log lines (no runner credentials or unrelated metadata):
+
+2026-12-29T20:20:12.1604507Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +11edd8cfb3bdd93b67999fe44b987690c2a02194:refs/remotes/origin/main
+2026-12-29T20:20:12.4460144Z  * [new ref]         11edd8cfb3bdd93b67999fe44b987690c2a02194 -> origin/main
+2026-12-29T20:20:12.4699201Z 11edd8cfb3bdd93b67999fe44b987690c2a02194
+2026-12-29T20:20:15.9610399Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T20:20:16.0267350Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T20:20:16.0429444Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T20:20:19.7392415Z ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+2026-12-29T20:20:19.7925037Z ok: check
+2026-12-29T20:20:19.8577606Z ok: 0 lint findings
+
+The only three prototype tests assert native success and last-value behavior for plain repeated, escaped decoded repeated, and nested repeated member names. All three passed. This is a failed strict-equivalence hypothesis, not a passed migration.
