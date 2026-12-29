@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000004",
+  "assignmentSha256": "ce855e351b6c1477393aa4f27319f186beab407578715221073611df136decf1",
+  "checks": [
+    {
+      "evidence": "docs/evidence/tools-run-001.txt",
+      "id": "check-0001",
+      "observed": "Actual owner-controlled native strict preflight rejects malformed schema and unsafe paths without handler or configuration mutation; pinned six package descriptor schemas accepted.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-001.txt",
+      "id": "check-0002",
+      "observed": "Actual normal owner add/disable/enable/archive and role/moment discovery read-only, scoped Guide/Sensor/Gate contexts, no authorization and stale binding rejection.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-001.txt",
+      "id": "check-0003",
+      "observed": "Actual exact b771 native invalid mapping test rejects without handler but leaves dispatch record, falsely creates uncertain delivery; earlier independently reproduced duplicate dispatch race also material.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-001.txt",
+      "id": "check-0004",
+      "observed": "Actual native compiled independent ELF fixture and pinned reference common lifecycle/guide result; explicit owner-controlled Linux executable ABI, no hidden TS runtime.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

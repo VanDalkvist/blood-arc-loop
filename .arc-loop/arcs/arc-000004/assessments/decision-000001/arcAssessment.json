@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000004",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000004",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000004",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000004",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000004",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Normal tool governance and native measurement work, but rejected pure mapping leaves an uncertain dispatch record. Preserve independent race and negative input evidence; correct exact delivery boundary.",
+  "verdict": "open"
+}

@@ -13,7 +13,7 @@ What Arc Loop can already do and what work remains.
 A question has been planned or an assessment remains open.
 
 - **[Arc 4](.arc-loop/arcs/arc-000004/arc.json)** — A project author can give an agent interchangeable Guide, Sensor and Gate capabilities through a native Blood Arc Loop and govern their availability, discovery, invocation and evidence without rewriting the core workflow.  
-  Not yet assessed · [Vision: ISC-7, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+  Open · [Decision 1](.arc-loop/arcs/arc-000004/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-7, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 5](.arc-loop/arcs/arc-000005/arc.json)** — While developing an ordinary product Arc, an agent can improve the project's way of working and retain applicable experience so that a later executor benefits without another owner instruction or a mandatory separate learning cycle.  
   Not yet assessed · [Vision: ISC-11](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 6](.arc-loop/arcs/arc-000006/arc.json)** — A developer can reconstruct the evolution of the product and harness from native Blood Arc Loop history, compare specific Vision and Run samples and recover the evidence that supports meaningful progress.  
