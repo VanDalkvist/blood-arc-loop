@@ -48,4 +48,4 @@ None yet.
 
 Source: `.arc-loop/arcs/`. Numbers reflect the order in which arcs were recorded, not deadlines or priority. Reaching an Arc does not itself confirm the current Vision.
 
-Generated from the native Arc Loop roadmap projection, with English presentation labels. Dependency order: [migration plan](docs/product-slice.md).
+Generated from the native Arc Loop roadmap projection, with English presentation labels. Regenerate: `node scripts/roadmap.mjs` · Check: `node scripts/roadmap.mjs --check`.
