@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Validate borrowed fields directly and rerun after local compiler verification.",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "An official archive is now available locally and check passed after correcting the borrowed field validation. Local native link requires Clang, so the real CI product exercise remains necessary.",
+  "resultSha256": "fd63e389ccd275d78a7f3b822a3ccb3397e3afd333354b94754726ae0d249a94",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

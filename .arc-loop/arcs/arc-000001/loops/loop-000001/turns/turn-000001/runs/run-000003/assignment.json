@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000001",
+  "checks": [
+    {
+      "criterion": "Native Blood record/show creates a realistic initial unconfirmed Vision with the same meaning, criteria, milestone and progress as the reference; current and historical readback is verified from persistent files.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Authorized direction revision, criterion addition/replacement/archive and applicable milestone change produce the intended new versions; exact prior versions, permanent criterion IDs/probes, original decisions and lineage stay visible and unchanged.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Repeated identical requests are safely resolved; stale parent, invalid or inconsistent condition changes, and unproven confirmation are visibly rejected or bounded with no unauthorized new version, lost data or false reached count.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "A developer/agent can inspect and use the whole stated Vision lifecycle through the actual native Blood candidate, with pin/command/source receipts, reference comparison, no hidden Node execution and no manual record editing; any unsupported interface is explicitly identified.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "e6a098405f4ea69616ed599d5c5ed05e2a8f4f673fa8504feede792b2a672c84",
+  "revision": "47a82ae93d8b292d0005ecd78aa43c80908df5f1",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "target": "Native Vision candidate whose Blood checker passed locally, source 47a82ae",
+  "turnId": "turn-000001"
+}

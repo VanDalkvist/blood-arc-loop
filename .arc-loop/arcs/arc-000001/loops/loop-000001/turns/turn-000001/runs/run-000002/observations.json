@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "69bf53adefa30820ac34239b39199cffae6e402b11a9334bb05f573bd294f3a5",
+  "checks": [
+    {
+      "id": "check-0001",
+      "outcome": "NOT_RUN",
+      "reason": "Compiler rejected the candidate before comparison."
+    },
+    {
+      "id": "check-0002",
+      "outcome": "NOT_RUN",
+      "reason": "No candidate executable; lifecycle comparison skipped."
+    },
+    {
+      "id": "check-0003",
+      "outcome": "NOT_RUN",
+      "reason": "No candidate executable; stale/replay scenarios skipped."
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/blob/47a82ae93d8b292d0005ecd78aa43c80908df5f1/docs/evidence/vision-run-002.txt",
+      "id": "check-0004",
+      "observed": "Official Blood 0.0.21 check refused definition validate: borrowed Vision fields moved into owned array. No native candidate built; behavior tests skipped.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
