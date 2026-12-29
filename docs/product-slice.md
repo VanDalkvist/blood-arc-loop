@@ -2,6 +2,10 @@
 
 The goal is the actual Arc Loop rewrite on Blood. The current [Vision v4](../.arc-loop/vision/versions/vision-000004/vision.json) expands the prior versions to cover two major product outcomes explicitly: versioned Vision lifecycle and ordinary harness improvement/experience. The prior nine criteria and historical snapshots are unchanged. The first milestone is the two complete foundation capabilities, Vision and Arc lifecycle, not recovery of a workflow that does not yet exist.
 
+## Functional parity target
+
+[Vision v5](../.arc-loop/vision/versions/vision-000005/vision.json) explicitly makes functional parity with the actual current Arc Loop 0.41.1 product the target. Reference main `99829d16b4115b3d5a0a3b240bfb08e063fcb6d3` and release tag v0.41.1 `946bac9f505ee7c0d9f06c649d82a656cc9e19dd`, current Vision v46, native help/schema, SDK contracts and stored evidence are the oracle. Same product behavior, implementation freedom in Blood. Each Arc confirms only what has actually been exercised; upstream confirmations never transfer automatically.
+
 ## Dependency order
 
 | Arc | What becomes usable | Dependencies and Vision contribution |
@@ -11,6 +15,7 @@ The goal is the actual Arc Loop rewrite on Blood. The current [Vision v4](../.ar
 | [03 Recovery](../.arc-loop/arcs/arc-000003/arc.json) | Return to work without prior chat, recover failed/pending facts and continue correctly. | After 02; ISC-1–4. |
 | [04 Project tools and SDK](../.arc-loop/arcs/arc-000004/arc.json) | Attach/discover/select/use project-owned guides, sensors and gates; preserve provider measurement contracts and evidence. | After 02; ISC-7, scoped ISC-9. |
 | [05 Harness improvement and experience](../.arc-loop/arcs/arc-000005/arc.json) | Improve real product work in-place, reuse native means and applicable lessons, verify recipient result and subsequent transfer. | 02, 03 and 04 are relevant foundations; ISC-11. |
+| [07 Delivery and complete agent interface](../.arc-loop/arcs/arc-000007/arc.json) | Fresh installation, native discoverable CLI/MCP and workflow skill, all current user-facing functionality and shipped toolboxes available with explicit supported contracts. | Integrates 01–06 into a usable installation; ISC-12, 13. |
 | [06 History and analytics](../.arc-loop/arcs/arc-000006/arc.json) | Compare meaningful product/harness progress with accessible evidence and explicit unknowns. | Can begin after 01/02; complete representative capability comparisons after 04/05; ISC-8, scoped ISC-9. |
 
 ISC-9 is a continuing native delivery obligation for the scope affected. Its progress must not be interpreted as proving unimplemented capabilities or complete CLI/MCP parity. For each arc inspect the actual current reference guarantees and preserve those affected, rather than automatically importing reference confirmations or blanket-testing irrelevant criteria. Existing production Arc Loop is untouched.
@@ -38,3 +43,7 @@ Reference revision [99829d16 / Arc Loop 0.41.1](https://github.com/VanDalkvist/a
 - **History:** actual `history vision/runs/compare/case` read-only projections, `provenance`, review and record store; upstream 49, 52, 53. Confirmed ISC-57,58; 29 open. [History projection research](https://github.com/VanDalkvist/arc-loop/blob/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3/docs/research/2026-12-28/arc49-history-projection.md). No shadow telemetry DB, inferred causal transfer or fabricated handoff.
 
 The English roadmap is generated from this project's own native arc records by the existing Arc Loop roadmap module and the local presentation-only renderer (`node scripts/roadmap.mjs`, then `node scripts/roadmap.mjs --check`). The dependency table is the scoped owner plan, not an automatic scheduling gate. Blood standard libraries and toolchain must be checked at the actual implementation stage; do not assume porting a TypeScript module one-to-one is required. No implementation, deployment or benchmark has been performed under this new roadmap.
+
+## Actual interface inventory for functional parity
+
+The installed reference exposes `vision record/show/change/compare/review` (including criterion and decision lineage), `arc create/list/show/plan/assign/observe/check/verify/decide/assess`, `prepare`, `tools add/archive/call/disable/enable/list/remove`, `memory add/archive/list/show`, `history case/compare/runs/vision`, `mcp add/doctor`, `skills add/list`, completions, help/schema/LLM discovery and supported structured output formatting. Actual reference native CLI help at 0.41.1 confirms those surfaces. Delivery Arc 07 also verifies actual shipped packages (release-evidence, ISA quality, Effect quality, outcome review, experience guide, harness improvement), their SDK contracts, selection/role/moment and evidence behavior. This is a parity inventory, not an implementation plan tied to internal TypeScript modules. Earlier frozen plans remain valid because both already require the actual reference comparison; their hypotheses are unchanged.

@@ -2,11 +2,11 @@
 
 What Arc Loop can already do and what work remains.
 
-**0 of 6 arcs reached**
+**0 of 7 arcs reached**
 
 | 🟡 In progress or open | ⚪ Planned | 🔴 Not reached | 🟢 Reached |
 |:---:|:---:|:---:|:---:|
-| **2** | **4** | **0** | **0** |
+| **2** | **5** | **0** | **0** |
 
 ## 🟡 In progress or open · 2
 
@@ -17,7 +17,7 @@ A question has been planned or an assessment remains open.
 - **[Arc 2](.arc-loop/arcs/arc-000002/arc.json)** — An agent can conduct a complete real product development Arc through the native Blood Arc Loop: intended outcome, Loop question, falsifiable Turn, assigned and measured Runs, decisions, assessment and applicable Vision confirmation.  
   Not yet assessed · [Vision: ISC-5, ISC-6, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 
-## ⚪ Planned · 4
+## ⚪ Planned · 5
 
 The intended outcome is recorded; work has not started.
 
@@ -29,6 +29,8 @@ The intended outcome is recorded; work has not started.
   Not yet assessed · [Vision: ISC-11](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 6](.arc-loop/arcs/arc-000006/arc.json)** — A developer can reconstruct the evolution of the product and harness from native Blood Arc Loop history, compare specific Vision and Run samples and recover the evidence that supports meaningful progress.  
   Not yet assessed · [Vision: ISC-8, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+- **[Arc 7](.arc-loop/arcs/arc-000007/arc.json)** — A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.  
+  Not yet assessed · [Vision: ISC-12, ISC-13](.arc-loop/vision/versions/vision-000005/vision.json)
 
 ## 🔴 Not reached · 0
 

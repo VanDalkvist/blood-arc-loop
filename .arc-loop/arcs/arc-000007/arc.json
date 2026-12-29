@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000007",
+  "criteria": [
+    {
+      "criterion": "A new supported environment builds/installs and runs a genuine Blood implementation through documented native entrypoints; the developer can discover the actual operation schemas and use the standard CLI output modes without manual preparation.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "A connected agent can install/list the native workflow skill, register/doctor MCP, discover and invoke the same intended product operations; equivalent structured CLI/MCP input yields equivalent business results and explicit errors; no hidden reference execution.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "The full pinned reference user-facing command and integration inventory has an exact capability-by-capability acceptance map; every unsupported or unverified operation remains open, not silently counted as parity.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The installed implementation provides functional equivalents of the current shipped release-evidence, ISA quality, Effect quality, outcome review, experience guide and harness-improvement toolboxes under their supported SDK roles, measurement/availability and evidence boundaries, verified on real representative scenarios.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-12"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-12"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-12"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-13"
+      }
+    ],
+    "sha256": "93df9050e678b925e17c48469f7e3e5ba6d15c722966b5839c5d70400979eb97",
+    "version": "vision-000005"
+  }
+}

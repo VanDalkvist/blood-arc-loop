@@ -6,6 +6,6 @@
 
 Arc Loop lets a developer start from incomplete intent, evolve their Vision, develop a product through meaningful Arc promises and let agents choose and test hypotheses. A rewrite needs to preserve this experience and the accumulated evidence. Every completed migration arc must show an actual working Blood capability and preserve the applicable existing behavior.
 
-[Current native Vision v4](.arc-loop/vision/versions/vision-000004/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
+[Current native Vision v5](.arc-loop/vision/versions/vision-000005/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
 
-**Status: 0/11 Vision criteria, first milestone 0/4.** Six large native arcs are declared; the first two have actual native questions and predeclared Turn plans. First migrate the Vision lifecycle, then the whole Arc lifecycle. Recovery, project tools, harness improvement/experience and history/analytics follow. No Blood implementation or acceptance evidence yet. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
+**Status: 0/13 Vision criteria, first milestone 0/4.** Seven large native arcs are declared; the first two have actual native questions and predeclared Turn plans. First migrate the Vision lifecycle, then the whole Arc lifecycle. Recovery, project tools, harness improvement/experience and history/analytics follow. No Blood implementation or acceptance evidence yet. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
