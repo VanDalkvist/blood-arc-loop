@@ -1,0 +1,64 @@
+{
+  "arcId": "arc-000001",
+  "conditionSha256": "e8fd548ff43523626a019ace95d61fdac994d7beb5578b489ec366ce22aa60af",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+        "id": "check-0001",
+        "observed": "The exact assigned native candidate and pinned reference successfully completed the fixture with matching initial Vision, progress, milestones, current and historical readback, and equal persisted records.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff",
+      "runId": "run-000005",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+        "id": "check-0002",
+        "observed": "The actual reference/native fixture passed deep equality across eight Vision versions, direction revision, criterion add/replace/archive, milestone change, lineage and addressed decisions, preserving original record bytes. Cross-Arc contribution composition is explicitly outside this standalone sample and remains Arc 2.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff",
+      "runId": "run-000005",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+        "id": "check-0003",
+        "observed": "The complete test passed exact replay and snapshot equality, stale-base rejection, invalid/duplicate/excess fields, malformed verification, criterion tamper, archive resurrection, unproven new criterion rejection, and external historical tamper rejection.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff",
+      "runId": "run-000005",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "82b199c7d6818084b350f273577e94c5cda7f830abddcf5b2bae64338e95c561",
+  "outcome": "confirm",
+  "reason": "The unchanged criterion is covered by all three linked passing standalone Vision checks and independently rerun against the pinned reference. Native compilation and full conformance succeeded; cross-Arc contribution composition is a separate Arc 2 obligation.",
+  "reviewId": "review-542452",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff"
+  ],
+  "sequence": 1,
+  "verification": "Arc 1 decision-000001, Run 5, four PASS; GitHub workflow 52615706657 and independent exact-source/native-binary replay. Eight Vision versions, matching immutable persisted bytes, lineage and decisions, and valid/invalid mutation controls.",
+  "visionBase": {
+    "sha256": "93df9050e678b925e17c48469f7e3e5ba6d15c722966b5839c5d70400979eb97",
+    "version": "vision-000005"
+  },
+  "visionCriterionId": "ISC-10"
+}

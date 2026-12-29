@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "9d96608eb4e383191e164a9941afaaf62f67757acd3023585709b57a5feed705",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+      "id": "check-0001",
+      "observed": "The exact assigned native candidate and pinned reference successfully completed the fixture with matching initial Vision, progress, milestones, current and historical readback, and equal persisted records.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+      "id": "check-0002",
+      "observed": "The actual reference/native fixture passed deep equality across eight Vision versions, direction revision, criterion add/replace/archive, milestone change, lineage and addressed decisions, preserving original record bytes. Cross-Arc contribution composition is explicitly outside this standalone sample and remains Arc 2.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+      "id": "check-0003",
+      "observed": "The complete test passed exact replay and snapshot equality, stale-base rejection, invalid/duplicate/excess fields, malformed verification, criterion tamper, archive resurrection, unproven new criterion rejection, and external historical tamper rejection.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+      "id": "check-0004",
+      "observed": "GitHub Actions workflow succeeded: Blood 0.0.21 compiled the native executable; two native unit tests and the end-to-end conformance test passed. The fixture invokes the Blood executable directly, with reference as the separate comparator. Standalone CLI scope only; MCP, cross-Arc contribution projection and full recovery remain unverified.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000005",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

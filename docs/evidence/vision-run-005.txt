@@ -1,0 +1,75 @@
+Native Vision Run 5
+Actual CI workflow: https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657
+Candidate source: 7ef500def6e69d744a4d40150c766b1631dadee8
+Assigned immutable revision and instrument recorded in the native Run.
+The workflow completed successfully. The native Blood 0.0.21 executable was built and run directly, two native unit tests passed, and the 27-operation reference/native fixture comparison passed with exact snapshots and lineage/decision outputs across eight Vision versions. The local exact-source native comparison independently repeated mechanically in the development environment, also passing; local executable SHA-256 0dc31427af6064ca519adee90c005a90af769e02c8658aceb073f2a7eff2577b.
+Scope: standalone Vision lifecycle only. Actual local candidate in a non-empty Arc catalog explicitly refuses criterion provenance with ARC_CONTRIBUTION_PROJECTION_NOT_IMPLEMENTED, exit 2, until Arc 2 composes declared contributions. Full crash recovery, MCP and cross-Arc contribution integration remain open. No benchmark or whole product claim.
+Selected primary workflow log lines:
+2026-12-29T21:17:31.1111443Z Downloading blood 0.0.21 (linux-x86_64) from anomalyco/blood...
+2026-12-29T21:17:35.2132352Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T21:17:35.2787232Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:17:35.2939052Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:17:39.4506307Z ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+2026-12-29T21:17:43.9597830Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:17:43.9735268Z [36;1mtest "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"[0m
+2026-12-29T21:17:44.6057041Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:17:56.1303033Z {"instrument":"reference","args":["vision","record"],"status":0,"diagnostic":""}
+2026-12-29T21:17:56.4012129Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:17:56.6837580Z {"instrument":"reference","args":["vision","record"],"status":2,"diagnostic":""}
+2026-12-29T21:17:56.9615469Z {"instrument":"reference","args":["vision","record"],"status":2,"diagnostic":""}
+2026-12-29T21:17:57.2428578Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:17:57.5256413Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:17:57.8089301Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:17:58.0957839Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:17:58.3762232Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:17:58.6686770Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:17:58.9545131Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:17:59.2193642Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:17:59.4821548Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:17:59.7539896Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:18:00.0314376Z {"instrument":"reference","args":["vision","record"],"status":2,"diagnostic":""}
+2026-12-29T21:18:00.3063692Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:18:00.5751090Z {"instrument":"reference","args":["vision","change"],"status":2,"diagnostic":""}
+2026-12-29T21:18:00.8469338Z {"instrument":"reference","args":["vision","record"],"status":2,"diagnostic":""}
+2026-12-29T21:18:01.1142569Z {"instrument":"reference","args":["vision","record"],"status":2,"diagnostic":""}
+2026-12-29T21:18:01.3879698Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:01.6935545Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:01.9585042Z {"instrument":"reference","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:02.2411366Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:02.5175702Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:02.7977564Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.0701478Z {"instrument":"reference","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3422378Z {"instrument":"reference","args":["vision","show"],"status":2,"diagnostic":""}
+2026-12-29T21:18:03.3442144Z {"instrument":"blood","args":["vision","record"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3457168Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3473429Z {"instrument":"blood","args":["vision","record"],"status":2,"diagnostic":"INVALID_IO_OR_DATA\n"}
+2026-12-29T21:18:03.3488035Z {"instrument":"blood","args":["vision","record"],"status":2,"diagnostic":"INVALID_IO_OR_DATA\n"}
+2026-12-29T21:18:03.3504373Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3520013Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3534570Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"CONFLICT:vision\n"}
+2026-12-29T21:18:03.3549790Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3563448Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"DUPLICATE_VISION_CRITERION\n"}
+2026-12-29T21:18:03.3578604Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3595125Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3610483Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3624847Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3640231Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"INVALID_MILESTONE_CRITERION\n"}
+2026-12-29T21:18:03.3656511Z {"instrument":"blood","args":["vision","record"],"status":2,"diagnostic":"NEW_VISION_CRITERION_VERIFIED\n"}
+2026-12-29T21:18:03.3669683Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"INVALID_VISION_VERIFICATION_SOURCE\n"}
+2026-12-29T21:18:03.3683476Z {"instrument":"blood","args":["vision","change"],"status":2,"diagnostic":"INVALID_VISION\n"}
+2026-12-29T21:18:03.3698248Z {"instrument":"blood","args":["vision","record"],"status":2,"diagnostic":"IMMUTABLE_VISION_CRITERION\n"}
+2026-12-29T21:18:03.3713092Z {"instrument":"blood","args":["vision","record"],"status":2,"diagnostic":"ARCHIVED_VISION_CRITERION\n"}
+2026-12-29T21:18:03.3730274Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3747209Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3763841Z {"instrument":"blood","args":["vision","change"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3779296Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3794421Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3808845Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3823455Z {"instrument":"blood","args":["vision","show"],"status":0,"diagnostic":""}
+2026-12-29T21:18:03.3840241Z {"instrument":"blood","args":["vision","show"],"status":2,"diagnostic":"INVALID_VISION_PARENT\n"}
+2026-12-29T21:18:03.3896848Z ✔ actual reference and native Blood Vision lifecycle (7548.646173ms)
+2026-12-29T21:18:03.3973526Z ℹ tests 1
+2026-12-29T21:18:03.3974181Z ℹ pass 1
+2026-12-29T21:18:03.3974318Z ℹ fail 0
+
+Independent reviewer independently verified all seven source/test Git blobs against candidate 7ef500d and reran the actual native ELF against the pinned installed reference. 54 real calls total (27 each), eight versions and complete deep equality; negative controls and immutable history covered. Reviewer did not independently rebuild. No material blocker to scoped Arc 1; Arc 2 covers declared Arc contributions and Arc 3 recovery.

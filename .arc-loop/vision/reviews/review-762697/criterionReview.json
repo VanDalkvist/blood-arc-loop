@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000001",
+  "conditionSha256": "f61695a5e612a3559305cc3a034d3fb00c24fe6ea828d6a4fb1e2233a03526c5",
+  "continuation": "Run Arc 2 on Blood and separately evaluate the relevant native delivery, recovery and tool/MCP boundaries as later product arcs reach.",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+        "id": "check-0004",
+        "observed": "GitHub Actions workflow succeeded: Blood 0.0.21 compiled the native executable; two native unit tests and the end-to-end conformance test passed. The fixture invokes the Blood executable directly, with reference as the separate comparator. Standalone CLI scope only; MCP, cross-Arc contribution projection and full recovery remain unverified.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff",
+      "runId": "run-000005",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "fc817a872171c323d32a37dd17cefd570613a962242da5a5e9e6292fa1c0f5b8",
+  "missing": "Actual native full Arc lifecycle and linked Vision review, remaining selected product workflow and delivery evidence.",
+  "outcome": "open",
+  "reason": "The standalone native Vision delivery evidence is sufficient locally, but the project criterion covers multiple selected native product workflows and agent-facing delivery.",
+  "reviewId": "review-762697",
+  "schemaVersion": 1,
+  "seenResults": [
+    "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff"
+  ],
+  "sequence": 2,
+  "visionBase": {
+    "sha256": "3da623c64c82a620bbd6f1e19cb5ca45291d6881c8f8deffe720a76d64a47f6a",
+    "version": "vision-000006"
+  },
+  "visionCriterionId": "ISC-9"
+}
