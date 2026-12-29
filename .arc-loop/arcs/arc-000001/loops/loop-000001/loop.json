@@ -1,7 +1,0 @@
-{
-  "arcId": "arc-000001",
-  "arcSha256": "780a6cfe9358565282373ab546750b59e0c4a533598955a8cbb59a2ec0edae05",
-  "loopId": "loop-000001",
-  "question": "Can the unmodified Blood JSON parser preserve Arc Loop's decoded duplicate rejection?",
-  "schemaVersion": 2
-}

@@ -1,7 +1,6 @@
-.agent-tools/
+.agent-tools
 node_modules/
+.blood/
 prototype/.blood/
 prototype/out/
 prototype/bin/
-
-.agent-tools

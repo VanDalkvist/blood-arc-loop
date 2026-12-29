@@ -1,7 +1,0 @@
-Package {
-    name: "record_contract_probe"
-    toolchain: "0.0.21"
-    src: "src"
-    entry: "record_contract_probe.main"
-    deps: []
-}
