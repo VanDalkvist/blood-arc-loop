@@ -1,0 +1,46 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "5595d53434ce58ca5baa4957d4ca75afe771fed3dc7333ddb6b1fa809dd80f73",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0001",
+      "observed": "Actual reference/Blood initialized same Vision, froze Arc contributions, Loop question and Turn prediction before source intervention; original Arc remained pinned to v1 after independent condition replacement.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0002",
+      "observed": "Actual recipient failure in Git revision 0d07342 returns addressed negative facts (false readiness output lacks actionable failedChecks despite exit 0); ambiguity, invalid check/revision/selector and conflicting replay refuse without mutation.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0003",
+      "observed": "Actual corrected Git revision 41193f7 emits readiness and actionable reasons; both recipient assertions pass, separate positive Run and decision retained and prior negative Run unchanged; unrelated Vision replacement does not rewrite Arc or evidence.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0004",
+      "observed": "Insufficient, incomplete and mixed supporting samples refuse reached. Complete corrected Run evidence establishes reached; actual tampered assessment check refused on read.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0005",
+      "observed": "After failed Run, independent ISC-2 replaced by ISC-3 in Vision v2 while original v1 Arc link and failed evidence remained readable. After reached, fresh process pending ISC-1, review against exact current v2 creates v3 only confirming linked ISC-1; ISC3 remains unconfirmed, repeat idempotent and prior records unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+      "id": "check-0006",
+      "observed": "Actual native Blood 0.0.21 compiled, two native unit tests and both reference/native end-to-end fixture tests passed. Independent exact delta fixture replay 44 reference +44 Blood commands passed, on same reviewed native ELF. Linux addressed CLI only, broader MCP/install/other capabilities explicitly open.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

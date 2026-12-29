@@ -6,12 +6,30 @@
 
 Arc Loop lets a developer start from incomplete intent, evolve their Vision, develop a product through meaningful Arc promises and let agents choose and test hypotheses. A rewrite needs to preserve this experience and the accumulated evidence. Every completed migration arc must show an actual working Blood capability and preserve the applicable existing behavior.
 
-[Current native Vision v6](.arc-loop/vision/versions/vision-000006/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
+[Current native Vision v9](.arc-loop/vision/versions/vision-000009/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order](docs/product-slice.md)
 
-**Status: 1/13 Vision criteria confirmed; first milestone 1/4; Arc 1 reached.** Standalone Vision lifecycle has actual native Blood 0.0.21 conformance evidence and independent review. Arc 2 candidate integrates the complete scoped Arc lifecycle and linked Vision review; acceptance is in progress. Recovery, project tools, harness improvement/experience, history/analytics and agent-facing delivery follow. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.
+**Status: 2 of 7 arcs reached; 4/13 Vision criteria confirmed; first foundation milestone 4/4.**
 
-[Arc 1 evidence](docs/evidence/vision-run-005.txt) · [Native CI](https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657)
+- [Arc 1: Versioned Vision](.arc-loop/arcs/arc-000001/arc.json) — actual native Blood record/show/change, immutable history, criterion lineage, and addressed decisions. [Evidence](docs/evidence/vision-run-005.txt).
+- [Arc 2: Complete scoped Arc lifecycle](.arc-loop/arcs/arc-000002/arc.json) — create, plan, assign, observe, verify, decide, assess, and linked Vision review. Real recipient failure and correction, immutable negative evidence, independent criterion replacement, and exact review replay. [Evidence](docs/evidence/arc-run-003.txt).
 
-The standalone Vision capability is reached. The Arc 2 candidate adds declared Arc contributions and evidence-grounded review; this new composition is not accepted until the Arc 2 conformance run succeeds.
+The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Both completed journeys execute in Blood 0.0.21, with successful native CI and independent reference replay. Scoped Linux addressed CLI only; complete recovery, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
 
-Native Arc Run assignments identify the actual executable in the supported Linux delivery. Exact addressed verification validates the requested check, and old instrument receipts are reported as historical. Sensor-selected work and alternate selector forms remain outside this scoped CLI until subsequent product arcs implement them.
+## Run the experiment
+
+Install the official [Blood 0.0.21 toolchain](https://github.com/anomalyco/blood) on a supported Linux environment with a native linker, then:
+
+```sh
+blood check
+blood test
+blood build -o /tmp/arc-loop-blood
+/tmp/arc-loop-blood --help
+```
+
+The [native CI workflow](.github/workflows/vision.yml) builds the pinned reference and reproduces both actual journeys. The [Arc fixture](tests/arc.test.mjs) creates a disposable release-readiness CLI, changes its real Git source revision and verifies the actual recipient output. Node orchestrates the acceptance test and runs that synthetic product; the candidate itself is the native Blood executable.
+
+```sh
+BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/path/to/arc-loop-0.41.1/dist/composition/arc-loop.js node --test tests/vision.test.mjs tests/arc.test.mjs
+```
+
+Native Run assignments bind the actual executable identity; older instrument receipts are reported as historical. Exact addressed verification validates the requested check. Prior failures remain in the native project records and Git history.

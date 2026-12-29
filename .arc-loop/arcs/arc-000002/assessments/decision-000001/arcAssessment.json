@@ -1,0 +1,63 @@
+{
+  "arcId": "arc-000002",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0004",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0005",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000002",
+      "checkId": "check-0006",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "The scoped native Blood Arc lifecycle reached. Exact Run 3 passed both actual CI product journeys and independent native replay, including actual product failure and correction, immutable addressed evidence, strict selector and assessment integrity, a changed independent Vision condition, exact current linked review and replay. Native Linux addressed CLI scope; complete recovery, broader tools, MCP and delivery remain separate.",
+  "verdict": "reached"
+}

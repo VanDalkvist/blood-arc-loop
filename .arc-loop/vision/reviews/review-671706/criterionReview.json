@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000002",
+  "conditionSha256": "f61695a5e612a3559305cc3a034d3fb00c24fe6ea828d6a4fb1e2233a03526c5",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0006",
+      "criterionId": "ISC-5",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0006",
+        "observed": "Actual native Blood 0.0.21 compiled, two native unit tests and both reference/native end-to-end fixture tests passed. Independent exact delta fixture replay 44 reference +44 Blood commands passed, on same reviewed native ELF. Linux addressed CLI only, broader MCP/install/other capabilities explicitly open.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "b03c13fffee83fb15f8b822f51e36d4bf20074b0c6641b7a45673b0690a621d4",
+  "outcome": "confirm",
+  "reason": "Both selected completed foundational workflows execute in genuine Blood through the supported Linux addressed CLI. The exact current criterion asks for scope disclosure; MCP, full installed agent delivery, tools and other workflows remain unverified and separately represented by open product criteria and arcs.",
+  "reviewId": "review-671706",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a"
+  ],
+  "sequence": 5,
+  "verification": "Arc 1 decision-000001 Run 5 and Arc 2 decision-000001 Run 3: CI and independent native ELF replay against Arc Loop 0.41.1; actual Blood 0.0.21 compilation, direct native executable receipt, no hidden Node core/manual record compensation. Current native Linux addressed CLI only; ISC-12/13 and remaining arcs stay unconfirmed.",
+  "visionBase": {
+    "sha256": "7c9e083058bdeb0c7c50109656fe4f80ee5f80b8e861c00443eb968cf4dafe6f",
+    "version": "vision-000008"
+  },
+  "visionCriterionId": "ISC-9"
+}

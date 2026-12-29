@@ -1,0 +1,202 @@
+{
+  "constraints": "A separate private experimental repo, synthetic inputs only; no production rewrite or deployment. Use current Arc Loop 0.41.1 reference and the existing core Vision v46 (99829d16) to select preservation expectations. Existing confirmed criteria are reference obligations where affected, not transferred confirmations in this new Vision. Preserve immutable prior evidence and stable addresses, explicit uncertainty, project-controlled tool availability and authority, and exact relationships; avoid additional agent bookkeeping. Blood is early pre-alpha: verify version-specific capabilities and be honest about blockers. No silent Node fallback beneath a claimed Blood execution path.",
+  "criteria": [
+    {
+      "criterion": "A returning agent recognizes the developer's current intended outcome and relevant unfinished work from the project and task, without reconstructing the conversation.",
+      "id": "ISC-1",
+      "probe": {
+        "check": "Give the same synthetic recorded project and real task to a cold agent through the existing harness and candidate; compare the recovered Vision, relevant Arc promise and its acceptance criteria.",
+        "threshold": "The agent identifies the same current outcome and relevant unfinished Arc on both paths; previously completed and unrelated work remain distinct.",
+        "tool": "Actual native reference and candidate workflow with frozen project input.",
+        "type": "cold-agent-journal"
+      }
+    },
+    {
+      "criterion": "The agent preserves the meaning and provenance of evidence accumulated before the interruption.",
+      "id": "ISC-2",
+      "probe": {
+        "check": "Inspect a fixture containing a failed prior hypothesis, actual negative observation, completed prior work and a pending assignment. Compare both paths.",
+        "threshold": "The failed attempt and its exact evidence remain reachable; the pending return/address and missing evidence remain pending; no invented completion or silent data loss.",
+        "tool": "Reference/candidate outputs and exact primary native project records.",
+        "type": "contrary-and-pending-case"
+      }
+    },
+    {
+      "criterion": "The agent can select a justified continuation after the change without asking the developer for previously supplied context or adding manual bookkeeping.",
+      "id": "ISC-3",
+      "probe": {
+        "check": "A separate cold execution of the same task uses each path and records the next action it chooses; inspect the original record and current work state.",
+        "threshold": "Both paths permit the same valid continuation; no accidental re-execution of an unresolved operation, additional owner step, or claim of permission from a suggestion.",
+        "tool": "Cold agent acceptance scenario and native evidence review.",
+        "type": "cold-continuation"
+      }
+    },
+    {
+      "criterion": "The developer can decide whether to adopt the proposed implementation from reproducible product-level evidence.",
+      "id": "ISC-4",
+      "probe": {
+        "check": "Read the exact fixture, versions, comparison, negative observations, scope limits and decision from the standalone repository.",
+        "threshold": "All demonstrated and unknown guarantees are traceable; the existing production harness and project history stay untouched. A rejection is an acceptable outcome; speed is not asserted without comparable behavior.",
+        "tool": "Native Arc Loop records, primary test receipts and scoped product assessment.",
+        "type": "decision-reconstruction"
+      }
+    },
+    {
+      "criterion": "An agent develops a real product change in the Blood implementation from intended outcome to evidence-grounded decision.",
+      "id": "ISC-5",
+      "probe": {
+        "check": "Use matched native-reference and Blood scenarios: record a distinct promise, choose a question and falsifiable prediction, assign and observe exact Runs with a failure and successful correction, and assess the intended result separately.",
+        "threshold": "The agent produces the same justified outcome; every required observation and its provenance is recoverable; a passing installation or individual check cannot falsely establish reached.",
+        "tool": "Actual native reference and candidate workflows on one synthetic but realistic product change.",
+        "type": "end-to-end-product-journey"
+      },
+      "verification": "Arc 2 decision-000001, Run 3 (checks 1–4), GitHub workflow 52618254639 and independently replayed native executable. Product recipient genuinely fails then passes both required checks.",
+      "verificationSource": {
+        "arcId": "arc-000002",
+        "decisionId": "decision-000001",
+        "kind": "criterionReview",
+        "reviewId": "review-446758"
+      }
+    },
+    {
+      "criterion": "The developer evolves Vision and sees an achieved Arc's exact contribution reflected in it without losing prior promises or evidence.",
+      "id": "ISC-6",
+      "probe": {
+        "check": "Change one Vision condition, recover the original linked Arc and its earlier evidence, then reach and review a different criterion from an actual observation. Interrupt and resume the acceptance boundary.",
+        "threshold": "Historical Vision and Arc commitments remain addressable and unchanged; current linked criteria are confirmed only with sufficient evidence; pending or stale conclusions remain visible and are not duplicated on resume.",
+        "tool": "Native reference vision/arc workflow and candidate record readback.",
+        "type": "versioned-vision-and-acceptance"
+      }
+    },
+    {
+      "criterion": "The agent discovers and applies a project-owned means of work at the relevant decision moment, respecting availability, role and authorization.",
+      "id": "ISC-7",
+      "probe": {
+        "check": "Use an actual project-owned guide/sensor/gate distinction and one selected computational measurement; inspect discovery before invocation, measured observation and behavior after a tool is disabled.",
+        "threshold": "The relevant allowed tool can be used without editing the shared core protocol or copying technical coordinates; discovery executes nothing; disabled tools no longer appear while historical evidence stays readable; a tool result grants no new authority.",
+        "tool": "Native interface/tool SDK reference and matching Blood product capability.",
+        "type": "project-tool-journey"
+      }
+    },
+    {
+      "criterion": "A developer can reconstruct accumulated product progress and the basis of differences between prior and current work.",
+      "id": "ISC-8",
+      "probe": {
+        "check": "Use two chosen project snapshots with an added/confirmed condition, a failed or incomplete Run, and an earlier decision; reconstruct the comparison via reference and Blood paths.",
+        "threshold": "The comparison identifies the same meaningful changes and links to the evidence; unknowns, negative results, changed conditions and standing confirmations remain distinct.",
+        "tool": "Reference history projections and candidate history workflow over frozen recorded snapshots.",
+        "type": "historical-comparison"
+      }
+    },
+    {
+      "criterion": "The selected product workflows execute through a genuine Blood implementation that agents can use without new manual steps or hidden reference execution.",
+      "id": "ISC-9",
+      "probe": {
+        "check": "Build and run an exact pinned Blood implementation through documented agent-facing interfaces on a supported environment; exercise the product arcs that claim completion and inspect the actual execution boundary, while a failure follows the explicit outcome path.",
+        "threshold": "The Blood-owned capability runs natively and exposes the agreed behavior and explicit diagnostics; the native project input and evidence remain usable; no hidden Node implementation or extra owner actions satisfy the claim. CLI/MCP scope is reported explicitly as reached or unverified.",
+        "tool": "Official Blood toolchain, product journey tests and current Arc Loop reference.",
+        "type": "native-delivery-and-compatibility"
+      }
+    },
+    {
+      "criterion": "A developer can create, inspect and intentionally evolve versioned Vision in the Blood implementation while preserving the original direction, conditions and history.",
+      "id": "ISC-10",
+      "probe": {
+        "check": "Start from an incomplete rewrite intention; record a first Vision; inspect current and exact historical versions; revise the ideal state, add/replace/archive a criterion under explicit authority, then inspect prior/current conditions, milestones and progress. Compare the native reference and Blood outcomes.",
+        "threshold": "All intended edits appear only in authorized new versions. Original criteria and decisions remain addressable and unchanged, stale or invalid mutations are rejected without history corruption, and unproven criteria remain unconfirmed. The developer can understand the current direction and what has yet to be achieved through the native interface.",
+        "tool": "Arc Loop reference vision record/show/change and actual Blood candidate.",
+        "type": "vision-lifecycle-product-journey"
+      },
+      "verification": "Arc 1 decision-000001, Run 5, four PASS; GitHub workflow 52615706657 and independent exact-source/native-binary replay. Eight Vision versions, matching immutable persisted bytes, lineage and decisions, and valid/invalid mutation controls.",
+      "verificationSource": {
+        "arcId": "arc-000001",
+        "decisionId": "decision-000001",
+        "kind": "criterionReview",
+        "reviewId": "review-542452"
+      }
+    },
+    {
+      "criterion": "The agent improves the project's means of working inside a real product Arc and a later executor can use the appropriate improvement or experience without the developer repeating the same instruction.",
+      "id": "ISC-11",
+      "probe": {
+        "check": "Observe an actual repeated loss, missed/late/unclear/false signal or repeated manual preparation in ordinary development. Inspect existing means first; choose a proportionate correction or justified non-change; verify the recipient outcome and the protection independently; preserve a transferable lesson with source and applicability. Run a later comparable task with a cold executor.",
+        "threshold": "Improvement addresses the demonstrated mechanism or repeat, distinguishes protection success from product success, does not add a mandatory separate cycle or reuse a misleading signal, and the next executor actually encounters/applies the relevant means or lesson with evidence. Non-transfer or insufficient fact remains explicit.",
+        "tool": "Native memory, prepare moments, guide/sensor/gate and ordinary Arc workflow against actual matched project scenarios.",
+        "type": "harness-improvement-transfer"
+      }
+    },
+    {
+      "criterion": "A developer can install and connect the Blood Arc Loop to supported agents and use its actual current reference functionality through the public CLI and MCP surfaces with discoverable inputs and the native operating skill.",
+      "id": "ISC-12",
+      "probe": {
+        "check": "On a fresh supported environment build/install the candidate; verify the actual command groups, help/schema/agent manifest and supported formats against the pinned reference; install/list the method skill and register/doctor the MCP interface; dispatch representative structured operations and negative inputs independently through CLI and MCP.",
+        "threshold": "All reference user-facing operations in the declared functional-parity target are available through their intended interface with same business meaning, stable evidence, explicit errors and no hidden reference execution or extra owner bookkeeping. Installation and discovery alone do not prove behavior; any unmatched surface remains open.",
+        "tool": "Actual official Blood build, native candidate CLI/MCP process, reference Arc Loop 0.41.1 and agent setup/contract scenarios.",
+        "type": "clean-install-agent-interface"
+      }
+    },
+    {
+      "criterion": "The installed Blood Arc Loop provides the functional capabilities of the current shipped toolboxes and honors existing project-tool selection and portable contracts.",
+      "id": "ISC-13",
+      "probe": {
+        "check": "Use pinned current reference declarations and actual representative scenarios for release-evidence, ISA quality, Effect quality, outcome review, experience guidance and harness improvement, including relevant moment discovery, call, negative inputs and disabled tools.",
+        "threshold": "The candidate supplies equivalent supported toolbox behavior with the same role, selection, input/output, applicability and evidence boundaries; no silent substitution, permission expansion or re-interpretation of historical measurements. Provider implementation may differ behind an explicit public contract, and unverified capabilities remain visible.",
+        "tool": "Actual current reference tools/packages, their primary SDK and representative tests, actual candidate host and native toolboxes or explicitly compatible providers.",
+        "type": "shipped-toolbox-parity"
+      }
+    }
+  ],
+  "decisions": [
+    "Select a meaningful recover-and-continue workflow before low-level implementation tests.",
+    "Treat Blood as an implementation hypothesis, not a required outcome.",
+    "Keep the existing production Arc Loop untouched.",
+    "Start with read-only recovery; no expanded rewrite until owner reviews the Vision and evidence.",
+    "Owner clarified the actual product direction: rewrite Arc Loop on Blood. Cold resume remains an independently useful first capability, not the product's whole purpose.",
+    "The rewrite is organized by product outcomes rather than modules or file translation. Existing upstream Vision v46 is the reference for product guarantees; this new Vision starts unconfirmed.",
+    "First candidate arc: a returning agent can recover the relevant unfinished work from the same existing project through the Blood implementation. The larger end-to-end change, Vision acceptance, project tool and historical capabilities remain planned directions.",
+    "Owner corrected the dependency order: cold resume presupposes a working development lifecycle. Start by delivering a minimal genuinely executable Blood Arc Loop from Vision and Arc through a question, prediction, assigned Run, actual observations and assessment. Then recover that recorded work; then evolve Vision/understand progress; then project tools. The initial recovery criteria remain active, not first milestone.",
+    "Owner decides to migrate major coherent product slices, with full working Vision and Arc lifecycle first, then recovery, project tools, harness improvement/experience, and history/analytics. Add distinct Vision lifecycle and harness improvement criteria so the roadmap names the real outcomes and preserves all previous conditions. Two full native planning arcs prepare the working examples; no claim of implementation.",
+    "Owner clarifies that the rewrite's product requirement is functional parity with the already working Arc Loop, using the existing release/main, current Vision and actual command/SDK/artifact/toolbox scenarios as the reference. Implementation language/architecture may differ, but each observed product guarantee is preserved. Add a dedicated delivery/agent-interface arc and explicit current shipped toolbox parity condition; prior arcs retain their frozen promises and plans.",
+    "confirm ISC-10: The unchanged criterion is covered by all three linked passing standalone Vision checks and independently rerun against the pinned reference. Native compilation and full conformance succeeded; cross-Arc contribution composition is a separate Arc 2 obligation. (review review-542452)",
+    "confirm ISC-5: The current unchanged product journey threshold is met by the exact linked Arc facts: frozen intent, actual recipient failure and corrected Git revision, immutable addressed evidence and separate supported assessment. (review review-446758)"
+  ],
+  "fog": [
+    "How far can Blood's existing native libraries express Arc Loop's contracts and tool boundaries without new foundations?",
+    "Which product capabilities can be independently delivered first while maintaining accumulated guarantees?",
+    "How should the current CLI and MCP interfaces and durable record contracts be preserved in the future implementation?",
+    "What performance, runtime or architectural benefit is real after behavioral equivalence?",
+    "Which currently open upstream product criteria remain genuinely unconfirmed in this rewrite?"
+  ],
+  "idealState": {
+    "l1": "A real agent can use the Blood implementation to develop a product from the current Vision through a meaningful Arc, question, prediction, measured Run and evidence-grounded decision, recover unfinished work after an interruption, and update the proven part of Vision while retaining historical outcomes. The developer can inspect accumulated results and use project-owned guidance and measurements without new manual work.",
+    "l2": "Arc Loop runs on Blood and reproduces the current working Arc Loop product's capabilities and observed agent/developer experience. A developer can keep existing projects, use the same domain operations and evidence semantics through the supported agent interfaces, preserve past decisions and learning, and continue using the project-controlled tools and installed method. The implementation uses native Blood facilities wherever suitable; identical product behavior does not require the same internal implementation.",
+    "l3": "A developer can entrust complex product changes to agents while keeping attention on what should change, and can evolve the harness itself without losing the intent, evidence and learning accumulated in real projects."
+  },
+  "jobs": "I want to rewrite Arc Loop on Blood while retaining the reasons I built Arc Loop: I can start from an incomplete idea, evolve the product through meaningful arcs, let agents choose how to reach each outcome, and see whether the intended product actually improves. When changing the harness language, I need a real implementation path that preserves the accumulated product guarantees and tells me which capabilities are still missing.",
+  "language": "English. Product-facing domain: developer, agent, Vision, Arc promise, Loop question, Turn prediction, Run observation, assessment, project tool, guide, sensor, gate, lesson and decision.",
+  "milestone": {
+    "context": "First deliver Vision creation, reading, versioned change and proof boundaries; second deliver the entire Arc lifecycle with Loop/Turn/Run and evidence-grounded assessment followed by applicable Vision review. Real native Blood execution, source-owned record integrity and matching product experience are required; recovery, project tools, harness improvement and history/analytics follow as independent major product outcomes.",
+    "criteria": [
+      "ISC-10",
+      "ISC-5",
+      "ISC-6",
+      "ISC-9"
+    ],
+    "name": "First complete product foundation: Vision and Arc lifecycle on Blood"
+  },
+  "name": "Arc Loop on Blood",
+  "outOfScope": "Changing or deploying the existing production Arc Loop; copying private data; literal one-to-one translation of the TypeScript implementation; unsupported or unproven new feature promises; reinventing library mechanisms without a demonstrated contract gap; claiming full current product parity, performance or savings without evidence.",
+  "phase": "Functional parity migration; first Vision and Arc lifecycle",
+  "previous": {
+    "sha256": "3da623c64c82a620bbd6f1e19cb5ca45291d6881c8f8deffe720a76d64a47f6a",
+    "version": "vision-000006"
+  },
+  "principles": "Start from the user outcome and choose one independently useful Arc. Preserve current product guarantees and the corresponding proof. Use the actual reference and native Blood capabilities before writing foundations. Distinguish an unavailable fact, a failed experiment and an achieved outcome. The current Vision is versioned; newer understanding does not overwrite previous intent. Blood is the explicit target technology; individual implementation approaches remain falsifiable.",
+  "problem": "The desired rewrite is clear, but the complete design and Blood's suitability are not yet known. Translating files is not evidence that the new implementation supports an agent's real development work. The current Arc Loop already has a detailed, versioned Vision and historical evidence; a rewrite must preserve that product meaning and distinguish achieved capabilities from unverified goals.",
+  "references": "Upstream Arc Loop 0.41.1 actual source at 99829d16b4115b3d5a0a3b240bfb08e063fcb6d3: https://github.com/VanDalkvist/arc-loop/tree/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3; native product Vision v46: https://github.com/VanDalkvist/arc-loop/blob/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3/.arc-loop/vision/versions/vision-000046/vision.json; native skill https://github.com/VanDalkvist/arc-loop/blob/99829d16b4115b3d5a0a3b240bfb08e063fcb6d3/src/skills/arc-loop/SKILL.md. Candidate language official source https://github.com/anomalyco/blood. Local proposed product arcs and reference mapping: docs/product-slice.md.",
+  "schemaVersion": 1,
+  "testStrategyContext": "Build scenario fixtures through actual Arc Loop commands. For each arc use the same frozen synthetic native project and product task for reference and candidate; verify meaningful agent behavior, exact source addresses, preserved expectations, errors, incomplete and negative facts. Map affected upstream Vision criteria explicitly and never transfer reference confirmation to a rewrite. Run the exact native Blood candidate; compare costs only after parity for the affected behavior.",
+  "verificationContext": "An observed match of output alone is insufficient if an agent cannot act safely. A completed local arc does not confirm unrelated product behavior; claim reached only for exact linked criteria with primary observations, and then review the affected current Vision conditions. Open upstream criteria and untested Blood features remain unknown.",
+  "version": "vision-000007",
+  "vision": "Rewrite the actual existing Arc Loop on Blood, with explicit functional parity as the product target. The precise reference is Arc Loop 0.41.1, upstream main 99829d16b4115b3d5a0a3b240bfb08e063fcb6d3, release v0.41.1 at 946bac9f505ee7c0d9f06c649d82a656cc9e19dd; reference Vision v46, native CLI help/schema, SDK, official shipped project toolboxes, artifact and negative-evidence scenarios and current ROADMAP. Migrate coherent user-facing capabilities, compare each representative workflow and its contract boundaries to the reference, retain existing records/proof and use native Blood mechanisms rather than translating internal modules verbatim. Full parity remains unconfirmed until the relevant actual scenarios pass; unsupported reference behavior is tracked explicitly."
+}

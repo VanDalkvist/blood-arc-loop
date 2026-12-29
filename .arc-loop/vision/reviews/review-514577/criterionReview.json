@@ -1,0 +1,36 @@
+{
+  "arcId": "arc-000002",
+  "conditionSha256": "24670566f3541fa4f53ed64eb1c946c8a53b70768c37c73a77e68d4597c18c00",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0005",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639",
+        "id": "check-0005",
+        "observed": "After failed Run, independent ISC-2 replaced by ISC-3 in Vision v2 while original v1 Arc link and failed evidence remained readable. After reached, fresh process pending ISC-1, review against exact current v2 creates v3 only confirming linked ISC-1; ISC3 remains unconfirmed, repeat idempotent and prior records unchanged.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "3e19537ec205a8bd65133c8397f2809f8fd29df26461b5a4e946dc1bf8282071",
+  "outcome": "confirm",
+  "reason": "The current unchanged Vision and acceptance threshold is met by replacing an unrelated active condition mid-Arc, retaining the pinned prior Vision and failed evidence, then confirming only the applicable linked current criterion after a fresh process.",
+  "reviewId": "review-514577",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2befff9706ced8e379eea8e92d4fca33806e5cce59c3c93e6b822a8302b0e35a"
+  ],
+  "sequence": 4,
+  "verification": "Arc 2 decision-000001, Run 3 check 5. Fixture Vision v1 to v2 replaces unrelated ISC-2 with ISC-3; v3 confirms only linked ISC-1, untouched ISC-3 remains unconfirmed, exact repeat idempotent and prior records immutable. Independent exact fixture replay passed.",
+  "visionBase": {
+    "sha256": "4b06b930a86f09b1af714a0ca73ed26d4760794bb65fb9469306da7dd593c88c",
+    "version": "vision-000007"
+  },
+  "visionCriterionId": "ISC-6"
+}

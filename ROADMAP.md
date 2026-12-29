@@ -2,18 +2,18 @@
 
 What Arc Loop can already do and what work remains.
 
-**1 of 7 arcs reached**
+**2 of 7 arcs reached**
 
 | 🟡 In progress or open | ⚪ Planned | 🔴 Not reached | 🟢 Reached |
 |:---:|:---:|:---:|:---:|
-| **1** | **5** | **0** | **1** |
+| **0** | **5** | **0** | **2** |
 
-## 🟡 In progress or open · 1
+## 🟡 In progress or open · 0
 
 A question has been planned or an assessment remains open.
 
-- **[Arc 2](.arc-loop/arcs/arc-000002/arc.json)** — An agent can conduct a complete real product development Arc through the native Blood Arc Loop: intended outcome, Loop question, falsifiable Turn, assigned and measured Runs, decisions, assessment and applicable Vision confirmation.  
-  Not yet assessed · [Vision: ISC-5, ISC-6, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+None yet.
+
 
 ## ⚪ Planned · 5
 
@@ -37,12 +37,14 @@ The latest assessment was negative. Earlier decisions remain in the history.
 None yet.
 
 
-## 🟢 Reached · 1
+## 🟢 Reached · 2
 
 An assessment confirms the Arc's own outcome. Follow the links to its original promise and the evidence supporting the decision.
 
 - **[Arc 1](.arc-loop/arcs/arc-000001/arc.json)** — A developer can create, read and evolve the product's Vision in the native Blood Arc Loop, preserving the original intention and the exact history of how it changed.  
   [Decision 1](.arc-loop/arcs/arc-000001/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-10, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+- **[Arc 2](.arc-loop/arcs/arc-000002/arc.json)** — An agent can conduct a complete real product development Arc through the native Blood Arc Loop: intended outcome, Loop question, falsifiable Turn, assigned and measured Runs, decisions, assessment and applicable Vision confirmation.  
+  [Decision 1](.arc-loop/arcs/arc-000002/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-5, ISC-6, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 
 ---
 

@@ -1,10 +1,10 @@
 # Migration order and working product scenarios
 
-The goal is the actual Arc Loop rewrite on Blood. The current [Vision v4](../.arc-loop/vision/versions/vision-000004/vision.json) expands the prior versions to cover two major product outcomes explicitly: versioned Vision lifecycle and ordinary harness improvement/experience. The prior nine criteria and historical snapshots are unchanged. The first milestone is the two complete foundation capabilities, Vision and Arc lifecycle, not recovery of a workflow that does not yet exist.
+The goal is the actual Arc Loop rewrite on Blood. The historical [Vision v4](../.arc-loop/vision/versions/vision-000004/vision.json) expands the prior versions to cover two major product outcomes explicitly: versioned Vision lifecycle and ordinary harness improvement/experience. The prior nine criteria and historical snapshots are unchanged. The first milestone is the two complete foundation capabilities, Vision and Arc lifecycle, not recovery of a workflow that does not yet exist.
 
 ## Functional parity target
 
-[Vision v5](../.arc-loop/vision/versions/vision-000005/vision.json) explicitly makes functional parity with the actual current Arc Loop 0.41.1 product the target. Reference main `99829d16b4115b3d5a0a3b240bfb08e063fcb6d3` and release tag v0.41.1 `946bac9f505ee7c0d9f06c649d82a656cc9e19dd`, current Vision v46, native help/schema, SDK contracts and stored evidence are the oracle. Same product behavior, implementation freedom in Blood. Each Arc confirms only what has actually been exercised; upstream confirmations never transfer automatically.
+[Vision v5](../.arc-loop/vision/versions/vision-000005/vision.json) explicitly makes functional parity with the actual current Arc Loop 0.41.1 product the target. Reference main `99829d16b4115b3d5a0a3b240bfb08e063fcb6d3` and release tag v0.41.1 `946bac9f505ee7c0d9f06c649d82a656cc9e19dd`, current Vision v46, native help/schema, SDK contracts and stored evidence are the oracle. Same product behavior, implementation freedom in Blood. Each Arc confirms only what has actually been exercised; upstream confirmations never transfer automatically. [Current Vision v9](../.arc-loop/vision/versions/vision-000009/vision.json) records the first foundation milestone 4/4 and overall criteria 4/13 after both actual native product journeys reached. The scope remains Linux native addressed CLI; full delivery and remaining product capabilities remain open.
 
 ## Dependency order
 

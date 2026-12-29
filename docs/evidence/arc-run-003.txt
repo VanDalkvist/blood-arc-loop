@@ -1,0 +1,130 @@
+Native Arc lifecycle Run 3
+Actual CI workflow: https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52618254639
+Candidate: f35e05fe33e80f66970d858b9a8d38dddf79ab38
+CI and author local native/reference fixture passed; exact changed fixture independently replayed on the unchanged reviewed ELF (SHA256 6055dfdb5ea8a586c343b8853d53e95a80e510a2c528a7b1cec02207db1adb32). Independent delta review verifies exact test blob at f35e05f and 44 actual reference + 44 actual Blood calls. The previously independently reviewed implementation remains unchanged.
+Actual synthetic product report: baseline recipient FAIL because failedChecks is absent despite exit 0. A separate corrected Git revision outputs both verdict and actionable failures and passes both recipient assertions. During the Arc, Vision v1 remains frozen; independent ISC-2 archived/replaced with ISC-3 in v2. The original Arc pin and failed Run remain readable. After reached, a fresh process exposes pending ISC-1, review against exact current v2 creates v3 that confirms only ISC-1 and leaves ISC-3 unconfirmed. Repeated review is idempotent and prior records unchanged. Deliberate assessment unknown-check tamper still rejects.
+These are actual native product journeys, not a whole-product parity or performance claim. Explicit addressed Linux CLI only; MCP, full installation, alternate selectors, tools, recovery and analytics remain separate product arcs.
+Actual recipient receipts from author-side disposable native fixture (synthetic inputs):
+[
+  {
+    "revision": "0d073427a89f9c97879c16c0d59949f3961e01fe",
+    "command": "node report.mjs <manifest-json>",
+    "receipts": [
+      {
+        "input": {
+          "checks": [
+            {
+              "name": "unit",
+              "passed": true
+            },
+            {
+              "name": "schema",
+              "passed": true
+            }
+          ]
+        },
+        "exit": 0,
+        "stdout": "{\"ready\":true}\n",
+        "stdoutSha256": "5e14e40959fca7910afc84bc78fef3e3d399d79cf1d430b7dba7edd558f1d3c5"
+      },
+      {
+        "input": {
+          "checks": [
+            {
+              "name": "unit",
+              "passed": true
+            },
+            {
+              "name": "schema",
+              "passed": false,
+              "reason": "Apply the missing migration before deploy"
+            }
+          ]
+        },
+        "exit": 0,
+        "stdout": "{\"ready\":false}\n",
+        "stdoutSha256": "c41b1a770c559d407f5d9478efe34fd73c4f82df924594a3c8b6a241afd7fbc0"
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "check-0001",
+        "outcome": "PASS",
+        "observed": "Actual recipient assertions passed on healthy and failing reports"
+      },
+      {
+        "id": "check-0002",
+        "outcome": "FAIL",
+        "observed": "Actual recipient assertion failed: Expected values to be strictly deep-equal:\n\nundefined !== []\n"
+      }
+    ]
+  },
+  {
+    "revision": "41193f749658557674c25f630b112653f3920398",
+    "command": "node report.mjs <manifest-json>",
+    "receipts": [
+      {
+        "input": {
+          "checks": [
+            {
+              "name": "unit",
+              "passed": true
+            },
+            {
+              "name": "schema",
+              "passed": true
+            }
+          ]
+        },
+        "exit": 0,
+        "stdout": "{\"ready\":true,\"failedChecks\":[]}\n",
+        "stdoutSha256": "8cc2cb5e0dc3f8904852192e17a78e3b4d700b38b89dafd475de0f292832b879"
+      },
+      {
+        "input": {
+          "checks": [
+            {
+              "name": "unit",
+              "passed": true
+            },
+            {
+              "name": "schema",
+              "passed": false,
+              "reason": "Apply the missing migration before deploy"
+            }
+          ]
+        },
+        "exit": 0,
+        "stdout": "{\"ready\":false,\"failedChecks\":[{\"name\":\"schema\",\"reason\":\"Apply the missing migration before deploy\"}]}\n",
+        "stdoutSha256": "f5e05ca5b721b77255075415dfa366725298e214b9a79249d1bab3f1f8a106c9"
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "check-0001",
+        "outcome": "PASS",
+        "observed": "Actual recipient assertions passed on healthy and failing reports"
+      },
+      {
+        "id": "check-0002",
+        "outcome": "PASS",
+        "observed": "Actual recipient assertions passed on healthy and failing reports"
+      }
+    ]
+  }
+]
+
+Selected primary CI workflow log:
+2026-12-29T21:32:28.9807103Z Downloading blood 0.0.21 (linux-x86_64) from anomalyco/blood...
+2026-12-29T21:32:32.5079090Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T21:32:32.5564898Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:32:32.5699526Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:32:39.7511278Z ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+2026-12-29T21:32:49.9716425Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:32:49.9799264Z [36;1mtest "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"[0m
+2026-12-29T21:32:50.6067473Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:33:20.0613657Z ✔ real product Arc preserves pinned Vision after an independent condition changes (17116.86465ms)
+2026-12-29T21:33:20.0716630Z ✔ actual reference and native Blood Vision lifecycle (10412.22149ms)
+2026-12-29T21:33:20.0717064Z ℹ tests 2
+2026-12-29T21:33:20.0717515Z ℹ pass 2
+2026-12-29T21:33:20.0717748Z ℹ fail 0
