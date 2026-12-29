@@ -1,0 +1,24 @@
+Native Vision Run 4
+Actual workflow: https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52614983497
+Source candidate: f2a696c7d5dab3d04de3f6db57696dbef54e2adc
+Assigned immutable revision and instrument recorded in the native Run.
+The native executable built, two native tests passed. Actual reference comparison failed only on the absent contributions property in two lineage projections. Arc contributions belong to the subsequent Arc lifecycle slice. No claims of complete Vision conformance are made.
+Selected primary workflow log lines:
+2026-12-29T21:13:23.2269839Z Downloading blood 0.0.21 (linux-x86_64) from anomalyco/blood...
+2026-12-29T21:13:25.6534438Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T21:13:25.7297699Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:13:25.7491220Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:13:30.9326320Z ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+2026-12-29T21:13:37.9003104Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:13:37.9118943Z [36;1mtest "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"[0m
+2026-12-29T21:13:38.3575746Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:14:07.5965605Z ✖ actual reference and native Blood Vision lifecycle (12934.231703ms)
+2026-12-29T21:14:07.6057743Z ℹ tests 1
+2026-12-29T21:14:07.6059934Z ℹ pass 0
+2026-12-29T21:14:07.6060401Z ℹ fail 1
+2026-12-29T21:14:07.6236089Z ✖ actual reference and native Blood Vision lifecycle (12934.231703ms)
+2026-12-29T21:14:07.6236665Z   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2026-12-29T21:14:07.6240015Z   -     contributions: [],
+2026-12-29T21:14:07.6242871Z   -     contributions: [],
+2026-12-29T21:14:07.6251151Z     code: 'ERR_ASSERTION',
+2026-12-29T21:14:07.6492126Z ##[error]Process completed with exit code 1.

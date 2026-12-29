@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "4889715837e9b4f7427b5439d9721924dbff72ecfa21378e3f358f9a3ca6de36",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52614983497",
+      "id": "check-0001",
+      "observed": "The expanded end-to-end conformance test failed overall. Initial/current/history operations executed, but this run is not admitted as passing the initial lifecycle check.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52614983497",
+      "id": "check-0002",
+      "observed": "The two lineage outputs omitted contributions, which the pinned reference exposed. End-to-end equality failed.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52614983497",
+      "id": "check-0003",
+      "observed": "Invalid/stale/tamper rejection controls ran before the final aggregate failure, but the complete conformance receipt is not a passing receipt.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52614983497",
+      "id": "check-0004",
+      "observed": "Native compilation and two native unit tests succeeded. The actual CI conformance test failed with assertion error: contributions field absent.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

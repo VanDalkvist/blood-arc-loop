@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000001",
+  "decision": "Retain the hypothesis and fix the missing lineage contract",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "The actual native-versus-reference comparison failed because the contributions collection was absent; represent the empty collection correctly when no Arc records exist, and explicitly expose the limitation until Arc lifecycle integration supplies declared contributions.",
+  "resultSha256": "2ed512bbd4b076cf9cbdcf615a3017111613a3161e979f86aac19d752acb8c46",
+  "runId": "run-000004",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
