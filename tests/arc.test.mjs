@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -99,6 +99,7 @@ function verifyReceipt(dir,address,receipt) {
   assert.equal(receipt.observations.assignmentSha256,hash(data('assignment')));
   assert.equal(receipt.state,'VERIFIED');
   assert.equal(receipt.assignment.runId,r);
+  assert.match(receipt.assignment.instrument?.sourceSha256,/^[a-f0-9]{64}$/);
   return hash(data('result'));
 }
 const stableReceipt=r=>({
@@ -138,6 +139,11 @@ function exercise(cli,dir) {
   const failed=observe(first.address,baselineRev,facts);
   assert.equal(failed.result.status,'FAILED');
   const failedDigest=verifyReceipt(dir,first.address,failed);
+  if(cli!==reference) assert.equal(failed.assignment.instrument.sourceSha256,hash(readFileSync(cli)), 'Actual native executable identity');
+  assert.deepEqual(stableReceipt(run(['arc','verify',a,'--address',first.address,'--check-id','check-0001'])),stableReceipt(failed));
+  negative(['arc','verify',a,'--address',first.address,'--check-id','check-9999']);
+  negative(['arc','decide',a,'--address',first.address,'--check-id','check-9999','--decision','Invalid check','--reason','Must reject unknown check']);
+  negative(['arc','verify',a,'--address',first.address,'--unsupported-option','x']);
   assert.deepEqual(stableReceipt(run(['arc','verify',a,'--address',first.address])),stableReceipt(failed));
   const failedSnapshot=tree(dir);
   assert.deepEqual(stableReceipt(observe(first.address,baselineRev,facts)),stableReceipt(failed));
@@ -211,6 +217,12 @@ function exercise(cli,dir) {
   assert.equal(run(['vision','show','vision-000001']).progress.reached,0);
   for(const [path,digest] of Object.entries(frozen)) assert.equal(tree(dir)[path],digest,'Frozen plan or intent mutated: '+path);
   for(const [path,digest] of Object.entries(failedSnapshot)) assert.equal(tree(dir)[path],digest,'Negative evidence mutated: '+path);
+  // Deliberate external tampering in this disposable fixture. A valid result
+  // digest cannot make an invented check reference into assessed evidence.
+  const assessmentFile=join(dir,'.arc-loop','arcs',a,'assessments',assessment.decisionId,'arcAssessment.json');
+  chmodSync(assessmentFile,0o600);
+  writeFileSync(assessmentFile,JSON.stringify({...assessment,evidence:assessment.evidence.map((e,i)=>i===0?{...e,checkId:'check-9999'}:e)})+'\n');
+  run(['arc','show',a],false);
   return {arc:keys(arc,['arcId','criteria','idealState','vision']),plan:keys(plan,['arcId','loopId','turnId','goal','hypothesis','falsifier','checks']),baselineRev,correctedRev,failed:stableReceipt(failed),incomplete:stableReceipt(incomplete),satisfied:stableReceipt(satisfied),choice:keys(choice,['decision','reason']),acceptedChoice:keys(acceptedChoice,['decision','reason']),verdict:assessment.verdict,linkedCriteria:assessment.evidence.map(e=>keys(e,['criterionId','arcId','loopId','turnId','runId','checkId'])),progress:final.progress,confirmedCondition:confirmed.id,untouchedCondition:final.vision.criteria.find(x=>x.id==='ISC-2').id,lineage:lineage.contributions.map(c=>keys(c,['arcId','localCriterionId','visionCriterionId'])).sort((x,y)=>x.localCriterionId.localeCompare(y.localCriterionId))};
 }
 test('real product recipient failure and correction through native Arc lifecycle',()=>{

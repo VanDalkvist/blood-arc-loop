@@ -29,7 +29,10 @@ pub struct Prediction { pub alternative: str, pub checks: Vec<str>, pub falsifie
 pub struct TurnPlan { pub alternative: str, pub arc_id: str, pub checks: Vec<ArcCheck>, pub falsifier: str, pub goal: str, pub hypothesis: str, pub intervention: str, pub loop_id: str, pub loop_sha256: str, pub observation: str, pub schema_version: u64, pub turn_id: str }
 @derive(std.Json, std.Eq)
 @std.Json(deny_unknown_fields: true, rename_all: "camelCase")
-pub struct RunAssignment { pub arc_id: str, pub checks: Vec<ArcCheck>, pub loop_id: str, pub plan_sha256: str, pub revision: str, pub run_id: str, @std.Json(omit_empty: true) pub sample: Option<str>, pub schema_version: u64, pub target: str, pub turn_id: str }
+pub struct NativeInstrument { @std.Json(omit_empty: true) pub git_revision: Option<str>, pub source_sha256: str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all: "camelCase")
+pub struct RunAssignment { pub arc_id: str, pub checks: Vec<ArcCheck>, @std.Json(omit_empty: true) pub instrument: Option<NativeInstrument>, pub loop_id: str, pub plan_sha256: str, pub revision: str, pub run_id: str, @std.Json(omit_empty: true) pub sample: Option<str>, pub schema_version: u64, pub target: str, pub turn_id: str }
 @derive(std.Json, std.Eq)
 @std.Json(deny_unknown_fields: true)
 pub struct AssignedRun { pub address: str, pub assignment: RunAssignment }
@@ -158,12 +161,12 @@ pub fn create_arc(ideal: str, criteria: Vec<ArcCriterion>, binding: Option<ArcBi
 pub fn read_loop(arc: str, id: str) -> LoopRecord needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     ensure(numeric_identifier(id,"loop-",6),"INVALID_LOOP_ID")?
     let v=std.json.decode<LoopRecord>(read_record("${arc_dir(arc)?}/loops/$id/loop.json")?)?
-    ensure(v.arc_id==arc && v.loop_id==id && v.arc_sha256==record_hash(std.json.encode(read_arc(arc)?))?,"LOOP_PARENT_MISMATCH")?
+    ensure(v.schema_version==2 && v.arc_id==arc && v.loop_id==id && v.arc_sha256==record_hash(std.json.encode(read_arc(arc)?))?,"LOOP_PARENT_MISMATCH")?
     move v
 }
 pub fn read_plan(address: str) -> TurnPlan needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let v=std.json.decode<TurnPlan>(read_record("${plan_dir(address)?}/plan.json")?)?
-    ensure(address=="${v.arc_id}/${v.loop_id}/${v.turn_id}" && v.loop_sha256==record_hash(std.json.encode(read_loop(v.arc_id,v.loop_id)?))?,"PLAN_PARENT_MISMATCH")?
+    ensure(v.schema_version==2 && address=="${v.arc_id}/${v.loop_id}/${v.turn_id}" && v.loop_sha256==record_hash(std.json.encode(read_loop(v.arc_id,v.loop_id)?))?,"PLAN_PARENT_MISMATCH")?
     move v
 }
 pub fn plan_arc(arc: str, question: str, p: Prediction) -> TurnPlan needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
@@ -205,8 +208,16 @@ pub fn all_run_addresses(arc: str) -> Vec<str> needs { std.sys.Fs } fails { Visi
 pub fn read_assignment(address: str) -> RunAssignment needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let a=std.json.decode<RunAssignment>(read_record("${run_dir(address)?}/assignment.json")?)?
     let plan=read_plan("${a.arc_id}/${a.loop_id}/${a.turn_id}")?
-    ensure(address=="${a.arc_id}/${a.loop_id}/${a.turn_id}/${a.run_id}" && a.plan_sha256==record_hash(std.json.encode(plan))? && a.checks==plan.checks,"ASSIGNMENT_MISMATCH")?
+    ensure(a.schema_version==2 && address=="${a.arc_id}/${a.loop_id}/${a.turn_id}/${a.run_id}" && a.plan_sha256==record_hash(std.json.encode(plan))? && a.checks==plan.checks,"ASSIGNMENT_MISMATCH")?
     move a
+}
+// The Linux native delivery identifies the actual executable. This is a
+// runtime identity, not an assertion about an unobserved source revision.
+pub fn native_instrument() -> NativeInstrument needs {std.sys.Fs} fails {VisionFailure,std.sys.IoError} {
+    let path="/proc/self/exe"
+    ensure(std.sys.Fs.exists(path)?,"NATIVE_INSTRUMENT_UNAVAILABLE")?
+    let data=std.sys.Fs.read(path)?
+    NativeInstrument {git_revision:.None,source_sha256:std.enc.hex_32(std.crypto.sha256(data))}
 }
 pub fn assign_run(arc: str, plan_address: str,target:str,revision:str,sample:Option<str>) -> AssignedRun needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let plan=read_plan(plan_address)?
@@ -218,19 +229,22 @@ pub fn assign_run(arc: str, plan_address: str,target:str,revision:str,sample:Opt
         if a.target==target&&a.revision==revision&&a.sample==sample { return AssignedRun {address:"$plan_address/$id",assignment:move a} }
     }
     let id=record_id("run-",existing.len()+1,6)
-    let a=RunAssignment {arc_id:arc.clone(),checks:plan.checks.clone(),loop_id:plan.loop_id.clone(),plan_sha256:record_hash(std.json.encode(plan))?,revision:revision.clone(),run_id:id.clone(),sample:sample.clone(),schema_version:2,target:target.clone(),turn_id:plan.turn_id.clone()}
+    let a=RunAssignment {arc_id:arc.clone(),checks:plan.checks.clone(),instrument:.Some(native_instrument()?),loop_id:plan.loop_id.clone(),plan_sha256:record_hash(std.json.encode(plan))?,revision:revision.clone(),run_id:id.clone(),sample:sample.clone(),schema_version:2,target:target.clone(),turn_id:plan.turn_id.clone()}
     let address="$plan_address/$id"
     write_record("${run_dir(address)?}/assignment.json",std.json.encode(a))?
     AssignedRun {address,assignment:move a}
 }
 pub fn compute_result(a:RunAssignment, o:Observations) -> RunResult fails { VisionFailure,std.json.Bad } {
-    ensure(a.checks.len()==o.checks.len(),"OBSERVATION_COVERAGE")?
+    ensure(o.schema_version==2 && a.checks.len()==o.checks.len(),"OBSERVATION_COVERAGE")?
     let counts=OutcomeCounts {blocked:0,fail_count:0,inconclusive:0,not_run:0,pass_count:0}
     let failed=Vec.new<str>()
     let unresolved=Vec.new<str>()
     for i in 0..a.checks.len() {
         let f=o.checks[i]
         ensure(f.id==a.checks[i].id,"OBSERVATION_ID_MISMATCH")?
+        let observed=f.outcome=="PASS"||f.outcome=="FAIL"||f.outcome=="INCONCLUSIVE"
+        if observed {ensure(f.evidence is .Some && f.observed is .Some && nonempty(f.evidence??"")&&nonempty(f.observed??"")&&f.reason is .None,"INVALID_EVIDENCE")?}
+        else {ensure((f.outcome=="BLOCKED"||f.outcome=="NOT_RUN")&&f.reason is .Some&&nonempty(f.reason??"")&&f.evidence is .None&&f.observed is .None,"INVALID_OUTCOME")?}
         match f.outcome {
             "PASS"=> {counts.pass_count+=1}, "FAIL"=>{counts.fail_count+=1;failed.push(f.id.clone())},
             "INCONCLUSIVE"=>{counts.inconclusive+=1;unresolved.push(f.id.clone())},
@@ -249,7 +263,8 @@ pub fn verify_address(address: str) -> RunReceipt needs {std.sys.Fs} fails {Visi
     let result=std.json.decode<RunResult>(read_record("$path/result.json")?)?
     let expected=compute_result(assignment,observations)?
     ensure(observations.assignment_sha256==record_hash(std.json.encode(assignment))? && observations.arc_id==assignment.arc_id && observations.loop_id==assignment.loop_id && observations.turn_id==assignment.turn_id && observations.run_id==assignment.run_id && expected==result,"RUN_RECEIPT_MISMATCH")?
-    RunReceipt {assignment:move assignment,observations:move observations,result:move result,state:"VERIFIED"}
+    let state=if assignment.instrument==.Some(native_instrument()?) {"VERIFIED"}else{"HISTORICAL"}
+    RunReceipt {assignment:move assignment,observations:move observations,result:move result,state}
 }
 pub fn observe_run(arc:str,selected:Option<str>,revision:Option<str>,inputs:Vec<FactInput>) -> RunReceipt needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let address=if selected is .Some(s) {s.clone()} else {
@@ -262,6 +277,7 @@ pub fn observe_run(arc:str,selected:Option<str>,revision:Option<str>,inputs:Vec<
     }
     let a=read_assignment(address)?
     ensure(a.arc_id==arc,"ASSIGNMENT_ARC_MISMATCH")?
+    ensure(a.instrument==.Some(native_instrument()?), "INSTRUMENT_MISMATCH")?
     if revision is .Some(r) { ensure(a.revision==r,"REVISION_MISMATCH")? }
     ensure(inputs.len()>0 && inputs.len()<=a.checks.len(),"INVALID_OBSERVATIONS")?
     let facts=Vec.new<Observation>()
@@ -309,7 +325,18 @@ pub fn read_assessment(arc:str,id:str)->ArcAssessment needs {std.sys.Fs} fails {
     ensure(numeric_identifier(id,"decision-",6),"INVALID_DECISION_ID")?
     let v=std.json.decode<ArcAssessment>(read_record("${arc_dir(arc)?}/assessments/$id/arcAssessment.json")?)?
     ensure(v.arc_id==arc&&v.decision_id==id,"ASSESSMENT_MISMATCH")?
-    for e in v.evidence {let r=verify_address("${e.arc_id}/${e.loop_id}/${e.turn_id}/${e.run_id}")?;ensure(e.result_sha256==record_hash(std.json.encode(r.result))?,"ASSESSMENT_RESULT_MISMATCH")?}
+    let intent=read_arc(arc)?
+    for e in v.evidence {
+        ensure(e.arc_id==arc,"ASSESSMENT_WRONG_ARC")?
+        let criterion_exists=false
+        for c in intent.criteria {if c.id==e.criterion_id {criterion_exists=true}}
+        ensure(criterion_exists,"ASSESSMENT_UNKNOWN_CRITERION")?
+        let r=verify_address("${e.arc_id}/${e.loop_id}/${e.turn_id}/${e.run_id}")?
+        ensure(e.result_sha256==record_hash(std.json.encode(r.result))?,"ASSESSMENT_RESULT_MISMATCH")?
+        let check_exists=false
+        for f in r.observations.checks {if f.id==e.check_id {check_exists=true}}
+        ensure(check_exists,"ASSESSMENT_UNKNOWN_CHECK")?
+    }
     move v
 }
 pub fn latest_assessment(arc:str)->Option<ArcAssessment> needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {

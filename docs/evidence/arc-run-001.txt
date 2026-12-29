@@ -1,0 +1,23 @@
+Native Arc lifecycle Run 1
+Actual CI workflow: https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52617037849
+Candidate: 400b677f9c8d75077133e83f3fb6479c2620d37f
+CI and actual local reference/native fixture passed. Independent reviewer additionally verified 11/11 source and test blobs and independently ran both actual tests with 63 reference + 63 native commands. However independent negative-control probe established a materially false success, reproduced by development owner on the original Run 1 native ELF and pinned reference disposable project:
+Command: arc verify arc-000001 --address arc-000001/loop-000001/turn-000001/run-000001 --check-id check-9999
+Reference exit=2
+Blood state=VERIFIED
+Blood exit=0
+Read-side assessment basis also omitted validation of existing criterion and check IDs; this static finding is being fixed alongside concrete selector failure. Native instrument provenance was absent. The native Arc remains open; CI success is not sufficient product evidence.
+Selected primary workflow log:
+2026-12-29T21:25:16.4080293Z Downloading blood 0.0.21 (linux-x86_64) from anomalyco/blood...
+2026-12-29T21:25:19.9487623Z Installed blood 0.0.21 to /home/runner/.blood/toolchains/v0.0.21
+2026-12-29T21:25:20.0149502Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:25:20.0312477Z blood 0.0.21 (#ecd70744, store vintage #84dcf744)
+2026-12-29T21:25:27.7229011Z ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+2026-12-29T21:25:37.3069735Z ok: built arc_loop_blood.main -> /tmp/arc-loop-blood
+2026-12-29T21:25:37.4368259Z [36;1mtest "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"[0m
+2026-12-29T21:25:38.7279829Z Note: switching to '946bac9f505ee7c0d9f06c649d82a656cc9e19dd'.
+2026-12-29T21:26:07.2543982Z ✔ real product recipient failure and correction through native Arc lifecycle (15096.480598ms)
+2026-12-29T21:26:07.2650735Z ✔ actual reference and native Blood Vision lifecycle (10825.530163ms)
+2026-12-29T21:26:07.2651212Z ℹ tests 2
+2026-12-29T21:26:07.2651699Z ℹ pass 2
+2026-12-29T21:26:07.2651959Z ℹ fail 0

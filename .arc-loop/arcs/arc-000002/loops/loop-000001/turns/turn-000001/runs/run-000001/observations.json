@@ -1,0 +1,46 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "f5edd372aaef9475fd2929ab0f7502fa37d43e667b9fc7ae893cd56504027104",
+  "checks": [
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0001",
+      "observed": "The original fixture passed in native CI, but independently detected contract defects prevent accepting this complete Run as evidence of reached.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0002",
+      "observed": "Independent actual test found invalid requested check selector accepted as VERIFIED while the reference rejects it; receipt and exact reproduction retained.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0003",
+      "observed": "The original fixture passed in native CI, but independently detected contract defects prevent accepting this complete Run as evidence of reached.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0004",
+      "observed": "Source review found read-side assessment does not revalidate declared criterion and check references. Product assessment integrity remains unproven.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0005",
+      "observed": "The original fixture passed in native CI, but independently detected contract defects prevent accepting this complete Run as evidence of reached.",
+      "outcome": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "docs/evidence/arc-run-001.txt",
+      "id": "check-0006",
+      "observed": "Actual CI built native Blood and both fixture tests passed, but independent actual invalid-selector result falsified full scoped behavior; instrument provenance also absent.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

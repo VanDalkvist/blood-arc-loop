@@ -13,3 +13,5 @@ Arc Loop lets a developer start from incomplete intent, evolve their Vision, dev
 [Arc 1 evidence](docs/evidence/vision-run-005.txt) · [Native CI](https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657)
 
 The standalone Vision capability is reached. The Arc 2 candidate adds declared Arc contributions and evidence-grounded review; this new composition is not accepted until the Arc 2 conformance run succeeds.
+
+Native Arc Run assignments identify the actual executable in the supported Linux delivery. Exact addressed verification validates the requested check, and old instrument receipts are reported as historical. Sensor-selected work and alternate selector forms remain outside this scoped CLI until subsequent product arcs implement them.

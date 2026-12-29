@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000002",
+  "decision": "Retain the hypothesis; correct selector and provenance boundaries",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000001",
+  "reason": "A real independent probe found false successful verification on an invalid requested check. Validate supported options and check selectors, revalidate assessment basis on read, and bind native assignment to its actual executable identity before retesting.",
+  "resultSha256": "535244ef82db1bdbd76901b85c088f2652fb1266a8c4c0598c8bbad01ac172df",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
