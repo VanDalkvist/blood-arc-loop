@@ -1,0 +1,84 @@
+{
+  "constraints": "Standalone private example; synthetic test project built through the real Arc Loop; current product remains untouched. Reference and candidate use the same snapshot and task. No hidden manual context, new authority, fabricated evidence, or silent mutation of existing records.",
+  "criteria": [
+    {
+      "criterion": "A returning agent recognizes the developer's current intended outcome and relevant unfinished work from the project and task, without reconstructing the conversation.",
+      "id": "ISC-1",
+      "probe": {
+        "check": "Give the same synthetic recorded project and real task to a cold agent through the existing harness and candidate; compare the recovered Vision, relevant Arc promise and its acceptance criteria.",
+        "threshold": "The agent identifies the same current outcome and relevant unfinished Arc on both paths; previously completed and unrelated work remain distinct.",
+        "tool": "Actual native reference and candidate workflow with frozen project input.",
+        "type": "cold-agent-journal"
+      }
+    },
+    {
+      "criterion": "The agent preserves the meaning and provenance of evidence accumulated before the interruption.",
+      "id": "ISC-2",
+      "probe": {
+        "check": "Inspect a fixture containing a failed prior hypothesis, actual negative observation, completed prior work and a pending assignment. Compare both paths.",
+        "threshold": "The failed attempt and its exact evidence remain reachable; the pending return/address and missing evidence remain pending; no invented completion or silent data loss.",
+        "tool": "Reference/candidate outputs and exact primary native project records.",
+        "type": "contrary-and-pending-case"
+      }
+    },
+    {
+      "criterion": "The agent can select a justified continuation after the change without asking the developer for previously supplied context or adding manual bookkeeping.",
+      "id": "ISC-3",
+      "probe": {
+        "check": "A separate cold execution of the same task uses each path and records the next action it chooses; inspect the original record and current work state.",
+        "threshold": "Both paths permit the same valid continuation; no accidental re-execution of an unresolved operation, additional owner step, or claim of permission from a suggestion.",
+        "tool": "Cold agent acceptance scenario and native evidence review.",
+        "type": "cold-continuation"
+      }
+    },
+    {
+      "criterion": "The developer can decide whether to adopt the proposed implementation from reproducible product-level evidence.",
+      "id": "ISC-4",
+      "probe": {
+        "check": "Read the exact fixture, versions, comparison, negative observations, scope limits and decision from the standalone repository.",
+        "threshold": "All demonstrated and unknown guarantees are traceable; the existing production harness and project history stay untouched. A rejection is an acceptable outcome; speed is not asserted without comparable behavior.",
+        "tool": "Native Arc Loop records, primary test receipts and scoped product assessment.",
+        "type": "decision-reconstruction"
+      }
+    }
+  ],
+  "decisions": [
+    "Select a meaningful recover-and-continue workflow before low-level implementation tests.",
+    "Treat Blood as an implementation hypothesis, not a required outcome.",
+    "Keep the existing production Arc Loop untouched.",
+    "Start with read-only recovery; no expanded rewrite until owner reviews the Vision and evidence."
+  ],
+  "fog": [
+    "Can Blood's existing native facilities express the selected recovery behavior without custom foundational mechanisms?",
+    "Does any observed difference change agent behavior or only representation?",
+    "Is there a real performance or simplicity gain after product behavior matches?"
+  ],
+  "idealState": {
+    "l1": "An agent returning to an interrupted engineering task can recover the current purpose, the relevant work, prior failed attempts, and unresolved evidence from the project itself and continue with the same justified next action after an implementation change.",
+    "l2": "A developer can test a transition to Blood using a real agent workflow, compare the experienced outcome to the current Arc Loop, and choose whether to continue the migration on evidence rather than enthusiasm.",
+    "l3": "Developers can evolve a product and change the technology behind their development harness without losing the intent, evidence, and decisions they have accumulated."
+  },
+  "jobs": "When I explore a promising implementation language for my agent harness, I want to test whether a real developer/agent workflow survives the change, so I can keep accumulating product progress rather than lose context, evidence, or repeat work.",
+  "language": "English. Product-facing domain: developer, agent, Vision, Arc promise, question, hypothesis, observation, evidence, Run, decision, pending assignment, continuation.",
+  "milestone": {
+    "context": "The first comparison is a cold-resume workflow for an interrupted engineering task; all claims remain limited to the evidence from the same frozen synthetic native project.",
+    "criteria": [
+      "ISC-1",
+      "ISC-2",
+      "ISC-3",
+      "ISC-4"
+    ],
+    "name": "Evaluate a transition on one real recovery scenario"
+  },
+  "name": "Blood × Arc Loop — preserve development continuity",
+  "outOfScope": "Rewriting the production Arc Loop; migrating real user records; reproducing every CLI feature; deploying a service; inventing parsers or infrastructure; performance claims without equivalent behavior; asserting Blood suitability from popularity.",
+  "phase": "Product exploration; Vision for review",
+  "principles": "Start from the user outcome. Use existing native capabilities and actual recorded project history. Preserve uncertainty and rejected observations. Use Blood's existing libraries where suitable. Measure the same outcome before comparing costs. Prefer a small reversible experiment over a rewrite.",
+  "problem": "The apparent success of a code rewrite says very little about whether an agent can still understand an existing project's purpose, identify what has and has not been achieved, and resume the right work. A lost session or changed implementation must not turn a failed hypothesis or pending return into completed work.",
+  "references": "Existing Arc Loop v0.41.1 source and installed native skill: https://github.com/VanDalkvist/arc-loop/tree/v0.41.1. Candidate language official source: https://github.com/anomalyco/blood. Alternatives and scenario: docs/product-slice.md.",
+  "schemaVersion": 1,
+  "testStrategyContext": "Build one synthetic but complete project through actual Arc Loop commands. Freeze the same snapshot and task for reference and candidate, retain prior failure, one pending return, and unrelated/completed work. Measure product meaning and the cold agent's decision; only after parity consider profiling. Preserve primary records and exact versions.",
+  "verificationContext": "An observed match of output alone is insufficient if the agent cannot continue safely. The product test must include a cold agent action decision against actual project records; unknowns, no-match and uncertain operations remain explicit.",
+  "version": "vision-000001",
+  "vision": "Use a small standalone living product example to compare the existing Arc Loop and a potential Blood implementation on the same real workflow. A cold agent receives the same project and task. The result is a reproducible decision about whether the developer can safely continue existing work after changing the implementation."
+}
