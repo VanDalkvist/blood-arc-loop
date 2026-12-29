@@ -1,0 +1,31 @@
+{
+  "alternative": "Duplicating the workflow in Node, counting generated schema or installation as behavioral parity, or claiming shipped toolbox equivalence from similar names would produce misleading acceptance; native Blood facilities may expose bounded gaps that must remain open.",
+  "arcId": "arc-000007",
+  "checks": [
+    {
+      "criterion": "Fresh supported Linux native build/install and exact executable identity; documented help/schema/manifest and CLI output mode probes; no Node fallback.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual native workflow skill add/list and MCP add/doctor/list/call, equivalent structured CLI/MCP positive and negative operations, preserving records and authority boundaries.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Exact reference operation and integration inventory acceptance map; every unsupported/unverified operation explicitly open. Final integrated release and separate independent replay of material Arc3–6 behaviors.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "All six pinned shipped toolbox packages and each declared tool role/selection/input/output/measurement contract exercised on representative positive and negative native provider cases, including disable/re-enable; unimplemented or unverified tools remain open.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Fresh installation fails, native operation/schema/format or actual MCP result differs, a command secretly delegates to reference/Node, project selection or record evidence boundaries change, toolboxes are missing/unverified, unsupported operation is reported as parity, or independent reviewer rejects a claim.",
+  "goal": "Deliver and independently verify the native Blood agent interface on a fresh synthetic project, preserving the pinned reference command and toolbox contract boundaries.",
+  "hypothesis": "A pinned native binary distribution with one real dispatcher and source-backed command discovery, skill and MCP interface, plus independent actual toolbox acceptance cases, can deliver the reference product experience without extra owner bookkeeping or hidden reference execution.",
+  "intervention": "Inspect exact Arc Loop 0.41.1 command and MCP schemas, operating skill, six packages and representative tests. Reuse Blood 0.0.21 native compiler, IO and JSON/RPC capabilities. Add only owned delivery/install and discoverability boundaries; integrate shared CLI and actual project tools with their owners after Arc3–6. Compare native CLI/MCP business actions, explicit errors, lifecycle permissions and actual representative toolbox scenarios on separate synthetic fixtures. One existing CI workflow, no production deployment or npm release.",
+  "loopId": "loop-000001",
+  "loopSha256": "63546447c6bddea7071f30a99155fdb394cc429ed3a6f6d2b74df8658c5835ee",
+  "observation": "Arc1/2 scoped native Linux CLI is reached. Arc3 through Arc6 and full agent installation, MCP and toolboxes are open. Arc7 must consume their actual integrated product capabilities, not declare them by help text or a parallel Node adapter.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

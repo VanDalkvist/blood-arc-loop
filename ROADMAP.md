@@ -6,18 +6,11 @@ What Arc Loop can already do and what work remains.
 
 | 🟡 In progress or open | ⚪ Planned | 🔴 Not reached | 🟢 Reached |
 |:---:|:---:|:---:|:---:|
-| **0** | **5** | **0** | **2** |
+| **5** | **0** | **0** | **2** |
 
-## 🟡 In progress or open · 0
+## 🟡 In progress or open · 5
 
 A question has been planned or an assessment remains open.
-
-None yet.
-
-
-## ⚪ Planned · 5
-
-The intended outcome is recorded; work has not started.
 
 - **[Arc 3](.arc-loop/arcs/arc-000003/arc.json)** — A returning agent without the prior conversation can orient itself in recorded Blood Arc Loop work, recover the intended task and its unfinished evidence, and continue without needless reruns or owner restatement.  
   Not yet assessed · [Vision: ISC-1, ISC-2, ISC-3, ISC-4](.arc-loop/vision/versions/vision-000004/vision.json)
@@ -29,6 +22,13 @@ The intended outcome is recorded; work has not started.
   Not yet assessed · [Vision: ISC-8, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 7](.arc-loop/arcs/arc-000007/arc.json)** — A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.  
   Not yet assessed · [Vision: ISC-12, ISC-13](.arc-loop/vision/versions/vision-000005/vision.json)
+
+## ⚪ Planned · 0
+
+The intended outcome is recorded; work has not started.
+
+None yet.
+
 
 ## 🔴 Not reached · 0
 

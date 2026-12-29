@@ -1,0 +1,31 @@
+{
+  "alternative": "Discovery executes untrusted code, schema transport bypasses admission, selection grants authority, provider revision changes silently rebind or destroys evidence, measurement certifies wrong subject.",
+  "arcId": "arc-000004",
+  "checks": [
+    {
+      "criterion": "Preflight admits exact valid declaration/contract and rejects malformed/unsafe path/schema/settings with no handler effects or authority change.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Owner add/disable/enable/archive; enabled role/purpose/moment discovery read-only and no handler invocation; distinct Guide/Sensor/Gate outputs never authorization, stale provider rejected.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Actual native computational measurement binds target/revision/contract fingerprint and check coverage; wrong target/coverage INCONCLUSIVE; changed/removed provider leaves immutable evidence and CONTRACT_UNAVAILABLE.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Native Blood host using documented owner-controlled provider boundary, synthetic independent provider and exact reference behavior/negative controls; no TS fallback; MCP out of scope until Arc7.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Invalid input/provider executes or changes registry, discovery invokes, disabled/changed provider accepted, mismatched coverage PASS or historical evidence lost, hidden JS host.",
+  "goal": "Usable project-owned Guide, Sensor and Gate workflow on native Blood.",
+  "hypothesis": "A project-local strict declarative provider contract plus explicit native execution boundary, immutable binding revisions, tool registry and measured observation integrated with Arc/Run can preserve reference guarantees without hidden TS.",
+  "intervention": "Native tools module owns descriptor preflight/strict supported shape, project-local provider resolution/hash, active/disabled/archived registry and filters, explicit invocation and selected computational measurement; use native Blood std JSON/files/hash/process, independent native provider fixture, reference oracle separately; integrate existing Run.",
+  "loopId": "loop-000001",
+  "loopSha256": "1edd74a48ea8aff60a8d25851c43d94b53bb620591ce7f20be1f3ce51a56ab74",
+  "observation": "Reference v0.41.1 project-tools and tool-sdk enforce strict descriptor/schema, local provider resolution, pinned binding, no import on discovery, measurement fingerprint and active exact binding; Blood current foundational Arc/Run exists; no tool host yet.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

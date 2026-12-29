@@ -1,0 +1,31 @@
+{
+  "alternative": "The native implementation loses proof, misclassifies outcomes or requires mutating source records.",
+  "arcId": "arc-000006",
+  "checks": [
+    {
+      "criterion": "Vision snapshot comparison preserves added, archived, changed, confirmed, revoked and open criteria, denominators and actual review-to-observation proof.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Run samples preserve verified five outcomes, negative and incomplete results, deduplicated identities and exact provenance; tampering is explicit.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Case and comparison projections distinguish recorded capability/recipient result, contract/environment/sample, Git publication and unknown handoff/application/transfer.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Native Blood executes against chosen workspace and immutable revision without modifying evidence; results match the reference on representative synthetic scenarios, and unsupported states are explicit.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "A meaningful delta, provenance, sample/environment distinction, or read-only guarantee diverges, is fabricated or cannot be reproduced.",
+  "goal": "Recover the meaning and evidence of selected historical comparisons.",
+  "hypothesis": "Native Blood can reuse the existing record contracts and explicit read-only source boundary to reconstruct the same history.",
+  "intervention": "Execute paired reference and Blood history journeys over the same frozen fixture, preserving adverse and incomplete Runs, then exercise malformed evidence and immutable revision readback.",
+  "loopId": "loop-000001",
+  "loopSha256": "b4c3d471aba87ddf0a881fc7cfb5840cea9d9c07d6ff30b7cc3b65129e46bd4e",
+  "observation": "Reference history has read-only Vision, Run, comparison and case projections.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

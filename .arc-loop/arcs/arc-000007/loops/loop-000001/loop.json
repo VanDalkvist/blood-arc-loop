@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000007",
+  "arcSha256": "a5df9f7c0c55dc955ca7714827c2900ee3af925cafbeb5e8d6e5061f640e46c4",
+  "loopId": "loop-000001",
+  "question": "Can a fresh supported agent installation expose the same actual Blood-owned workflow and all selected reference interfaces and shipped tools, while failing closed on unsupported or unverified behavior?",
+  "schemaVersion": 2
+}

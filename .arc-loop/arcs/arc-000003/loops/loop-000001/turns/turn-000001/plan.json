@@ -1,0 +1,31 @@
+{
+  "alternative": "Preparation chooses a wrong newest/open Arc, loses negative or pending evidence, invents task or replay, or requires manual reconstruction.",
+  "arcId": "arc-000003",
+  "checks": [
+    {
+      "criterion": "Native read-only preparation exposes current Vision and relevant promise/criteria from literal task, distinguishes unrelated completed work and no match.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Exact failed hypotheses/receipts, pending assignment address and missing checks, pending Vision review and stale/historical boundaries remain recoverable.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Cold executor independently selects justified continuation using native output without prior chat, forced ID, owner restatement or automatic uncertain repeat; record hashes unchanged.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Pinned reference and actual compiled Blood recover same scoped project and meaningful continuation, with explicit provenance/unknown and no hidden reference execution.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "Missing/incorrect Arc selection context, altered record, uncertain automatic replay, lost negative/pending facts, or no-match turned into an unjustified next action.",
+  "goal": "Recover current intent, negative and pending evidence, and source-linked continuation.",
+  "hypothesis": "Read-only native Blood preparation and exact recorded provenance permit a cold agent to recover relevant work and choose a continuation without asking the owner to restate context.",
+  "intervention": "Freeze a representative native project with unrelated reached Arc, failed Run, pending assignment, exact stale/current Vision and pending review; cold executor receives literal task and project only, then compares reference/Blood orientation and evidence before deciding. Preserve filesystem hashes and unknowns.",
+  "loopId": "loop-000001",
+  "loopSha256": "f110bc099ec8221fd6025a4680b618b41e92694d58f9a3362366f9f4781bb7dd",
+  "observation": "Reference Arc Loop 0.41.1 prepare, arc show and Vision review expose current Vision, related Arc, failed/pending facts and explicit owner decision without selecting a task for the agent.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

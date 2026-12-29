@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000003",
+  "arcSha256": "529c0b933737253ae31e13c1b2b919bbb232555936ba3d43fb2ab3106fe2dfce",
+  "loopId": "loop-000001",
+  "question": "Can a fresh agent recover a meaningful unfinished product task from native records and choose the justified next action without prior conversation?",
+  "schemaVersion": 2
+}

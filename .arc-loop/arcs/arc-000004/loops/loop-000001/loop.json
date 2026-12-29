@@ -1,0 +1,7 @@
+{
+  "arcId": "arc-000004",
+  "arcSha256": "073d1e9129918847b5910c85e9cffc25d93a9abbd0adb00741a1fce3cec148c5",
+  "loopId": "loop-000001",
+  "question": "Can an independent project-owned tool declared in a supported native Blood provider contract be safely preflighted, governed, discovered and measured without invoking code before the selected operation or losing historical evidence?",
+  "schemaVersion": 2
+}
