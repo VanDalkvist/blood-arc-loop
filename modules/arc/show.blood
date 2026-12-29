@@ -1,7 +1,7 @@
 namespace arc_loop_blood;
 @derive(std.Json)
 @std.Json(rename_all: "camelCase")
-pub struct ArcPosition { pub decision_id: Option<str>, pub evidence: Vec<ArcEvidence>, pub summary: Option<str>, pub verdict: str }
+pub struct ArcPosition { pub decision_id: Option<str>, pub evidence: Vec<ArcEvidence>, @std.Json(omit_empty:true) pub owner_decision:Option<OwnerDecision>, pub summary: Option<str>, pub verdict: str }
 @derive(std.Json)
 @std.Json(rename_all: "camelCase")
 pub struct RunView { pub address: str, pub assignment: RunAssignment, pub decisions: Vec<RunDecision>, pub receipt: Option<RunReceipt>, pub status: str }
@@ -13,7 +13,7 @@ pub struct TurnView { pub hypothesis: str, pub plan: TurnPlan, pub runs: Vec<Run
 pub struct LoopView { pub loop_id: str, pub question: str, pub turns: Vec<TurnView> }
 @derive(std.Json)
 @std.Json(rename_all: "camelCase")
-pub struct ArcOrientation { pub pending_returns: Vec<RunAssignment>, pub verdict: str }
+pub struct ArcOrientation { pub pending_returns: Vec<RunAssignment>, pub verdict: str, pub owner_decision:Option<OwnerDecision> }
 @derive(std.Json)
 pub struct CompareReassessment { pub reassessment: std.json.Value }
 @derive(std.Json)
@@ -21,9 +21,9 @@ pub struct CompareReassessment { pub reassessment: std.json.Value }
 pub struct ArcView { pub arc_id: str, pub criteria: Vec<ArcCriterion>, pub ideal_state: str, pub loops: Vec<LoopView>, pub orientation: ArcOrientation, pub position: ArcPosition, pub reassessment: std.json.Value, pub vision: Option<ArcVisionBinding> }
 pub fn arc_position(arc: str)->ArcPosition needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     if latest_assessment(arc)? is .Some(a) {
-        return ArcPosition {decision_id:.Some(a.decision_id.clone()),evidence:a.evidence.clone(),summary:.Some(a.summary.clone()),verdict:a.verdict.clone()}
+        return ArcPosition {decision_id:.Some(a.decision_id.clone()),evidence:a.evidence.clone(),owner_decision:a.owner_decision.clone(),summary:.Some(a.summary.clone()),verdict:a.verdict.clone()}
     }
-    ArcPosition {decision_id:.None,evidence:Vec.new<ArcEvidence>(),summary:.None,verdict:"unknown"}
+    ArcPosition {decision_id:.None,evidence:Vec.new<ArcEvidence>(),owner_decision:.None,summary:.None,verdict:"unknown"}
 }
 pub fn arc_position_json(arc: str)->std.json.Value needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     std.json.Value.parse(std.json.encode(arc_position(arc)?))?
@@ -60,5 +60,5 @@ pub fn show_arc(arc: str)->ArcView needs {std.sys.Fs} fails {VisionFailure,std.j
     }
     let position=arc_position(arc)?
     let reassessment=if a.vision is .Some {std.json.decode<CompareReassessment>(vision_compare(arc)?)?.reassessment}else{std.json.Value.parse("null")?}
-    ArcView {arc_id:arc.clone(),criteria:a.criteria.clone(),ideal_state:a.ideal_state.clone(),loops:move loops,orientation:ArcOrientation {pending_returns:move pending,verdict:position.verdict.clone()},position:move position,reassessment,vision:a.vision.clone()}
+    ArcView {arc_id:arc.clone(),criteria:a.criteria.clone(),ideal_state:a.ideal_state.clone(),loops:move loops,orientation:ArcOrientation {pending_returns:move pending,verdict:position.verdict.clone(),owner_decision:position.owner_decision.clone()},position:move position,reassessment,vision:a.vision.clone()}
 }

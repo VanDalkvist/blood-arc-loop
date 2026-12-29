@@ -1,0 +1,51 @@
+{
+  "arcId": "arc-000001",
+  "conditionSha256": "f61695a5e612a3559305cc3a034d3fb00c24fe6ea828d6a4fb1e2233a03526c5",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52615706657",
+        "id": "check-0004",
+        "observed": "GitHub Actions workflow succeeded: Blood 0.0.21 compiled the native executable; two native unit tests and the end-to-end conformance test passed. The fixture invokes the Blood executable directly, with reference as the separate comparator. Standalone CLI scope only; MCP, cross-Arc contribution projection and full recovery remain unverified.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff",
+      "runId": "run-000005",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+        "id": "check-0002",
+        "observed": "Actual CI all three tests pass and independent exact source/native ELF replay confirms seven bounded controls and unchanged valid historical read.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "504db7df1cc4036ac4c0b324baef0a55725676288240c7bdfff2f99c11484369",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "12de463fefaae2c803b2d624771fcbd15125fe05e41783c1b96f244f4bc9c29b",
+  "outcome": "retain",
+  "previousVerification": "Arc 1 decision-000001 Run 5 and Arc 2 decision-000001 Run 3: CI and independent native ELF replay against Arc Loop 0.41.1; actual Blood 0.0.21 compilation, direct native executable receipt, no hidden Node core/manual record compensation. Current native Linux addressed CLI only; ISC-12/13 and remaining arcs stay unconfirmed.",
+  "reason": "The existing scoped confirmation is preserved. Independently verified native admission correction adds exact passing evidence without expanding the selected native Linux workflows or full delivery scope.",
+  "reviewId": "review-974471",
+  "schemaVersion": 1,
+  "seenResults": [
+    "504db7df1cc4036ac4c0b324baef0a55725676288240c7bdfff2f99c11484369",
+    "7ec2d27c34422a06d563f4beee3120da616bd41dafa8221dfbbb4dd3901c39ff"
+  ],
+  "sequence": 7,
+  "visionBase": {
+    "sha256": "544241170df2205fc059fbfd17cda200eccd7bc491781194d9f8f3fdb698395c",
+    "version": "vision-000009"
+  },
+  "visionCriterionId": "ISC-9"
+}

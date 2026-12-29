@@ -1,0 +1,22 @@
+{
+  "arcId": "arc-000001",
+  "assignmentSha256": "532433a0fe6c4a20d9a5666821d82ba7617ca93adfc0f6c5a01a7dc878c42dc9",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0001",
+      "observed": "Corrected actual native and reference reject blank and whitespace-only explicit revoke without new paths or byte changes; valid reasoned revoke succeeds.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0002",
+      "observed": "Actual CI all three tests pass and independent exact source/native ELF replay confirms seven bounded controls and unchanged valid historical read.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

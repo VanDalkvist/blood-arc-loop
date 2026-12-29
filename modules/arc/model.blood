@@ -65,10 +65,13 @@ pub struct ArcEvidence { pub arc_id: str, pub check_id: str, pub criterion_id: s
 pub struct EvidenceInput { pub address: str, pub check_id: str, pub criterion_id: str }
 @derive(std.Json, std.Eq)
 @std.Json(deny_unknown_fields: true)
-pub struct AssessmentInput { pub evidence: Vec<EvidenceInput>, pub summary: str, pub verdict: str }
+pub struct OwnerDecision { pub question:str, pub reason:str }
+@derive(std.Json, std.Eq)
+@std.Json(deny_unknown_fields: true, rename_all:"camelCase")
+pub struct AssessmentInput { pub evidence: Vec<EvidenceInput>, @std.Json(omit_empty:true) pub owner_decision:Option<OwnerDecision>, pub summary: str, pub verdict: str }
 @derive(std.Json, std.Eq)
 @std.Json(deny_unknown_fields: true, rename_all: "camelCase")
-pub struct ArcAssessment { pub arc_id: str, pub decision_id: str, pub evidence: Vec<ArcEvidence>, pub schema_version: u64, pub summary: str, pub verdict: str }
+pub struct ArcAssessment { pub arc_id: str, pub decision_id: str, pub evidence: Vec<ArcEvidence>, @std.Json(omit_empty:true) pub owner_decision:Option<OwnerDecision>, pub schema_version: u64, pub summary: str, pub verdict: str }
 @derive(std.Json, std.Eq)
 @std.Json(deny_unknown_fields: true)
 pub struct RunAddress { pub arc: str, pub loop_id: str, pub turn: str, pub run: str }
@@ -153,7 +156,9 @@ pub fn create_arc(ideal: str, criteria: Vec<ArcCriterion>, binding: Option<ArcBi
         }
         .Some(ArcVisionBinding {version:b.version.clone(),sha256:v.sha256.clone(),contributions:b.contributions.clone()})
     } else {.None}
-    let id=record_id("arc-",ids(".arc-loop/arcs","arc-")?.len()+1,6)
+    let existing=all_arcs()?
+    for e in existing {if e.ideal_state==ideal&&e.criteria==criteria&&e.vision==pin{return e.clone()}}
+    let id=record_id("arc-",existing.len()+1,6)
     let v=ArcRecord { arc_id:id.clone(),criteria:criteria.clone(),ideal_state:ideal.clone(),schema_version:4,vision:pin }
     write_record("${arc_dir(id)?}/arc.json",std.json.encode(v))?
     move v
@@ -176,7 +181,7 @@ pub fn plan_arc(arc: str, question: str, p: Prediction) -> TurnPlan needs { std.
     let root="${arc_dir(arc)?}/loops"
     let existing=ids(root,"loop-")?
     let selected: Option<str> = .None
-    for id in existing { if read_loop(arc,id)?.question==question { selected=.Some(id.clone()) } }
+    for id in existing { if read_loop(arc,id)?.question==question { ensure(selected is .None,"AMBIGUOUS_QUESTION")?;selected=.Some(id.clone()) } }
     let loop_id=selected ?? record_id("loop-",existing.len()+1,6)
     let loop_record=LoopRecord {arc_id:arc.clone(),arc_sha256:record_hash(std.json.encode(a))?,loop_id:loop_id.clone(),question:question.clone(),schema_version:2}
     write_record("$root/$loop_id/loop.json",std.json.encode(loop_record))?
@@ -186,8 +191,7 @@ pub fn plan_arc(arc: str, question: str, p: Prediction) -> TurnPlan needs { std.
     let turn_ids=ids("$root/$loop_id/turns","turn-")?
     for id in turn_ids {
         let previous=read_plan("$arc/$loop_id/$id")?
-        if previous.hypothesis==p.hypothesis {
-            ensure(previous.goal==p.goal&&previous.observation==p.observation&&previous.alternative==p.alternative&&previous.intervention==p.intervention&&previous.falsifier==p.falsifier&&previous.checks==checks,"PLAN_CONFLICT")?
+        if previous.hypothesis==p.hypothesis&&previous.goal==p.goal&&previous.observation==p.observation&&previous.alternative==p.alternative&&previous.intervention==p.intervention&&previous.falsifier==p.falsifier&&previous.checks==checks {
             return move previous
         }
     }
@@ -271,8 +275,10 @@ pub fn observe_run(arc:str,selected:Option<str>,revision:Option<str>,inputs:Vec<
     let address=if selected is .Some(s) {s.clone()} else {
         let matches=Vec.new<str>()
         for a in all_run_addresses(arc)? {
-            if !std.sys.Fs.exists("${run_dir(a)?}/result.json")? {matches.push(a.clone())}
+            let assignment=read_assignment(a)?
+            if revision is .None || revision==.Some(assignment.revision.clone()) {matches.push(a.clone())}
         }
+        ensure(matches.len()>0,"UNKNOWN_ASSIGNMENT")?
         ensure(matches.len()==1,"AMBIGUOUS_ASSIGNMENT")?
         matches[0].clone()
     }
@@ -325,7 +331,8 @@ pub fn decide_run(arc:str,address:str,decision:str,reason:str) -> RunDecision ne
 pub fn read_assessment(arc:str,id:str)->ArcAssessment needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     ensure(numeric_identifier(id,"decision-",6),"INVALID_DECISION_ID")?
     let v=std.json.decode<ArcAssessment>(read_record("${arc_dir(arc)?}/assessments/$id/arcAssessment.json")?)?
-    ensure(v.arc_id==arc&&v.decision_id==id&&v.schema_version==3&&nonempty(v.summary)&&(v.verdict=="open"||v.verdict=="not_reached"||v.verdict=="reached")&&v.evidence.len()>0,"ASSESSMENT_MISMATCH")?
+    ensure(v.arc_id==arc&&v.decision_id==id&&v.schema_version==3&&nonempty(v.summary)&&(v.verdict=="open"||v.verdict=="not_reached"||v.verdict=="reached"),"ASSESSMENT_MISMATCH")?
+    if v.owner_decision is .Some(o) {ensure(v.verdict=="open"&&nonempty(o.question)&&nonempty(o.reason),"INVALID_OWNER_DECISION")?}else{ensure(v.evidence.len()>0,"EMPTY_ASSESSMENT_EVIDENCE")?}
     let seen=Vec.new<ArcEvidence>()
     let intent=read_arc(arc)?
     for e in v.evidence {
@@ -349,7 +356,8 @@ pub fn latest_assessment(arc:str)->Option<ArcAssessment> needs {std.sys.Fs} fail
 }
 pub fn assess_arc(arc:str,p:AssessmentInput)->ArcAssessment needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let a=read_arc(arc)?
-    ensure(nonempty(p.summary)&&(p.verdict=="open"||p.verdict=="not_reached"||p.verdict=="reached")&&p.evidence.len()>0,"INVALID_ASSESSMENT")?
+    ensure(nonempty(p.summary)&&(p.verdict=="open"||p.verdict=="not_reached"||p.verdict=="reached"),"INVALID_ASSESSMENT")?
+    if p.owner_decision is .Some(o) {ensure(p.verdict=="open"&&nonempty(o.question)&&nonempty(o.reason),"INVALID_OWNER_DECISION")?}else{ensure(p.evidence.len()>0,"EMPTY_ASSESSMENT_EVIDENCE")?}
     let evidence=Vec.new<ArcEvidence>()
     let seen=Vec.new<str>()
     let criterion_ids=Vec.new<str>()
@@ -383,9 +391,9 @@ pub fn assess_arc(arc:str,p:AssessmentInput)->ArcAssessment needs {std.sys.Fs} f
         }
     }
     let root="${arc_dir(arc)?}/assessments"
-    if latest_assessment(arc)? is .Some(last) {if last.summary==p.summary&&last.verdict==p.verdict&&last.evidence==evidence {return last.clone()}}
+    if latest_assessment(arc)? is .Some(last) {if last.summary==p.summary&&last.verdict==p.verdict&&last.evidence==evidence&&last.owner_decision==p.owner_decision {return last.clone()}}
     let id=record_id("decision-",ids(root,"decision-")?.len()+1,6)
-    let v=ArcAssessment {arc_id:arc.clone(),decision_id:id.clone(),evidence:move evidence,schema_version:3,summary:p.summary.clone(),verdict:p.verdict.clone()}
+    let v=ArcAssessment {arc_id:arc.clone(),decision_id:id.clone(),evidence:move evidence,owner_decision:p.owner_decision.clone(),schema_version:3,summary:p.summary.clone(),verdict:p.verdict.clone()}
     write_record("$root/$id/arcAssessment.json",std.json.encode(v))?
     move v
 }

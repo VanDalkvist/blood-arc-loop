@@ -27,4 +27,4 @@ jobs:
           test "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"
           npm --prefix /tmp/arc-loop-reference ci
           npm --prefix /tmp/arc-loop-reference run build
-          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs
+          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs tests/fresh-address-control.test.mjs

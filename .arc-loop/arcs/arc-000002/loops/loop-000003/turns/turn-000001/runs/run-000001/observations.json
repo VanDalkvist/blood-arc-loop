@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "2cfbfe641278570343e565e6c26690685de1f90317cd47b247f4e8a13edde637",
+  "checks": [
+    {
+      "evidence": "docs/evidence/arc-002-fresh-independent-boundary-audit.md",
+      "id": "check-0001",
+      "observed": "Assigned old candidate duplicates exact Arc create and rejects same-hypothesis changed falsifier; reference replays Arc and creates separate Turn.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-fresh-independent-boundary-audit.md",
+      "id": "check-0002",
+      "observed": "Assigned old native candidate redirected re-submitted FAIL to Run2 and changed records; exact reference returned ambiguity and no wrong result. Critical evidence misrouting.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-fresh-independent-boundary-audit.md",
+      "id": "check-0003",
+      "observed": "Explicit open ownerDecision with empty evidence rejected natively while reference accepted/read back owner question.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/arc-002-fresh-independent-boundary-audit.md",
+      "id": "check-0004",
+      "observed": "Actual paired differential fixture overall failed on five differences, including separate negative citation already covered by first correction.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000003",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000002",
+  "assignmentSha256": "5f08df3882542121f2b9f04e3b9e73526c41aba0fbd84ff149944b799bebf597",
+  "checks": [
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0001",
+      "observed": "Blank new-plan check now rejects with unchanged paths in both actual native/reference candidate.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0002",
+      "observed": "All four malformed assessment records now refuse on native and reference reads; restored genuine historical assessment reads unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0003",
+      "observed": "Both actual engines accept complete positive supporting Run with separate negative citation, preserving both; original fixture incomplete/mixed positive rejection remains passing.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "https://github.com/VanDalkvist/blood-arc-loop/actions/runs/52622419715",
+      "id": "check-0004",
+      "observed": "Actual corrected CI and independent source-bound fresh replay all three fixture tests passed; independent prior seven findings closed. Fresh separate follow-up remains explicit.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

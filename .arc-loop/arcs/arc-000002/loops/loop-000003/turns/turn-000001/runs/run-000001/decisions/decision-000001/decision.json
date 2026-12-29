@@ -1,0 +1,11 @@
+{
+  "arcId": "arc-000002",
+  "decision": "Retain hypothesis; protect exact return attribution and retry semantics",
+  "decisionId": "decision-000001",
+  "loopId": "loop-000003",
+  "reason": "Assigned baseline reproduces actual false observation attribution and other independently detected boundary differences. Prior evidence stays unchanged.",
+  "resultSha256": "c66d1371745b396a2722db9b110b877502b7e531f822487ee071573fb36097e1",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

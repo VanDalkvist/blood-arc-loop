@@ -42,7 +42,7 @@ None yet.
 An assessment confirms the Arc's own outcome. Follow the links to its original promise and the evidence supporting the decision.
 
 - **[Arc 1](.arc-loop/arcs/arc-000001/arc.json)** — A developer can create, read and evolve the product's Vision in the native Blood Arc Loop, preserving the original intention and the exact history of how it changed.  
-  [Decision 1](.arc-loop/arcs/arc-000001/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-10, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+  [Decision 2](.arc-loop/arcs/arc-000001/assessments/decision-000002/arcAssessment.json) · [Vision: ISC-10, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 2](.arc-loop/arcs/arc-000002/arc.json)** — An agent can conduct a complete real product development Arc through the native Blood Arc Loop: intended outcome, Loop question, falsifiable Turn, assigned and measured Runs, decisions, assessment and applicable Vision confirmation.  
   [Decision 1](.arc-loop/arcs/arc-000002/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-5, ISC-6, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
 
