@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000004",
+  "criteria": [
+    {
+      "criterion": "An author can preflight an independent tool declaration and its supported input contract before linking it; invalid or untrusted inputs do not execute code or change authority.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "The owner attaches/selects/disables tools and the agent discovers the relevant enabled capability by role, purpose and decision moment; read-only discovery does not invoke handlers and a tool's signal grants no permission.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "An actual selected computational sensor with declared measurement contract supplies an addressed observation for the correct subject/revision; mismatched coverage is inconclusive, and changing/removing the provider preserves historical evidence and explicit verification state.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The agent can use the tool workflow through a native Blood host with a documented, owner-controlled compatibility boundary, while no hidden TypeScript core handles the claimed product behavior.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A project author can give an agent interchangeable Guide, Sensor and Gate capabilities through a native Blood Arc Loop and govern their availability, discovery, invocation and evidence without rewriting the core workflow.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-7"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-7"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-7"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-9"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "arcId": "arc-000002",
+  "criteria": [
+    {
+      "criterion": "The agent freezes a distinct Arc promise with explicit contributions to the current Vision, then creates a meaningful Loop question and Turn prediction before attempting the product change.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "The agent assigns actual work by stable address and records observed PASS, FAIL, INCONCLUSIVE or unresolved checks with exact source and revision; repeated return, ambiguity, invalid or mismatched evidence cannot silently alter the original facts.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "An observed failed hypothesis remains readable when the agent refines the prediction or carries out a corrected Run; a justified decision and whole-Arc assessment cite sufficient primary evidence and cannot pool incomplete or green-but-insufficient checks.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "After a reached Arc, the accepting agent compares the original and current Vision, confirms only the applicable linked current conditions from sufficient evidence, or records what remains open; an Arc verdict alone does not confirm Vision.",
+      "id": "ISC-4"
+    },
+    {
+      "criterion": "The complete scoped product scenario executes through actual Blood and the agreed agent-facing native interface, preserving evidence without manual state management or hidden reference execution.",
+      "id": "ISC-5"
+    }
+  ],
+  "idealState": "An agent can conduct a complete real product development Arc through the native Blood Arc Loop: intended outcome, Loop question, falsifiable Turn, assigned and measured Runs, decisions, assessment and applicable Vision confirmation.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-5"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-5"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-5"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-6"
+      },
+      {
+        "arcCriterionId": "ISC-5",
+        "visionCriterionId": "ISC-9"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}

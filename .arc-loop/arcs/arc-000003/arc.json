@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000003",
+  "criteria": [
+    {
+      "criterion": "With a literal task and project, the agent recognizes current Vision and the relevant Arc promise/criteria; completed and unrelated work stay distinct.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Previous failed hypotheses, exact source evidence and the actual pending assignment are recoverable; no missing facts are treated as completed.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "A cold agent independently chooses the justified next action without manually reconstructing records, repeating an uncertain operation or asking the owner to restate a prior brief.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The developer can reproduce the reference/candidate recovery result on the same recorded project, with explicit provenance and unknowns, through native Blood execution.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A returning agent without the prior conversation can orient itself in recorded Blood Arc Loop work, recover the intended task and its unfinished evidence, and continue without needless reruns or owner restatement.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-1"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-2"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-3"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-4"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}

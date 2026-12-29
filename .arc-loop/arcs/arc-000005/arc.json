@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000005",
+  "criteria": [
+    {
+      "criterion": "In a real product Arc the agent identifies a demonstrated repeated loss or repeated manual preparation, checks existing means, distinguishes missing/late/unclear/false signals and decides whether to alter, move, remove, reuse or leave a local protection.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "The selected improvement is a proportionate, owner-scoped project capability; an actual recipient outcome and the protection's ability to reject the original broken case are evidenced separately; no extra mandatory workflow or acceptance substitute is introduced.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "A source-linked transferable lesson with applicability and reconsideration conditions is discoverable in the relevant context; disabling assistance or archiving outdated knowledge preserves prior source links.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "A cold next executor in a comparable task actually applies or declines the relevant capability based on conditions and demonstrates the recipient outcome; absent transfer evidence is explicitly unknown, not inferred from installation.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "While developing an ordinary product Arc, an agent can improve the project's way of working and retain applicable experience so that a later executor benefits without another owner instruction or a mandatory separate learning cycle.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-11"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-11"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-11"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-11"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000001",
+  "criteria": [
+    {
+      "criterion": "The developer records an initial incomplete Vision and can inspect the current direction, criteria, milestone and progress from the native Blood interface.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "A deliberate authorized change to direction or criterion produces an exact new Vision version; the original versions, criteria and decisions remain independently readable and unchanged.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "A stale base, unauthorized/inconsistent change or invalid input is rejected without changing Vision; replaced/archived conditions and unconfirmed evidence remain distinguishable from achieved conditions.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The scoped Vision lifecycle executes through actual native Blood in the supported delivery path, without hidden Node fallback or manual record generation; current reference and candidate product behavior are demonstrably comparable.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A developer can create, read and evolve the product's Vision in the native Blood Arc Loop, preserving the original intention and the exact history of how it changed.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-10"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-10"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-10"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-9"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}

@@ -1,15 +1,11 @@
 # Arc Loop on Blood
 
-**The task: rewrite Arc Loop in Blood.** Start by understanding the intended product, then deliver it in independently valuable arcs. The design is expected to evolve as we learn what Blood can do and how the product should work.
+**Task: rewrite Arc Loop in Blood.** Start from the existing product's meaning, then migrate coherent product capabilities through native Arc Loop. The developer can change the target Vision as evidence emerges; a complete translation of implementation files is not the goal of the first release.
 
 ## Why
 
-The existing Arc Loop helps a developer turn an incomplete product idea into a versioned intention and let agents work on it through falsifiable questions, observations and decisions. A rewrite should preserve that value and accumulated evidence, instead of merely translating implementation files.
+Arc Loop lets a developer start from incomplete intent, evolve their Vision, develop a product through meaningful Arc promises and let agents choose and test hypotheses. A rewrite needs to preserve this experience and the accumulated evidence. Every completed migration arc must show an actual working Blood capability and preserve the applicable existing behavior.
 
-## Ideal state
+[Current native Vision v4](.arc-loop/vision/versions/vision-000004/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order and two first scenarios](docs/product-slice.md)
 
-An agent works through the Blood implementation: understand the current Vision, choose a useful Arc, test a prediction, recover interrupted work, inspect actual outcomes, revise a decision and reflect a reached result in Vision. Project-specific tools and learning remain available in the right context; historical evidence survives.
-
-[Current native Vision v3](.arc-loop/vision/versions/vision-000003/vision.json) · [Vision v2](.arc-loop/vision/versions/vision-000002/vision.json) · [Initial Vision v1](.arc-loop/vision/versions/vision-000001/vision.json) · [Proposed product arcs and reference mapping](docs/product-slice.md)
-
-**Status: Vision v3 0/9; first milestone 0/2.** First build the smallest working Blood Arc Loop lifecycle: Vision → Arc → question and prediction → assigned Run and real observations → assessment. Recovery follows once such work exists. No new implementation or active arcs. Blood is the explicit implementation target; the path to it is developed iteratively. The existing Arc Loop 0.41.1 remains a behavioral reference. No claimed compatibility, delivery or performance benefit yet.
+**Status: 0/11 Vision criteria, first milestone 0/4.** Six large native arcs are declared. First migrate the Vision lifecycle, then the whole Arc lifecycle. Recovery, project tools, harness improvement/experience and history/analytics follow. No Blood implementation or acceptance evidence yet. Reference: Arc Loop 0.41.1; the source repository and its historical proof stay unchanged.

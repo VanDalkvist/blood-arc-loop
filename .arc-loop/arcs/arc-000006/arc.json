@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000006",
+  "criteria": [
+    {
+      "criterion": "Two chosen Vision snapshots can be compared for added, archived, changed, confirmed, revoked and open conditions, with explicit denominator and chain back to real review/assessment/Run/observation.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Selected Runs expose checks, verified status, negative/incomplete results, provenance and integrity; distinctions between different contracts, environments and samples are visible without recounting raw files manually.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Capability and case projections distinguish product outcome, tool availability and invocation from actual observed effect or unknown transfer; publication order is never invented as a causal handoff fact.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "Read-only comparisons over a chosen working tree or immutable revision preserve all previous evidence and are usable from actual Blood execution, with unsupported conditions explicit, no new mandatory manual step or hidden result mutation.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A developer can reconstruct the evolution of the product and harness from native Blood Arc Loop history, compare specific Vision and Run samples and recover the evidence that supports meaningful progress.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-8"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-8"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-8"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-9"
+      }
+    ],
+    "sha256": "f0ee3738cb601a2afc34d9f88f3c1cbfdf3e17f1a194eb529b9dc16ae12ca11b",
+    "version": "vision-000004"
+  }
+}
