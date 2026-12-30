@@ -1,0 +1,7 @@
+Package {
+ name: "harness_improvement_provider"
+ toolchain: "0.0.21"
+ src: "src"
+ entry: "harness_improvement_provider.main"
+ deps: []
+}

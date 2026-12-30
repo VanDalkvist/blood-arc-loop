@@ -1,0 +1,307 @@
+[
+  {
+    "provider": "harness-provider",
+    "operation": "repeatedWorkGuide",
+    "input": {
+      "operation": "Prepare recipient reports",
+      "subject": "release recipient",
+      "evidence": "fixture:report/1",
+      "repetition": "repeated",
+      "cost": {
+        "occurrences": 3,
+        "manualSteps": 12
+      },
+      "existingMeans": {
+        "productCommand": "available",
+        "projectTools": "none",
+        "readyAnalog": "none",
+        "checked": "checked"
+      },
+      "productBoundary": {
+        "acceptedDecision": "read recipient",
+        "exclusion": "private field"
+      },
+      "proposed": {
+        "action": "create-local",
+        "owner": "owner",
+        "place": "project",
+        "authority": "granted",
+        "reconsiderWhen": "shape changes"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "repeatedWorkGuide",
+    "input": {
+      "operation": "Prepare recipient reports",
+      "subject": "release recipient",
+      "evidence": "fixture:report/1",
+      "repetition": "repeated",
+      "existingMeans": {
+        "productCommand": "absent",
+        "projectTools": "none",
+        "readyAnalog": "none"
+      },
+      "productBoundary": {
+        "acceptedDecision": "read recipient",
+        "exclusion": "private field"
+      },
+      "proposed": {
+        "action": "create-local",
+        "owner": "owner",
+        "place": "project",
+        "authority": "granted",
+        "reconsiderWhen": "shape changes"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "repeatedWorkGuide",
+    "input": {
+      "operation": "Prepare recipient reports",
+      "subject": "release recipient",
+      "evidence": "fixture:report/1",
+      "repetition": "one-off",
+      "existingMeans": {},
+      "productBoundary": {
+        "acceptedDecision": "read recipient",
+        "exclusion": "private field"
+      },
+      "proposed": {
+        "action": "create-local",
+        "owner": "owner",
+        "place": "project",
+        "authority": "granted",
+        "reconsiderWhen": "shape changes"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "repeatedWorkGuide",
+    "input": {
+      "operation": "Prepare recipient reports",
+      "subject": "release recipient",
+      "evidence": "fixture:report/1",
+      "repetition": "repeated",
+      "cost": {
+        "occurrences": 3,
+        "manualSteps": 12
+      },
+      "existingMeans": {
+        "productCommand": "absent",
+        "projectTools": "matching",
+        "readyAnalog": "none"
+      },
+      "productBoundary": {
+        "acceptedDecision": "read recipient",
+        "exclusion": "private field"
+      },
+      "proposed": {
+        "action": "change-local",
+        "owner": "owner",
+        "place": "project",
+        "authority": "granted",
+        "reconsiderWhen": "shape changes"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "changeGuide",
+    "input": {
+      "symptom": "Report missing",
+      "subject": "recipient",
+      "evidence": "fixture:1",
+      "protection": {
+        "present": "yes",
+        "timing": "after-decision",
+        "accuracy": "true-warning"
+      },
+      "proposed": {
+        "action": "create",
+        "owner": "x",
+        "place": "y",
+        "authority": "z",
+        "reconsiderWhen": "next"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "changeGuide",
+    "input": {
+      "symptom": "Report missing",
+      "subject": "recipient",
+      "evidence": "fixture:1",
+      "protection": {
+        "present": "no"
+      },
+      "proposed": {
+        "action": "create",
+        "owner": "x",
+        "place": "y",
+        "authority": "z",
+        "reconsiderWhen": "next"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "changeGuide",
+    "input": {
+      "symptom": "Report missing",
+      "subject": "recipient",
+      "evidence": "fixture:1",
+      "protection": {
+        "present": "yes",
+        "timing": "before-decision",
+        "accuracy": "false-warning",
+        "clarity": "clear"
+      },
+      "proposed": {
+        "action": "create",
+        "owner": "x",
+        "place": "y",
+        "authority": "z",
+        "reconsiderWhen": "next"
+      }
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "repetitionSensor",
+    "input": {
+      "case": {
+        "symptom": "Report missing field",
+        "subject": "recipient",
+        "evidence": "fixture:1",
+        "revision": "r1",
+        "signal": {
+          "timing": "before-decision"
+        }
+      },
+      "past": [
+        {
+          "id": "one",
+          "symptom": "Report missing field",
+          "subject": "recipient",
+          "evidence": "fixture:1",
+          "revision": "r1"
+        },
+        {
+          "id": "two",
+          "symptom": "Report missing field",
+          "subject": "recipient",
+          "evidence": "fixture:1",
+          "revision": "r2"
+        },
+        {
+          "id": "three",
+          "symptom": "Report missing field",
+          "subject": "different",
+          "evidence": "fixture:3",
+          "revision": "r2"
+        },
+        {
+          "id": "four",
+          "symptom": "Report changed",
+          "subject": "recipient",
+          "evidence": "fixture:4",
+          "revision": "r2",
+          "signal": {
+            "timing": "after-decision"
+          }
+        }
+      ]
+    },
+    "ctx": {}
+  },
+  {
+    "provider": "experience-provider",
+    "operation": "guide",
+    "input": {
+      "moment": "assessment",
+      "situation": "Recipient report readback"
+    },
+    "ctx": {
+      "lessons": {
+        "entries": [
+          {
+            "id": "lesson-000001",
+            "heading": "Recipient report readback",
+            "headingSource": "title",
+            "appliesWhen": "Report only acknowledgement",
+            "moments": [],
+            "momentMatch": "unmarked"
+          }
+        ],
+        "total": 1,
+        "omissions": {
+          "otherArchiveScope": 0,
+          "moment": 0,
+          "query": 0
+        },
+        "detail": "read"
+      }
+    }
+  },
+  {
+    "provider": "harness-provider",
+    "operation": "repetitionSensor",
+    "input": {
+      "arc": "arc-000001",
+      "case": {
+        "symptom": "report missing required field",
+        "subject": "reports/latest.json",
+        "revision": "r2",
+        "evidence": "fixture:run2"
+      }
+    },
+    "ctx": {
+      "arc": {
+        "loops": [
+          {
+            "loopId": "loop-000001",
+            "question": "Can recipient read report?",
+            "turns": [
+              {
+                "turnId": "turn-000001",
+                "checks": [
+                  {
+                    "criterion": "Reader gets all fields"
+                  }
+                ],
+                "runs": [
+                  {
+                    "address": "arc-000001/loop-000001/turn-000001/run-000001",
+                    "revision": "r1",
+                    "target": "reports/latest.json",
+                    "status": "FAILED",
+                    "observations": [
+                      {
+                        "id": "check-0001",
+                        "outcome": "FAIL",
+                        "observed": "report missing required field",
+                        "evidence": "fixture:run1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,38 @@
+namespace experience_guide_provider;
+@derive(std.Show)
+pub struct Invalid{pub code:str}
+priv fn require(ok:bool,code:str) fails{Invalid}{if !ok{fail Invalid{code:code.clone()}}}
+priv fn get(v:std.json.Value,k:str)->std.json.Value{v.get(k)??.Null}
+priv fn text(v:std.json.Value)->str{if v is .Str{value:s}{s.clone()}else{""}}
+priv fn list(v:std.json.Value)->Vec<std.json.Value>{let out=Vec.new<std.json.Value>();if v is .List{items}{for i in 0..items.len(){out.push(items[i].clone())}};move out}
+priv fn terms(s:str)->Vec<str>{
+ let out=Vec.new<str>();let word=""
+ let stop=["the","and","for","with","that","this","from","are","was","were","not","but","you","your","its","into","when","then","than","also","have","has","had","will","would","could","should"].to_vec()
+ let low=std.text.lower(s)
+ for c in std.text.chars(low){
+   if std.text.is_alphanumeric(c){std.text.push_char(mut word,c)}
+   else{if word.len()>=3&&!stop.contains(word)&&!out.contains(word){out.push(word.clone())};word=""}
+ }
+ if word.len()>=3&&!stop.contains(word)&&!out.contains(word){out.push(word)}
+ move out
+}
+@derive(std.Json)
+pub struct GuideResult{pub scope:str,pub moment:std.json.Value,pub situation:std.json.Value,pub total:std.json.Value,pub matched:u64,pub matchedByLiteralTerms:Vec<str>,pub candidates:Vec<std.json.Value>,pub omissions:std.json.Value,pub reading:std.json.Value,pub questions:Vec<str>,pub boundary:str}
+pub fn guide(p:std.json.Value,ctx:std.json.Value)->GuideResult fails{Invalid,std.json.Bad}{
+ let index=get(ctx,"lessons")
+ require(index is .Object,"LESSONS_PORT_UNAVAILABLE")?
+ let moment=get(p,"moment");let situation=get(p,"situation")
+ if !(moment is .Null){require(["planning","tool-choice","deviation","handover","assessment"].to_vec().contains(text(moment)),"INVALID_LESSON_MOMENT")?}
+ let query=terms(text(situation));let candidates=Vec.new<std.json.Value>();let matches=Vec.new<str>()
+ for e in list(get(index,"entries")){
+   let s=text(get(e,"heading"));s.push(" ");s.push(text(get(e,"appliesWhen")))
+   for m in list(get(e,"moments")){s.push(" ");s.push(text(m))}
+   let ts=terms(s);let hits=Vec.new<str>();for q in query{if ts.contains(q){hits.push(q.clone())}}
+   if hits.len()>0{matches.push(text(get(e,"id")))}
+   let obj=std.json.object();for k in ["id","heading","headingSource","appliesWhen","moments","momentMatch","archivedReason"]{let v=get(e,k);if !(v is .Null){obj.push(k.clone(),v)}}
+   obj.push("matchedTerms",std.json.Value.parse(std.json.encode(hits))?);candidates.push(obj.finish())
+ }
+ let n=candidates.len();let total=get(index,"total")
+ GuideResult{scope:"candidate-lessons-not-transfer-decision",moment,situation,total:if total is .Null{std.json.Value.from_u64(n)}else{total},matched:n,matchedByLiteralTerms:move matches,candidates:move candidates,omissions:get(index,"omissions"),reading:get(index,"detail"),questions:["Which concrete decision in the current work would this lesson change, or which condition of appliesWhen fails here and forbids transfer?","A similar symptom does not prove the same mechanism: compare the source and reconsideration condition before repeating the earlier choice.","If a lesson informs the turn, cite its id in the plan's lessonRefs; if you reject it, name the condition that forbids transfer. Reference alone proves no transfer."].to_vec(),boundary:"Candidate selection uses only declared moments and literal word overlap with headings and conditions; it is not a semantic verdict, does not apply or edit lessons, cannot certify ISC-5 transfer and grants no authority. Open a candidate with memory show <id> for its statement, source and reconsideration condition."}
+}
+pub fn main()->u8{provide{std.sys.Host}{try{let args=std.os.args();require(args.len()==3&&args[0]=="guide","INVALID_PROVIDER_ARGUMENTS")?;let r=guide(std.json.Value.parse(args[1])?,std.json.Value.parse(args[2])?)?;std.sys.Stdio.write_out("${std.json.encode(r)}\n")?;0u8}catch{Invalid{code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_PROVIDER_INPUT");2u8}}}}

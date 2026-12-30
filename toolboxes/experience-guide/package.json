@@ -1,0 +1,7 @@
+{
+  "name": "@arc-loop/experience-guide",
+  "version": "0.1.1",
+  "exports": {
+    "./arc-loop-tools": "./tools.json"
+  }
+}

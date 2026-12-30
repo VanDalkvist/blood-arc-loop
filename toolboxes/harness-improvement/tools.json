@@ -1,0 +1,506 @@
+{
+  "tools": [
+    {
+      "id": "harness-change-guide",
+      "role": "guide",
+      "execution": "inferential",
+      "moments": [
+        "planning",
+        "deviation",
+        "assessment"
+      ],
+      "purpose": "Before changing a project's checks, guides or tools after a deviation or repeated work, distinguish absence, late delivery, unclear result or false warning, and weigh creating, changing, moving the moment, disabling or leaving the harness alone. Returns questions and required justification fields; never decides, edits, connects or disables anything.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symptom",
+          "subject",
+          "evidence"
+        ],
+        "properties": {
+          "symptom": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "What happened instead of the promised result or what repeated work occurred."
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Recipient, object or decision affected."
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Primary source or locator for this case."
+          },
+          "protection": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "present"
+            ],
+            "properties": {
+              "present": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ],
+                "description": "Did an applicable guide, sensor, gate, check, skill or rule exist for this decision?"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "guide",
+                  "sensor",
+                  "gate",
+                  "check",
+                  "skill",
+                  "rule",
+                  "other",
+                  "unknown"
+                ]
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Who owns its meaning and changes."
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "Where it lives."
+              },
+              "timing": {
+                "type": "string",
+                "enum": [
+                  "before-decision",
+                  "after-decision",
+                  "never-delivered",
+                  "unknown"
+                ],
+                "description": "When its signal was available to the acting agent relative to the decision."
+              },
+              "clarity": {
+                "type": "string",
+                "enum": [
+                  "clear",
+                  "unclear",
+                  "unknown"
+                ],
+                "description": "Did the signal say what is wrong and what to change at that moment?"
+              },
+              "accuracy": {
+                "type": "string",
+                "enum": [
+                  "true-warning",
+                  "false-warning",
+                  "unknown"
+                ],
+                "description": "Was the warning correct and relevant for this case?"
+              }
+            }
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": [
+              "new",
+              "repeat-delivery",
+              "similar-symptom",
+              "unknown"
+            ],
+            "description": "What comparison with past experience established, if anything."
+          },
+          "recurrenceSource": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Source for the recurrence statement."
+          },
+          "proposed": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "change",
+                  "move-moment",
+                  "disable",
+                  "leave-alone",
+                  "undecided"
+                ]
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "authority": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "reconsiderWhen": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      },
+      "entry": "./provider",
+      "export": "changeGuide"
+    },
+    {
+      "id": "harness-repetition-sensor",
+      "role": "sensor",
+      "execution": "inferential",
+      "moments": [
+        "planning",
+        "deviation",
+        "assessment"
+      ],
+      "purpose": "After a deviation or when returning to a past result, compare the case, subject, signal availability moment and past experience. Separates a new independent case, a repeat delivery and a merely similar symptom, and keeps unknown causes and system-wide constraints unproven. Returns comparison input only; no verdict, model or authority.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case"
+        ],
+        "properties": {
+          "arc": {
+            "type": "string",
+            "pattern": "^arc-[0-9]{6}$",
+            "description": "Optional arc whose recorded runs and returns are compared through the read-only readArc port."
+          },
+          "case": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "symptom",
+              "subject",
+              "evidence"
+            ],
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Exact recorded run/return address if the case comes from one."
+              },
+              "identity": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "signal": {
+                "$ref": "#/$defs/signal"
+              }
+            }
+          },
+          "past": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "symptom",
+                "subject",
+                "evidence"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "symptom": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "subject": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "identity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "outcome": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "signal": {
+                  "$ref": "#/$defs/signal"
+                }
+              }
+            }
+          }
+        },
+        "$defs": {
+          "signal": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "timing": {
+                "type": "string",
+                "enum": [
+                  "before-decision",
+                  "after-decision",
+                  "never-delivered",
+                  "unknown"
+                ]
+              },
+              "clarity": {
+                "type": "string",
+                "enum": [
+                  "clear",
+                  "unclear",
+                  "unknown"
+                ]
+              },
+              "accuracy": {
+                "type": "string",
+                "enum": [
+                  "true-warning",
+                  "false-warning",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "entry": "./provider",
+      "export": "repetitionSensor"
+    },
+    {
+      "id": "repeated-work-guide",
+      "role": "guide",
+      "execution": "inferential",
+      "moments": [
+        "planning",
+        "tool-choice",
+        "assessment"
+      ],
+      "purpose": "On an ordinary arc, even when the current result has no error, decide whether repeated manual preparation should stay one-off, use a ready analog or become a changed or new local product tool. Weigh its measured cost, checked standard means, accepted product decision and exclusion that the material must carry, and the justification to keep it replaceable. Returns questions and checks; never creates, edits, decides or grants authority.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "subject",
+          "evidence"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The manual preparation that repeated or threatens to repeat."
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Material, recipient or product decision affected."
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Primary source or locator for the repeated operation and its cost."
+          },
+          "repetition": {
+            "type": "string",
+            "enum": [
+              "one-off",
+              "repeated",
+              "unknown"
+            ],
+            "description": "Whether the operation recurs or will recur in comparable work."
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "occurrences": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "manualSteps": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "description": "Measured repeated cost; occurrences and manualSteps are required for a complete justification and for create-local/change-local to be consistent."
+          },
+          "existingMeans": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "productCommand": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "absent",
+                  "not-checked"
+                ],
+                "description": "available means the product's standard command already produces the needed material (ready means); absent means it does not; not-checked means it was not checked."
+              },
+              "projectTools": {
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "none",
+                  "not-checked"
+                ]
+              },
+              "readyAnalog": {
+                "type": "string",
+                "enum": [
+                  "exists",
+                  "none",
+                  "unknown"
+                ],
+                "description": "exists means a checked ready analog or standard command produces the material; none means no ready means exists; unknown."
+              },
+              "readyAnalogName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "checked": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          },
+          "productBoundary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "acceptedDecision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "The accepted product decision the material must carry."
+              },
+              "exclusion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "This product's exclusion that keeps a generic universal report from counting."
+              }
+            }
+          },
+          "proposed": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "use-ready",
+                  "create-local",
+                  "change-local",
+                  "leave-alone",
+                  "undecided"
+                ]
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "authority": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "reconsiderWhen": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      },
+      "entry": "./provider",
+      "export": "repeatedWorkGuide"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const root=process.env.EXPERIENCE_CHANGED_PROJECT,cli=process.env.BLOOD_CLI;
+assert.ok(root&&cli,'Use a separate copied synthetic project, never the cold executor worktree.');
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const write=(p,v)=>{mkdirSync(dirname(join(root,p)),{recursive:true});writeFileSync(join(root,p),typeof v==='string'?v:JSON.stringify(v,null,2)+'\n')};
+const call=(args,ok=true)=>{const r=spawnSync(cli,args,{cwd:root,encoding:'utf8'});assert.equal(r.status===0,ok,r.stderr||r.stdout);return ok?JSON.parse(r.stdout):{error:r.stderr}};
+const lesson=call(['memory','show','lesson-000001']);
+assert.equal(lesson.archived,false);
+const lessonFile=join(root,'.arc-loop/memory/lesson-000001/lesson.json'),before=hash(readFileSync(lessonFile));
+write('inputs/issue-03.json',{issue:'03',summary:'The release desk uses a single approved summary',approved:true});
+write('reports/issue-03.json',{summary:'The release desk uses a single approved summary',approved:true});
+write('recipient-summary.mjs',`import{readFileSync}from 'node:fs';const [r,i]=process.argv.slice(2).map(p=>JSON.parse(readFileSync(p,'utf8')));const accepted=r.summary===i.summary&&r.approved===i.approved;console.log(JSON.stringify({recipient:'single-summary reader',accepted}));process.exitCode=accepted?0:1;\n`);
+const receipt=spawnSync(process.execPath,['recipient-summary.mjs','reports/issue-03.json','inputs/issue-03.json'],{cwd:root,encoding:'utf8'});
+assert.equal(receipt.status,0,receipt.stderr);assert.equal(JSON.parse(receipt.stdout).accepted,true);
+const source=readFileSync(join(root,'reports/issue-03.json'),'utf8'),revision=hash(source);
+// Counterexample only: invoke the old check to demonstrate why its applicability condition no longer holds.
+// This is NOT a native acceptance check or a claim that the old check is defective in its original domain.
+const obsolete=call(['tools','call','recipient-source-sensor','--payload',JSON.stringify({target:'reports/issue-03.json',revision,source})]).result;
+assert.equal(obsolete.outcome,'FAIL');
+const archive=call(['memory','archive','lesson-000001','--reason','New single-summary recipient no longer consumes per-row sources; prior evidence remains historical.']);
+call(['tools','disable','@arc-loop/experience-guide']);
+const denied=call(['tools','call','experience-guide','--payload','{"moment":"planning","situation":"single summary"}'],false);
+const readback=call(['memory','show','lesson-000001']);
+assert.equal(readback.archived,true);assert.equal(readback.source.resultSha256,lesson.source.resultSha256);
+assert.equal(hash(readFileSync(lessonFile)),before);assert.equal(archive.lessonSha256,before);
+assert.equal(call(['memory','list']).matched,0);
+const address=[lesson.source.arcId,lesson.source.loopId,lesson.source.turnId,lesson.source.runId].join('/');
+const previous=call(['arc','verify',lesson.source.arcId,'--address',address]);assert.equal(previous.result.status,'SATISFIED');
+const evidence={actualRecipient:JSON.parse(receipt.stdout),obsoleteCounterexample:obsolete,decision:'Decline old row-source advice because its explicit applicability condition no longer holds.',archive,disabledAssistance:denied,originalLessonUnchanged:true,previousVerified:previous.state,previousStatus:previous.result.status};
+write('receipts/changed-condition.json',evidence);
+console.log(JSON.stringify(evidence));

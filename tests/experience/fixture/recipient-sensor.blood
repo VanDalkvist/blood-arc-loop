@@ -1,0 +1,10 @@
+namespace recipient_sensor;
+priv fn get(v:std.json.Value,k:str)->std.json.Value{v.get(k)??.Null}
+priv fn txt(v:std.json.Value)->str{if v is .Str{value:s}{s.clone()}else{""}}
+priv fn result(input:std.json.Value)->std.json.Value fails{std.json.Bad}{
+ let source=std.json.Value.parse(txt(get(input,"source")))?
+ let rows=get(source,"sections");let valid=false;let missing=Vec.new<str>()
+ if rows is .List{items}{valid=items.len()>0;for i in 0..items.len(){let row=items[i];if txt(get(row,"id")).trim()==""||txt(get(row,"status")).trim()==""||txt(get(row,"source")).trim()==""{valid=false;missing.push(txt(get(row,"id")))}}}
+ let o=std.json.object();o.push("target",get(input,"target"));o.push("revision",get(input,"revision"));o.push("outcome",std.json.Value.Str{value:if valid{"PASS"}else{"FAIL"}});o.push("observed",std.json.Value.Str{value:if valid{"Every report row has a status and source."}else{"A report row lacks a status or source."}});o.push("missing",std.json.Value.parse(std.json.encode(missing))?);o.finish()
+}
+pub fn main()->u8{provide{std.sys.Host}{try{let args=std.os.args();let input=std.json.Value.parse(args[1])?;let ctx=std.json.Value.parse(args[2])?;let out=if args[0]=="input"{input.clone()}else if args[0]=="measure"{result(input)?}else if args[0]=="interpret"{let o=std.json.object();o.push("outcome",get(input,"outcome"));o.push("observed",get(input,"observed"));let cv=std.json.object();cv.push("target",get(input,"target"));cv.push("revision",get(input,"revision"));o.push("coverage",cv.finish());o.finish()}else{std.json.Value.Null};std.sys.Stdio.write_out("${std.json.encode(out)}\n")?;0u8}catch{_=>2u8}}}

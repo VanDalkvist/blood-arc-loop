@@ -1,0 +1,7 @@
+Package {
+ name: "experience_guide_provider"
+ toolchain: "0.0.21"
+ src: "src"
+ entry: "experience_guide_provider.main"
+ deps: []
+}

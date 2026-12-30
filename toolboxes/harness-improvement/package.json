@@ -1,0 +1,7 @@
+{
+  "name": "@arc-loop/harness-improvement",
+  "version": "0.2.1",
+  "exports": {
+    "./arc-loop-tools": "./tools.json"
+  }
+}
