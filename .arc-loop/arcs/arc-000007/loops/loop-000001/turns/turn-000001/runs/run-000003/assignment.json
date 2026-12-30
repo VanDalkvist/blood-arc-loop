@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000007",
+  "checks": [
+    {
+      "criterion": "Fresh supported Linux native build/install and exact executable identity; documented help/schema/manifest and CLI output mode probes; no Node fallback.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual native workflow skill add/list and MCP add/doctor/list/call, equivalent structured CLI/MCP positive and negative operations, preserving records and authority boundaries.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Exact reference operation and integration inventory acceptance map; every unsupported/unverified operation explicitly open. Final integrated release and separate independent replay of material Arc3–6 behaviors.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "All six pinned shipped toolbox packages and each declared tool role/selection/input/output/measurement contract exercised on representative positive and negative native provider cases, including disable/re-enable; unimplemented or unverified tools remain open.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "d31258d63235da07be1f2f6596f7091c9f25a8b74c2ff88ea756b06319a730d3",
+  "revision": "0d5220b0b840c869ef13158f5dd0cbb3d71a6595",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "target": "Native full reference CLI MCP and installed toolbox delivery",
+  "turnId": "turn-000001"
+}
