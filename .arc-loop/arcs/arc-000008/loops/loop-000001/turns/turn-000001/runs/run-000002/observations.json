@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "9d1d402d80ae0310870dc3f8661b9de14d6f1d55b7206163cf56267f98ba941f",
+  "checks": [
+    {
+      "evidence": "docs/evidence/historical-correction-run-002.txt",
+      "id": "check-0001",
+      "observed": "Actual paired public historical reference Arcs1/2/7 native same criteria origin, criterion values and reached, missing criteria not-recorded, corrupted binding refusal.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/historical-correction-run-002.txt",
+      "id": "check-0002",
+      "observed": "Actual independently repeated six altered decision controls, valid exact historical decision readable, all 165 source hashes unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/historical-correction-run-002.txt",
+      "id": "check-0003",
+      "observed": "Actual reference/native research ready/missing/outside/decision need/lesson/invalid manifest metadata without copying document; no application inference.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/historical-correction-run-002.txt",
+      "id": "check-0004",
+      "observed": "Independent 5/5 actual paired native/reference, immutable Git selection and current corpus exact records unchanged; scoped historical interoperability achieved.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

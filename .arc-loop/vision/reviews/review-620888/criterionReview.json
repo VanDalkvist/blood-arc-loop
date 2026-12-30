@@ -1,0 +1,52 @@
+{
+  "arcId": "arc-000008",
+  "conditionSha256": "6c310b79a66724eff2f1e1f4e6cb5596225dd20b41f54bb586858fc826fb5144",
+  "continuation": "Arc-000007 delivery and alternate selector corrections.",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/historical-correction-run-002.txt",
+        "id": "check-0003",
+        "observed": "Actual reference/native research ready/missing/outside/decision need/lesson/invalid manifest metadata without copying document; no application inference.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/historical-correction-run-002.txt",
+        "id": "check-0004",
+        "observed": "Independent 5/5 actual paired native/reference, immutable Git selection and current corpus exact records unchanged; scoped historical interoperability achieved.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "7fdd19dabdc6ba7a2a036ce9ba168b28fee05c3eee464b1d61cbde43eec08213",
+  "missing": "Remaining full public CLI/MCP/interface install and exact selector/command parity not yet independently accepted.",
+  "outcome": "open",
+  "reason": "Actual native independently verified historical interoperability and provenance; retain scope distinctions.",
+  "reviewId": "review-620888",
+  "schemaVersion": 1,
+  "seenResults": [
+    "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+    "6588fb437dbac3d80cbea770c0e530c9f1f1b2bcb7c16b00667beba4f4b75027"
+  ],
+  "sequence": 21,
+  "visionBase": {
+    "sha256": "cdc9c96b201abff1e0ef5ec8ee831da369d6c9d04882b2a23f3fc9425ae9f648",
+    "version": "vision-000016"
+  },
+  "visionCriterionId": "ISC-12"
+}

@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000008",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "3c7a1c8224b78278878e3f5c7749f0a25e0965a4e7d0b3ad92a35f092b6adfa2",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Actual supported historical Arc reads, strict persisted decision integrity and project research pointer metadata independently verified; no source mutation, prior negative retained. Public interface delivery remains Arc7.",
+  "verdict": "reached"
+}
