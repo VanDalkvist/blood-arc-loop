@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "The supported current-reference historical schema-2 Arc records with separately declared or turn-bound criteria remain readable through native Blood with correct criterion origin, outcome, and addressed evidence; missing criteria and broken parent links remain explicit.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native persisted Run decision readback validates its schema, address, required contents and cited result digest; altered records are rejected while exact valid historical records remain readable.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Project research pointers expose actual file existence, unsafe or invalid paths, decision and need state, and lesson provenance without reading referenced documents or treating a pointer as application.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The exact frozen current reference records can be inspected without rewriting or migration through native CLI and history; the representative positive and negative controls are independently reproduced with explicit unsupported conditions.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "d6f2df7dc033be1f28b5cf4fd89495a8a7c47dd12c5aad50623216104bf53f69",
+  "revision": "4c467e3268224d245c918110487c29cb3d1be9fc",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "target": "Actual reference-supported historical corpus and native integrity pointers",
+  "turnId": "turn-000001"
+}
