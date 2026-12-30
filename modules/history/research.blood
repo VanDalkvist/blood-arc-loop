@@ -1,0 +1,94 @@
+namespace arc_loop_blood;
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct ArcResearchManifest{pub schema_version:u64,pub arcs:std.json.Value}
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true)
+pub struct ArcResearchEntry{pub title:str,@std.Json(omit_empty:true) pub path:Option<str>,@std.Json(omit_empty:true) pub decision:Option<str>,@std.Json(omit_empty:true) pub need:Option<str>,@std.Json(omit_empty:true) pub lesson:Option<str>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct ArcResearchNeed{pub vision_criterion_id:str,pub status:str,@std.Json(omit_empty:true) pub code:Option<str>,@std.Json(omit_empty:true) pub first:Option<VisionBase>,@std.Json(omit_empty:true) pub current:Option<CriterionSnapshot>,@std.Json(omit_empty:true) pub confirmation:Option<Confirmation>,pub missing:Option<str>,pub contributions:Vec<DeclaredContribution>,@std.Json(omit_empty:true) pub lineage:Option<ShowSource>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct ArcResearchItem{pub kind:str,pub title:str,pub status:str,@std.Json(omit_empty:true) pub code:Option<str>,@std.Json(omit_empty:true) pub path:Option<str>,@std.Json(omit_empty:true) pub exists:Option<bool>,@std.Json(omit_empty:true) pub address:Option<str>,@std.Json(omit_empty:true) pub lesson_id:Option<str>,@std.Json(omit_empty:true) pub decision:Option<AddressedDecision>,@std.Json(omit_empty:true) pub need:Option<ArcResearchNeed>,@std.Json(omit_empty:true) pub lesson:Option<std.json.Value>}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryResearch{pub arc_id:str,pub status:str,pub source:str,@std.Json(omit_empty:true) pub code:Option<str>,pub items:Vec<ArcResearchItem>,@std.Json(omit_empty:true) pub reading:Option<str>}
+pub fn research_base(arc:str,status:str,code:Option<str>)->HistoryResearch{
+ HistoryResearch{arc_id:arc.clone(),status:status.clone(),source:"arc-loop.research.json",code:code.clone(),items:Vec.new<ArcResearchItem>(),reading:.None}
+}
+pub fn research_validate(e:ArcResearchEntry) fails {VisionFailure}{
+ ensure(nonempty(e.title),"INVALID_PROJECT_RESEARCH_FILE")?
+ if e.path is .Some(p){ensure(nonempty(p)&&e.decision is .None&&e.lesson is .None&&e.need is .None,"INVALID_PROJECT_RESEARCH_FILE")?}
+ else if e.lesson is .Some(l){ensure(numeric_identifier(l,"lesson-",6)&&e.decision is .None&&e.need is .None,"INVALID_PROJECT_RESEARCH_FILE")?}
+ else if e.decision is .Some(d){ensure(nonempty(d),"INVALID_PROJECT_RESEARCH_FILE")?;if e.need is .Some(n){ensure(criterion_id(n),"INVALID_PROJECT_RESEARCH_FILE")?}}
+ else{fail VisionFailure.Invalid{code:"INVALID_PROJECT_RESEARCH_FILE"}}
+}
+pub fn research_entries(raw:str,arc:str)->Vec<ArcResearchEntry> fails {VisionFailure,std.json.Bad}{
+ let manifest=std.json.decode<ArcResearchManifest>(raw)?
+ ensure(manifest.schema_version==1,"INVALID_PROJECT_RESEARCH_FILE")?
+ let out=Vec.new<ArcResearchEntry>()
+ if manifest.arcs is .Object{keys,values}{
+  for i in 0..keys.len(){
+   let id=keys.get(i);ensure(numeric_identifier(id,"arc-",6),"INVALID_PROJECT_RESEARCH_FILE")?
+   let value=values.get(i)
+   match value{.List{items}=>{for j in 0..items.len(){let e=std.json.decode<ArcResearchEntry>(std.json.encode(items.get(j)))?;research_validate(e)?;if id==arc{out.push(move e)}}},_=>fail VisionFailure.Invalid{code:"INVALID_PROJECT_RESEARCH_FILE"}}
+  }
+ }else{fail VisionFailure.Invalid{code:"INVALID_PROJECT_RESEARCH_FILE"}}
+ out
+}
+pub fn research_item(kind:str,title:str)->ArcResearchItem{ArcResearchItem{kind:kind.clone(),title:title.clone(),status:"invalid",code:.None,path:.None,exists:.None,address:.None,lesson_id:.None,decision:.None,need:.None,lesson:.None}}
+pub fn research_unsafe(path:str)->bool{
+ if path.starts_with("/")||path.starts_with("\\"){return true}
+ if path.len()>1&&path.byte(1)==':'{return true}
+ for i in 0..path.len(){if path.byte(i)==0{return true}}
+ for part in path.split("/"){if part==".."{return true};for b in part.split("\\"){if b==".."{return true}}}
+ false
+}
+pub fn research_file(title:str,path:str,root:str)->ArcResearchItem needs {std.sys.Fs} fails {std.sys.IoError}{
+ let result=research_item("file",title);result.path=.Some(path.clone())
+ if research_unsafe(path){result.code=.Some("OUTSIDE_PROJECT");return result}
+ if !std.sys.Fs.exists(path)?{result.status="missing";result.exists=.Some(false);result.code=.Some("FILE_NOT_FOUND");return result}
+ let st=std.sys.Fs.lstat(path)?
+ if !(st.kind is std.sys.FileKind.File){result.code=.Some("NOT_FILE");return result}
+ let real=std.sys.Fs.resolve(path)?
+ if real!=root&&!real.starts_with("$root/"){result.code=.Some("OUTSIDE_PROJECT");return result}
+ result.status="ready";result.exists=.Some(true);result
+}
+pub fn research_need(id:str)->ArcResearchNeed needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let n=lineage(id)?
+ let c=n.current.criterion
+ let status=if c.archive is .Some{"archived"}else if c.verification is .Some{"confirmed"}else{"unconfirmed"}
+ let missing:Option<str>=if c.archive is .Some(a){.Some("Criterion $id was archived in ${n.current.version}: ${a.reason}.")}else if c.verification is .Some{.None}else{.Some("Global confirmation of $id is not recorded. Declared Arc contributions and local outcomes do not establish global confirmation.")}
+ ArcResearchNeed{vision_criterion_id:id.clone(),status,code:.None,first:.Some(VisionBase{version:n.first.version.clone(),sha256:n.first.sha256.clone()}),current:.Some(n.current.clone()),confirmation:.Some(n.confirmation.clone()),missing,contributions:n.contributions.clone(),lineage:.Some(n.source.clone())}
+}
+pub fn research_invalid_need(id:str,code:str)->ArcResearchNeed{ArcResearchNeed{vision_criterion_id:id.clone(),status:"invalid",code:.Some(code.clone()),first:.None,current:.None,confirmation:.None,missing:.None,contributions:Vec.new<DeclaredContribution>(),lineage:.None}}
+pub fn arc_research(arc:str)->HistoryResearch needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let file="arc-loop.research.json"
+ if !std.sys.Fs.exists(file)?{return research_base(arc,"absent",.None)}
+ if !(std.sys.Fs.lstat(file)?.kind is std.sys.FileKind.File){return research_base(arc,"error",.Some("INVALID_PROJECT_RESEARCH_FILE"))}
+ let entries:Option<Vec<ArcResearchEntry>>=try{.Some(research_entries(std.sys.Fs.read_text(file)?,arc)?)}catch{_=>.None}
+ if entries is .None{return research_base(arc,"error",.Some("INVALID_PROJECT_RESEARCH_FILE"))}
+ let rows=entries??Vec.new<ArcResearchEntry>()
+ if rows.len()==0{return research_base(arc,"empty",.None)}
+ let result=research_base(arc,"ready",.None);let root=std.sys.Fs.resolve(".")?
+ for e in rows{
+  if e.path is .Some(p){
+   let entry=try{research_file(e.title,p,root)?}catch{_=>{let failed=research_item("file",e.title);failed.path=.Some(p.clone());failed.code=.Some("READ_FAILED");failed}}
+   result.items.push(move entry);continue
+  }
+  if e.lesson is .Some(l){
+   let item=research_item("lesson",e.title);item.lesson_id=.Some(l.clone())
+   try{item.lesson=.Some(std.json.Value.parse(memory_show(l)?)?);item.status="ready"}catch{VisionFailure.Invalid{code}=>{item.code=.Some(code)},_=>{item.code=.Some("READ_FAILED")}}
+   result.items.push(move item);continue
+  }
+  if e.decision is .Some(d){
+   let item=research_item("decision",e.title);item.address=.Some(d.clone())
+   try{item.decision=.Some(addressed_decision(d)?);item.status="ready"}catch{VisionFailure.Invalid{code}=>{item.code=.Some(code)},_=>{item.code=.Some("READ_FAILED")}}
+   if item.decision is .Some{if e.need is .Some(n){item.need=.Some(try{research_need(n)?}catch{VisionFailure.Invalid{code}=>research_invalid_need(n,code),_=>research_invalid_need(n,"READ_FAILED")})}}
+   result.items.push(move item)
+  }
+ }
+ result.reading=.Some("Project-owned references. A ready pointer means the target resolves; it is not proof of reading or application.")
+ result
+}

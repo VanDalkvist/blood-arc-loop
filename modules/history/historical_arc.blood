@@ -1,0 +1,109 @@
+namespace arc_loop_blood;
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct HistoricalArcRecord{pub arc_id:str,pub ideal_state:str,pub schema_version:u64}
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct HistoricalBinding{pub check_id:str,pub id:str}
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct HistoricalCriteriaSource{
+ pub kind:str,@std.Json(omit_empty:true) pub items:Option<Vec<ArcCriterion>>,
+ @std.Json(omit_empty:true) pub bindings:Option<Vec<HistoricalBinding>>,
+ @std.Json(omit_empty:true) pub loop_id:Option<str>,
+ @std.Json(omit_empty:true) pub turn_id:Option<str>,
+ @std.Json(omit_empty:true) pub plan_sha256:Option<str>
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct HistoricalCriteriaRecord{pub arc_id:str,pub criteria:HistoricalCriteriaSource,pub schema_version:u64}
+@derive(std.Json)
+@std.Json(rename_all:"camelCase")
+pub struct HistoryCriteriaOrigin{
+ pub kind:str,@std.Json(omit_empty:true) pub loop_id:Option<str>,
+ @std.Json(omit_empty:true) pub turn_id:Option<str>,@std.Json(omit_empty:true) pub plan_sha256:Option<str>
+}
+pub struct HistoricalArcBasis{pub arc:ArcRecord,pub criteria_origin:HistoryCriteriaOrigin,pub arc_sha256:str}
+pub fn history_origin(kind:str)->HistoryCriteriaOrigin{
+ HistoryCriteriaOrigin{kind:kind.clone(),loop_id:.None,turn_id:.None,plan_sha256:.None}
+}
+pub fn historical_arc_decode(arc_id:str,raw:str)->HistoricalArcRecord fails {VisionFailure,std.json.Bad}{
+ let a=std.json.decode<HistoricalArcRecord>(raw)?
+ ensure(a.arc_id==arc_id&&a.schema_version==2&&nonempty(a.ideal_state),"ARC_RECORD_MISMATCH")?
+ a
+}
+pub fn historical_criteria_decode(arc_id:str,raw:str)->HistoricalCriteriaRecord fails {VisionFailure,std.json.Bad}{
+ let r=std.json.decode<HistoricalCriteriaRecord>(raw)?
+ ensure(r.arc_id==arc_id&&r.schema_version==3,"ARC_CRITERIA_MISMATCH")?
+ let c=r.criteria
+ if c.kind=="declared"{
+  ensure(c.items is .Some&&c.bindings is .None&&c.loop_id is .None&&c.turn_id is .None&&c.plan_sha256 is .None,"INVALID_ARC_CRITERIA")?
+  let items=c.items??Vec.new<ArcCriterion>();ensure(items.len()>0,"INVALID_ARC_CRITERIA")?
+ }else{
+  ensure(c.kind=="turn"&&c.items is .None&&c.bindings is .Some&&c.loop_id is .Some&&c.turn_id is .Some&&c.plan_sha256 is .Some,"INVALID_ARC_CRITERIA")?
+  ensure(numeric_identifier(c.loop_id??"","loop-",6)&&numeric_identifier(c.turn_id??"","turn-",6),"INVALID_ARC_CRITERIA")?
+  let bs=c.bindings??Vec.new<HistoricalBinding>();ensure(bs.len()>0,"INVALID_ARC_CRITERIA")?
+ }
+ r
+}
+pub fn historical_criteria_resolve(a:HistoricalArcRecord,record:Option<HistoricalCriteriaRecord>,loop_record:Option<LoopRecord>,plan:Option<TurnPlan>)->HistoricalArcBasis fails {VisionFailure,std.json.Bad}{
+ let sha=record_hash(std.json.encode(a))?
+ let criteria=Vec.new<ArcCriterion>()
+ let origin=history_origin("not-recorded")
+ let seen=Vec.new<str>()
+ if record is .Some(r){
+  ensure(r.arc_id==a.arc_id,"ARC_CRITERIA_MISMATCH")?
+  let c=r.criteria
+  if c.kind=="declared"{
+   origin=history_origin("separately-declared")
+   if c.items is .Some(xs){for item in xs{
+    ensure(criterion_id(item.id)&&nonempty(item.criterion)&&!seen.contains(item.id),"DUPLICATE_ARC_CRITERION")?
+    seen.push(item.id.clone());criteria.push(item.clone())
+   }}
+  }else{
+   let l=loop_record??fail VisionFailure.Invalid{code:"MISSING_CRITERIA_LOOP"}
+   let p=plan??fail VisionFailure.Invalid{code:"MISSING_CRITERIA_PLAN"}
+   ensure(l.schema_version==2&&l.arc_id==a.arc_id&&c.loop_id==.Some(l.loop_id.clone())&&l.arc_sha256==sha,"LOOP_PARENT_MISMATCH")?
+   ensure(p.schema_version==2&&p.arc_id==a.arc_id&&p.loop_id==l.loop_id&&c.turn_id==.Some(p.turn_id.clone())&&p.loop_sha256==record_hash(std.json.encode(l))?,"PLAN_PARENT_MISMATCH")?
+   ensure(c.plan_sha256==.Some(record_hash(std.json.encode(p))?),"ARC_CRITERIA_PLAN_MISMATCH")?
+   let checks=Vec.new<str>()
+   if c.bindings is .Some(bs){for b in bs{
+    ensure(criterion_id(b.id)&&!seen.contains(b.id),"DUPLICATE_ARC_CRITERION")?
+    ensure(numeric_identifier(b.check_id,"check-",4)&&!checks.contains(b.check_id),"DUPLICATE_CHECK_BINDING")?
+    seen.push(b.id.clone());checks.push(b.check_id.clone())
+    let found=false
+    for check in p.checks{if check.id==b.check_id{ensure(!found&&nonempty(check.criterion),"INVALID_CRITERION_CHECK")?;found=true;criteria.push(ArcCriterion{id:b.id.clone(),criterion:check.criterion.clone()})}}
+    ensure(found,"UNKNOWN_CRITERION_CHECK")?
+   }}
+   origin=HistoryCriteriaOrigin{kind:"separately-bound-to-turn",loop_id:c.loop_id.clone(),turn_id:c.turn_id.clone(),plan_sha256:c.plan_sha256.clone()}
+  }
+ }
+ HistoricalArcBasis{arc:ArcRecord{arc_id:a.arc_id.clone(),criteria,ideal_state:a.ideal_state.clone(),schema_version:2,vision:.None},criteria_origin:origin,arc_sha256:sha}
+}
+pub fn historical_arc_digest(arc_id:str)->str needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let a=historical_arc_decode(arc_id,read_record("${arc_dir(arc_id)?}/arc.json")?)?
+ record_hash(std.json.encode(a))?
+}
+pub fn read_historical_arc(arc_id:str)->HistoricalArcBasis needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let dir=arc_dir(arc_id)?
+ let a=historical_arc_decode(arc_id,read_record("$dir/arc.json")?)?
+ let record:Option<HistoricalCriteriaRecord>=if std.sys.Fs.exists("$dir/arcCriteria.json")?{.Some(historical_criteria_decode(arc_id,read_record("$dir/arcCriteria.json")?)?)}else{.None}
+ let loop_record:Option<LoopRecord>=.None;let plan:Option<TurnPlan>=.None
+ if record is .Some(r){if r.criteria.kind=="turn"{
+  let l=r.criteria.loop_id??"";let t=r.criteria.turn_id??""
+  loop_record=.Some(std.json.decode<LoopRecord>(read_record("$dir/loops/$l/loop.json")?)?)
+  plan=.Some(std.json.decode<TurnPlan>(read_record("$dir/loops/$l/turns/$t/plan.json")?)?)
+ }}
+ historical_criteria_resolve(a,record,loop_record,plan)?
+}
+pub fn hist_historical_arc(source:HistorySource,arc_id:str)->HistoricalArcBasis needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ let dir=arc_dir(arc_id)?;let a=historical_arc_decode(arc_id,hist_read(source,"$dir/arc.json")?)?
+ let record:Option<HistoricalCriteriaRecord>=if hist_exists(source,"$dir/arcCriteria.json")?{.Some(historical_criteria_decode(arc_id,hist_read(source,"$dir/arcCriteria.json")?)?)}else{.None}
+ let loop_record:Option<LoopRecord>=.None;let plan:Option<TurnPlan>=.None
+ if record is .Some(r){if r.criteria.kind=="turn"{
+  let l=r.criteria.loop_id??"";let t=r.criteria.turn_id??""
+  loop_record=.Some(std.json.decode<LoopRecord>(hist_read(source,"$dir/loops/$l/loop.json")?)?)
+  plan=.Some(std.json.decode<TurnPlan>(hist_read(source,"$dir/loops/$l/turns/$t/plan.json")?)?)
+ }}
+ historical_criteria_resolve(a,record,loop_record,plan)?
+}

@@ -57,7 +57,7 @@ pub fn hist_invocation(arc:str,sample:HistorySample)->HistoryInvocationLayer nee
 pub struct HistoryLayers{pub availability:HistoryAvailability,pub invocation_or_contract:HistoryInvocationLayer,pub observed_application:HistoryLayer,pub recipient_result:HistoryRecipient,pub transfer:HistoryTransfer}
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
-pub struct HistoryCase{pub source:HistorySource,pub arc:ArcRecord,pub assessments:Vec<ArcAssessment>,pub latest_assessment:Option<ArcAssessment>,pub linked_criteria:HistoryLinkedCriteria,pub capability_layers:HistoryLayers,pub runs:HistorySample}
+pub struct HistoryCase{pub source:HistorySource,pub arc:ArcRecord,pub criteria_origin:HistoryCriteriaOrigin,pub assessments:Vec<ArcAssessment>,pub latest_assessment:Option<ArcAssessment>,pub linked_criteria:HistoryLinkedCriteria,pub capability_layers:HistoryLayers,pub runs:HistorySample}
 pub fn history_case(arc:str,revision:Option<str>)->str needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
  let source=hist_source(revision)?;let a=hist_arc_record(source,arc)?;let assessments=Vec.new<ArcAssessment>();let base="${arc_dir(arc)?}/assessments"
  for id in hist_ids(source,base,"decision-")?{let record=std.json.decode<ArcAssessment>(hist_read(source,"$base/$id/arcAssessment.json")?)?;ensure(record.arc_id==arc&&record.decision_id==id,"ASSESSMENT_SOURCE_MISMATCH")?;assessments.push(move record)}
@@ -66,7 +66,8 @@ pub fn history_case(arc:str,revision:Option<str>)->str needs {std.sys.Fs,std.sys
  let linked=hist_linked(a,latest,runs)?
  let basis=hist_recipient_basis(latest,runs)?
  let layers=HistoryLayers{availability:hist_availability(source)?,invocation_or_contract:hist_invocation(arc,runs)?,observed_application:HistoryLayer{status:"unknown",meaning:"Free-text observations do not establish actual application."},recipient_result:if latest is .Some(x){HistoryRecipient{status:"recorded",verdict:x.verdict.clone(),decision_id:.Some(x.decision_id.clone()),independently_verified:false,kind:"recorded_local_assessment",summary:.Some(x.summary.clone()),basis,meaning:"Recorded local assessment and cited observations; not independent verification or global confirmation."}}else{HistoryRecipient{status:"unknown",verdict:"unknown",decision_id:.None,independently_verified:false,kind:"recorded_local_assessment",summary:.Some("The actual Arc outcome has not yet been established."),basis,meaning:"Recorded local assessment and cited observations; not independent verification or global confirmation."}},transfer:hist_transfer(arc,runs)?}
- std.json.encode(HistoryCase{source,arc:a,assessments,latest_assessment:latest,linked_criteria:linked,capability_layers:layers,runs})
+ let origin=if a.schema_version==2{hist_historical_arc(source,arc)?.criteria_origin}else{history_origin("at-open")}
+ std.json.encode(HistoryCase{source,arc:a,criteria_origin:origin,assessments,latest_assessment:latest,linked_criteria:linked,capability_layers:layers,runs})
 }
 @derive(std.Json)
 pub struct HistoryComparisonSide{pub contracts:Vec<str>,pub targets:Vec<str>,pub revisions:Vec<str>,pub instruments:Vec<str>,pub samples:Vec<str>}

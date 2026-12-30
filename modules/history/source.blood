@@ -62,7 +62,13 @@ pub fn hist_vision_record(s:HistorySource,id:str)->Vision needs {std.sys.Fs,std.
  fail VisionFailure.Invalid{code:"UNKNOWN_VISION_VERSION"}
 }
 pub fn hist_arc_record(s:HistorySource,id:str)->ArcRecord needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
- let a=std.json.decode<ArcRecord>(hist_read(s,"${arc_dir(id)?}/arc.json")?)?
- ensure(a.arc_id==id,"ARC_PATH_MISMATCH")?
+ let raw=hist_read(s,"${arc_dir(id)?}/arc.json")?
+ let value=std.json.Value.parse(raw)?
+ let version=if value.get_view("schemaVersion") is .Some(v){v.as_u64()??0}else{0}
+ if version==2{return hist_historical_arc(s,id)?.arc}
+ let a=std.json.decode<ArcRecord>(raw)?
+ ensure(a.arc_id==id&&a.schema_version==4&&a.criteria.len()>0,"ARC_PATH_MISMATCH")?
+ ensure(!hist_exists(s,"${arc_dir(id)?}/arcCriteria.json")?,"MIXED_ARC_INTENT")?
+ if a.vision is .Some(pin){ensure(digest(hist_vision_record(s,pin.version)?)?==pin.sha256,"VISION_PIN_MISMATCH")?}
  a
 }

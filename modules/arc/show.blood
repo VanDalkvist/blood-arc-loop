@@ -18,7 +18,7 @@ pub struct ArcOrientation { pub pending_returns: Vec<RunAssignment>, pub verdict
 pub struct CompareReassessment { pub reassessment: std.json.Value }
 @derive(std.Json)
 @std.Json(rename_all: "camelCase")
-pub struct ArcView { pub arc_id: str, pub criteria: Vec<ArcCriterion>, pub ideal_state: str, pub loops: Vec<LoopView>, pub orientation: RecoveryOrientation, pub position: ArcPosition, pub reassessment: std.json.Value, pub vision: Option<ArcVisionBinding> }
+pub struct ArcView { pub arc_id: str,pub criteria_origin:HistoryCriteriaOrigin,pub research:HistoryResearch, pub criteria: Vec<ArcCriterion>, pub ideal_state: str, pub loops: Vec<LoopView>, pub orientation: RecoveryOrientation, pub position: ArcPosition, pub reassessment: std.json.Value, pub vision: Option<ArcVisionBinding> }
 pub fn arc_position(arc: str)->ArcPosition needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     if latest_assessment(arc)? is .Some(a) {
         return ArcPosition {decision_id:.Some(a.decision_id.clone()),evidence:a.evidence.clone(),owner_decision:a.owner_decision.clone(),summary:.Some(a.summary.clone()),verdict:a.verdict.clone()}
@@ -45,8 +45,7 @@ pub fn show_arc(arc: str)->ArcView needs {std.sys.Fs,std.sys.Process} fails {Vis
                 let assignment=read_assignment(address)?
                 let decisions=Vec.new<RunDecision>()
                 for d in ids("${run_dir(address)?}/decisions","decision-")? {
-                    let decision=std.json.decode<RunDecision>(read_record("${run_dir(address)?}/decisions/$d/decision.json")?)?
-                    ensure(decision.result_sha256==record_hash(std.json.encode(verify_address(address)?.result))?,"DECISION_RESULT_MISMATCH")?
+                    let decision=read_run_decision(address,d)?
                     decisions.push(move decision)
                 }
                 let receipt:Option<RunReceipt>=if std.sys.Fs.exists("${run_dir(address)?}/result.json")? {.Some(verify_address(address)?)}else{.None}
@@ -62,5 +61,6 @@ pub fn show_arc(arc: str)->ArcView needs {std.sys.Fs,std.sys.Process} fails {Vis
     }
     let position=arc_position(arc)?
     let reassessment=if a.vision is .Some {std.json.decode<CompareReassessment>(vision_compare(arc)?)?.reassessment}else{std.json.Value.parse("null")?}
-    ArcView {arc_id:arc.clone(),criteria:a.criteria.clone(),ideal_state:a.ideal_state.clone(),loops:move loops,orientation:recover_orientation(arc)?,position:move position,reassessment,vision:a.vision.clone()}
+    let origin=if a.schema_version==2 {read_historical_arc(arc)?.criteria_origin}else{history_origin("at-open")}
+    ArcView {arc_id:arc.clone(),criteria_origin:origin,research:arc_research(arc)?,criteria:a.criteria.clone(),ideal_state:a.ideal_state.clone(),loops:move loops,orientation:recover_orientation(arc)?,position:move position,reassessment,vision:a.vision.clone()}
 }

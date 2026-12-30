@@ -140,10 +140,19 @@ pub fn ids(path: str, prefix: str) -> Vec<str> needs { std.sys.Fs } fails { Visi
     output
 }
 pub fn read_arc(arc_id: str) -> ArcRecord needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
-    let v=std.json.decode<ArcRecord>(read_record("${arc_dir(arc_id)?}/arc.json")?)?
+    let raw=read_record("${arc_dir(arc_id)?}/arc.json")?
+    let value=std.json.Value.parse(raw)?
+    let schema=if value.get_view("schemaVersion") is .Some(v){v.as_u64()??0}else{0}
+    if schema==2 {return read_historical_arc(arc_id)?.arc}
+    let v=std.json.decode<ArcRecord>(raw)?
     ensure(v.arc_id==arc_id && v.schema_version==4 && v.criteria.len()>0,"ARC_RECORD_MISMATCH")?
     if v.vision is .Some(pin) { ensure(digest(read_vision(pin.version)?)?==pin.sha256,"VISION_PIN_MISMATCH")? }
     move v
+}
+pub fn arc_basis_digest(arc:str)->str needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let a=read_arc(arc)?
+    if a.schema_version==2 {return historical_arc_digest(arc)?}
+    record_hash(std.json.encode(a))?
 }
 pub fn all_arcs() -> Vec<ArcRecord> needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     let out=Vec.new<ArcRecord>()
@@ -179,7 +188,7 @@ pub fn create_arc(ideal: str, criteria: Vec<ArcCriterion>, binding: Option<ArcBi
 pub fn read_loop(arc: str, id: str) -> LoopRecord needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
     ensure(numeric_identifier(id,"loop-",6),"INVALID_LOOP_ID")?
     let v=std.json.decode<LoopRecord>(read_record("${arc_dir(arc)?}/loops/$id/loop.json")?)?
-    ensure(v.schema_version==2 && v.arc_id==arc && v.loop_id==id && v.arc_sha256==record_hash(std.json.encode(read_arc(arc)?))?,"LOOP_PARENT_MISMATCH")?
+    ensure(v.schema_version==2 && v.arc_id==arc && v.loop_id==id && v.arc_sha256==arc_basis_digest(arc)?,"LOOP_PARENT_MISMATCH")?
     move v
 }
 pub fn read_plan(address: str) -> TurnPlan needs { std.sys.Fs } fails { VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed } {
@@ -201,7 +210,7 @@ pub fn plan_arc_internal(arc: str, question: str, p: Prediction, selection:Optio
     let selected: Option<str> = .None
     for id in existing { if read_loop(arc,id)?.question==question { ensure(selected is .None,"AMBIGUOUS_QUESTION")?;selected=.Some(id.clone()) } }
     let loop_id=selected ?? record_id("loop-",existing.len()+1,6)
-    let loop_record=LoopRecord {arc_id:arc.clone(),arc_sha256:record_hash(std.json.encode(a))?,loop_id:loop_id.clone(),question:question.clone(),schema_version:2}
+    let loop_record=LoopRecord {arc_id:arc.clone(),arc_sha256:arc_basis_digest(arc)?,loop_id:loop_id.clone(),question:question.clone(),schema_version:2}
     write_record("$root/$loop_id/loop.json",std.json.encode(loop_record))?
     let checks=Vec.new<ArcCheck>()
     let index:u64=1
@@ -425,6 +434,13 @@ pub fn check_native_target(arc:str,plan:str,target:str,sample:Option<str>)->RunR
     let a=assign_run_internal(arc,plan,target,revision,sample,.Some(p.checks[0].id.clone()))?
     check_native_address(arc,a.address)?
 }
+pub fn read_run_decision(address:str,id:str)->RunDecision needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let a=read_assignment(address)?
+    let d=std.json.decode<RunDecision>(read_record("${run_dir(address)?}/decisions/$id/decision.json")?)?
+    ensure(d.schema_version==2&&d.decision_id==id&&d.arc_id==a.arc_id&&d.loop_id==a.loop_id&&d.turn_id==a.turn_id&&d.run_id==a.run_id&&nonempty(d.decision)&&nonempty(d.reason),"DECISION_RECORD_MISMATCH")?
+    ensure(d.result_sha256==record_hash(std.json.encode(verify_address(address)?.result))?,"DECISION_RESULT_MISMATCH")?
+    d
+}
 pub fn decide_run(arc:str,address:str,decision:str,reason:str) -> RunDecision needs {std.sys.Fs,std.sys.Process} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     let receipt=verify_address(address)?
     let a=receipt.assignment
@@ -432,7 +448,7 @@ pub fn decide_run(arc:str,address:str,decision:str,reason:str) -> RunDecision ne
     let root="${run_dir(address)?}/decisions"
     let existing=ids(root,"decision-")?
     for id in existing {
-        let previous=std.json.decode<RunDecision>(read_record("$root/$id/decision.json")?)?
+        let previous=read_run_decision(address,id)?
         if previous.decision==decision && previous.reason==reason {return move previous}
     }
     let id=record_id("decision-",existing.len()+1,6)
