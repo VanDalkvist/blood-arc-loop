@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000007",
+  "assignmentSha256": "2f26fc5efbb9d74fa75dfefcd82b4367a449c9659cfe0109361ac5d2bd47fd94",
+  "checks": [
+    {
+      "evidence": "docs/evidence/delivery-run-003.txt",
+      "id": "check-0001",
+      "observed": "Actual one-command fresh Linux native install and exact executable SHA, native help/schema/manifest/formats with actual result and structured error controls; 12/12 native tests and local actual core34/34, no hidden Node product runtime.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-003.txt",
+      "id": "check-0002",
+      "observed": "Actual native skill and MCP doctor35/list/call, selected exact alternate selectors and same error envelope, independent installed official pinned helper registration Pi/OpenCode/VSCode/default/custom and representative Amp/Claude/Cursor/Codex. Correct typed argv, no startup execution/config outside disposable fixture.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-003.txt",
+      "id": "check-0003",
+      "observed": "Independent exact final source and binary actual native/reference43/43 plus installed 9/9 groups/25 controls, reference stable0.41.1; supported current Linux scope with explicit helper, actual historical/evidence integrity. No every-client/non-Linux or future-release claim.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-003.txt",
+      "id": "check-0004",
+      "observed": "Actual fresh five default and explicit all11 native tools across six shipped packages, SDK compiled/attached/call, live public release Sensor and separate MCP Gate, exact role/coverage/negative selected Effect INCONCLUSIVE, corrected outcome and experience/harness cases, immutable evidence boundaries.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000003",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

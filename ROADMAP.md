@@ -2,18 +2,18 @@
 
 What Arc Loop can already do and what work remains.
 
-**7 of 8 arcs reached**
+**8 of 8 arcs reached**
 
 | 🟡 In progress or open | ⚪ Planned | 🔴 Not reached | 🟢 Reached |
 |:---:|:---:|:---:|:---:|
-| **1** | **0** | **0** | **7** |
+| **0** | **0** | **0** | **8** |
 
-## 🟡 In progress or open · 1
+## 🟡 In progress or open · 0
 
 A question has been planned or an assessment remains open.
 
-- **[Arc 7](.arc-loop/arcs/arc-000007/arc.json)** — A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.  
-  Open · [Decision 2](.arc-loop/arcs/arc-000007/assessments/decision-000002/arcAssessment.json) · [Vision: ISC-12, ISC-13](.arc-loop/vision/versions/vision-000005/vision.json)
+None yet.
+
 
 ## ⚪ Planned · 0
 
@@ -29,7 +29,7 @@ The latest assessment was negative. Earlier decisions remain in the history.
 None yet.
 
 
-## 🟢 Reached · 7
+## 🟢 Reached · 8
 
 An assessment confirms the Arc's own outcome. Follow the links to its original promise and the evidence supporting the decision.
 
@@ -45,6 +45,8 @@ An assessment confirms the Arc's own outcome. Follow the links to its original p
   [Decision 1](.arc-loop/arcs/arc-000005/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-11](.arc-loop/vision/versions/vision-000004/vision.json)
 - **[Arc 6](.arc-loop/arcs/arc-000006/arc.json)** — A developer can reconstruct the evolution of the product and harness from native Blood Arc Loop history, compare specific Vision and Run samples and recover the evidence that supports meaningful progress.  
   [Decision 2](.arc-loop/arcs/arc-000006/assessments/decision-000002/arcAssessment.json) · [Vision: ISC-8, ISC-9](.arc-loop/vision/versions/vision-000004/vision.json)
+- **[Arc 7](.arc-loop/arcs/arc-000007/arc.json)** — A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.  
+  [Decision 3](.arc-loop/arcs/arc-000007/assessments/decision-000003/arcAssessment.json) · [Vision: ISC-12, ISC-13](.arc-loop/vision/versions/vision-000005/vision.json)
 - **[Arc 8](.arc-loop/arcs/arc-000008/arc.json)** — A developer can open and inspect the current reference's existing historical project records in native Blood, keep immutable evidence intact and trust the validated addressed data and project research pointers.  
   [Decision 2](.arc-loop/arcs/arc-000008/assessments/decision-000002/arcAssessment.json) · [Vision: ISC-8, ISC-12](.arc-loop/vision/versions/vision-000013/vision.json)
 

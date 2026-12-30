@@ -1,0 +1,66 @@
+{
+  "arcId": "arc-000007",
+  "conditionSha256": "6c310b79a66724eff2f1e1f4e6cb5596225dd20b41f54bb586858fc826fb5144",
+  "decisionId": "decision-000003",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/delivery-run-003.txt",
+        "id": "check-0001",
+        "observed": "Actual one-command fresh Linux native install and exact executable SHA, native help/schema/manifest/formats with actual result and structured error controls; 12/12 native tests and local actual core34/34, no hidden Node product runtime.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/delivery-run-003.txt",
+        "id": "check-0002",
+        "observed": "Actual native skill and MCP doctor35/list/call, selected exact alternate selectors and same error envelope, independent installed official pinned helper registration Pi/OpenCode/VSCode/default/custom and representative Amp/Claude/Cursor/Codex. Correct typed argv, no startup execution/config outside disposable fixture.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/delivery-run-003.txt",
+        "id": "check-0003",
+        "observed": "Independent exact final source and binary actual native/reference43/43 plus installed 9/9 groups/25 controls, reference stable0.41.1; supported current Linux scope with explicit helper, actual historical/evidence integrity. No every-client/non-Linux or future-release claim.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "3e4c1d3d58c35c8ab3003ff0348c386eabbe65b93cf9f8576e1cc0d6ec37f4e3",
+  "outcome": "confirm",
+  "reason": "Actual independent exact final native Linux installed product and scoped current reference parity demonstrated; all known material gaps from prior native negative Runs corrected and verified.",
+  "reviewId": "review-791843",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+    "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+    "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554"
+  ],
+  "sequence": 22,
+  "verification": "Actual fresh native installation, current reference native/CLI/MCP43/43 and installed independent9/9 groups, official pinned external registration adapter representative clients incl actual Pi, explicit non-Linux/every-client and hosted CID boundary. docs/evidence/delivery-run-003.txt.",
+  "visionBase": {
+    "sha256": "cdc9c96b201abff1e0ef5ec8ee831da369d6c9d04882b2a23f3fc9425ae9f648",
+    "version": "vision-000016"
+  },
+  "visionCriterionId": "ISC-12"
+}

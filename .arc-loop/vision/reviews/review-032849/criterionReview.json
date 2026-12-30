@@ -1,0 +1,38 @@
+{
+  "arcId": "arc-000007",
+  "conditionSha256": "509b15d93d0d68cae0f7b9b0f980c5c1f3bf16f9aab5a658c513ce5c749d1b1b",
+  "decisionId": "decision-000003",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/delivery-run-003.txt",
+        "id": "check-0004",
+        "observed": "Actual fresh five default and explicit all11 native tools across six shipped packages, SDK compiled/attached/call, live public release Sensor and separate MCP Gate, exact role/coverage/negative selected Effect INCONCLUSIVE, corrected outcome and experience/harness cases, immutable evidence boundaries.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+      "runId": "run-000003",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "41e5ce99e824bf5b02253e21cf85b839605c8a729bf4c8ad09a407437d6fb4f5",
+  "outcome": "confirm",
+  "reason": "Actual independent exact final native Linux installed product and scoped current reference parity demonstrated; all known material gaps from prior native negative Runs corrected and verified.",
+  "reviewId": "review-032849",
+  "schemaVersion": 1,
+  "seenResults": [
+    "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+    "5a9b2da484a9678aa34d415fbb3227da40624488fff4cfbffc29dc7aa7516433",
+    "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554"
+  ],
+  "sequence": 23,
+  "verification": "Actual six native toolboxes and all11 exact roles/selection, SDK example, installed25 controls, live public release Sensor/Gate, Effect unavailable remains INCONCLUSIVE; historical receipt and authority boundaries. docs/evidence/delivery-run-003.txt.",
+  "visionBase": {
+    "sha256": "f63842ae7aa60f406b776406455990b11c9b03cbb748730ec0bdce7d2d2a41f8",
+    "version": "vision-000017"
+  },
+  "visionCriterionId": "ISC-13"
+}
