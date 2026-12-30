@@ -1,0 +1,7 @@
+{
+  "name": "@arc-loop/release-evidence",
+  "version": "0.1.0",
+  "exports": {
+    "./arc-loop-tools": "./tools.json"
+  }
+}

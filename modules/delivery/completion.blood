@@ -1,0 +1,69 @@
+namespace arc_loop_blood;
+// Completion reads the same installed agent schema; it never invokes a product
+// handler, mutates connections or installs shell configuration.
+@derive(std.Json)
+pub struct DeliveryCandidate{pub value:str,@std.Json(omit_empty:true) pub description:Option<str>}
+pub fn delivery_completion_script(shell:str)->str fails{VisionFailure}{
+    if shell=="bash"{return r#"_arc_loop_complete() {
+  local IFS=$'\013'
+  COMPREPLY=( $(COMPLETE=bash _COMPLETE_INDEX="$COMP_CWORD" arc-loop -- "${COMP_WORDS[@]}") )
+}
+complete -o default -o bashdefault -F _arc_loop_complete arc-loop"#}
+    if shell=="zsh"{return r#"#compdef arc-loop
+_arc_loop_complete() {
+  local -a candidates
+  candidates=("${(@f)$(COMPLETE=zsh _COMPLETE_INDEX=$((CURRENT-1)) arc-loop -- "${words[@]}")}")
+  _describe 'arc-loop' candidates
+}
+compdef _arc_loop_complete arc-loop"#}
+    if shell=="fish"{return r#"complete --keep-order --exclusive --command arc-loop --arguments "(COMPLETE=fish arc-loop -- (commandline --current-process --tokenize --cut-at-cursor) (commandline --current-token))""#}
+    if shell=="nushell"{return r#"# External completer for arc-loop
+# Add to $env.config.completions.external.completer.
+let arc_loop_completer = {|spans| COMPLETE=nushell arc-loop -- ...$spans | from json }"#}
+    fail VisionFailure.Invalid{code:"INVALID_COMPLETION_SHELL"}
+}
+priv fn dc_add(mut result:Vec<DeliveryCandidate>,value:str,description:Option<str>,prefix:str){if !value.starts_with(prefix){return};for row in result{if row.value==value{return}};result.push(DeliveryCandidate{value:value.clone(),description:description.clone()})}
+priv fn dc_flags()->Vec<str>{["--help","--json","--format","--schema","--llms","--llms-full","--full-output","--filter-output","--token-count","--token-limit","--token-offset","--version","--mcp"].to_vec()}
+priv fn dc_flag(name:str)->str{let out="--";for i in 0..name.len(){let c=name.byte(i);if c>=65u8&&c<=90u8{out.push("-");out.push(std.text.from_utf8_slice([c+32u8])??"")}else{out.push(name[i..i+1])}};move out}
+priv fn dc_manifest_commands()->Vec<str>{
+    let out=delivery_agent_names()
+    for name in ["tools add","tools archive","tools disable","tools enable","tools list","tools remove","tools preflight","tools call","skills add","skills list","mcp add","mcp doctor","completions"]{out.push(name.clone())};move out
+}
+priv fn dc_candidates(words:Vec<str>,index:u64)->Vec<DeliveryCandidate> needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let result=Vec.new<DeliveryCandidate>();let current=if index<words.len(){words[index].clone()}else{""};let before=Vec.new<str>()
+    for i in 0..std.num.min(index,words.len()){if i==0&&words[i]=="arc-loop"{continue};before.push(words[i].clone())}
+    let group="";let op="";for x in before{if x.starts_with("-"){continue};if group.is_empty(){group=x.clone()}else if op.is_empty(){op=x.clone();break}}
+    let commands=dc_manifest_commands()
+    if current.starts_with("-"){
+        for flag in dc_flags(){dc_add(mut result,flag,.None,current)}
+        if !group.is_empty(){
+            let args=if group=="prepare"{["prepare"].to_vec()}else if !op.is_empty(){[group.clone(),op.clone()].to_vec()}else{Vec.new<str>()}
+            if group=="tools"&&op=="call"&&before.len()>=3{args.push(before[2].clone())}
+            if args.len()>0{let schema=try{std.json.Value.parse(delivery_schema(args)?)?}catch{_=>.Null};let props=(schema.get("options")??.Null).get("properties")??.Null;if props is .Object{keys,..}{for i in 0..keys.len(){dc_add(mut result,dc_flag(keys[i]),.None,current)}}}
+            if group=="skills"&&op=="add"{for f in ["--no-global","--depth"]{dc_add(mut result,f,.None,current)}}
+            if group=="mcp"&&op=="add"{for f in ["--no-global","--agent","--command","-c"]{dc_add(mut result,f,.None,current)}}
+        };return move result
+    }
+    if before.len()>0&&before[before.len()-1]=="--format"{for f in ["toon","json","yaml","md","jsonl"]{dc_add(mut result,f,.None,current)};return move result}
+    if before.len()>0&&before[before.len()-1]=="--agent"{for f in ["amp","claude-code","cursor","codex"]{dc_add(mut result,f,.None,current)};return move result}
+    if group.is_empty(){for c in commands{let parts=c.split(" ");dc_add(mut result,parts[0],.None,current)};return move result}
+    if group=="completions"{for shell in ["bash","fish","nushell","zsh"]{dc_add(mut result,shell,.None,current)};return move result}
+    if op.is_empty(){for c in commands{let parts=c.split(" ");if parts.len()>1&&parts[0]==group{let desc=delivery_description(c);dc_add(mut result,parts[1],if desc.is_empty(){.None}else{.Some(desc)},current)}};return move result}
+    if group=="tools"&&op=="call"&&before.len()==2{for t in tool_list()?.tools{if t.state=="active"&&t.issue is .None{dc_add(mut result,t.id,.Some(t.purpose.clone()),current)}};return move result}
+    if before.len()>0&&before[before.len()-1].starts_with("--"){
+        let args=if group=="prepare"{["prepare"].to_vec()}else{[group.clone(),op.clone()].to_vec()};if group=="tools"&&op=="call"&&before.len()>=3{args.push(before[2].clone())}
+        let schema=try{std.json.Value.parse(delivery_schema(args)?)?}catch{_=>.Null};let props=(schema.get("options")??.Null).get("properties")??.Null
+        if props is .Object{keys,values}{for i in 0..keys.len(){if dc_flag(keys[i])!=before[before.len()-1]{continue};if (values[i].get("enum")??.Null) is .List{items}{for j in 0..items.len(){if items[j] is .Str{value:s}{dc_add(mut result,s,.None,current)}}}}}
+    };move result
+}
+pub fn delivery_completion_query(shell:str,args:Vec<str>)->str needs{std.sys.Fs,std.sys.Env} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let words=Vec.new<str>();let sep=false;for a in args{if a=="--"&&!sep{sep=true;continue};words.push(a.clone())}
+    if words.len()==0{return delivery_completion_script(shell)?}
+    let raw=std.sys.Env.var("_COMPLETE_INDEX")??"${words.len()-1}";let index:u64=0;for i in 0..raw.len(){let c=raw.byte(i);ensure(c>=48u8&&c<=57u8&&index<1000000,"INVALID_COMPLETION_INDEX")?;index=index*10+(c-48u8).to_u64()}
+    let result=dc_candidates(words,index)?;if shell=="nushell"{return std.json.encode(result)}
+    ensure(["bash","zsh","fish"].to_vec().contains(shell),"INVALID_COMPLETION_SHELL")?
+    let out="";for i in 0..result.len(){if i>0{out.push(if shell=="bash"{"\u{b}"}else{"\n"})};let c=result[i];out.push(if shell=="zsh"{c.value.replace(":","\\:")}else{c.value.clone()});if shell!="bash"{if c.description is .Some(d){out.push(if shell=="fish"{"\t"}else{":"});out.push(d)}}};move out
+}
+test "Completion hook is generated for all four shells"{
+    for shell in ["bash","zsh","fish","nushell"]{assert delivery_completion_script(shell)?.contains("COMPLETE=")}
+}

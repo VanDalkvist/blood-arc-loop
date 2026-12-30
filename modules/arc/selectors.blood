@@ -1,0 +1,106 @@
+namespace arc_loop_blood;
+
+@derive(std.Json,std.Eq)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct RunSelector {
+    @std.Json(omit_empty:true) pub address:Option<str>,
+    @std.Json(omit_empty:true) pub plan:Option<str>,
+    @std.Json(omit_empty:true) pub question:Option<str>,
+    @std.Json(omit_empty:true) pub hypothesis:Option<str>,
+    @std.Json(omit_empty:true) pub target:Option<str>,
+    @std.Json(omit_empty:true) pub revision:Option<str>,
+    @std.Json(omit_empty:true) pub sample:Option<str>,
+    @std.Json(omit_empty:true) pub check_id:Option<str>
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct AssessmentEvidenceSelection {
+    pub criterion_id:str,
+    @std.Json(omit_empty:true) pub address:Option<str>,
+    @std.Json(omit_empty:true) pub plan:Option<str>,
+    @std.Json(omit_empty:true) pub question:Option<str>,
+    @std.Json(omit_empty:true) pub hypothesis:Option<str>,
+    @std.Json(omit_empty:true) pub target:Option<str>,
+    @std.Json(omit_empty:true) pub revision:Option<str>,
+    @std.Json(omit_empty:true) pub sample:Option<str>,
+    @std.Json(omit_empty:true) pub check_id:Option<str>
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields:true,rename_all:"camelCase")
+pub struct AssessmentSelectionInput {
+    pub evidence:Vec<AssessmentEvidenceSelection>,
+    @std.Json(omit_empty:true) pub owner_decision:Option<OwnerDecision>,
+    pub summary:str,pub verdict:str
+}
+pub fn selector_match(focus:Option<str>,actual:str)->bool {
+    if focus is .Some(value){return value==actual}
+    true
+}
+pub fn selector_validate(focus:Option<str>) fails {VisionFailure} {
+    if focus is .Some(value){ensure(nonempty(value),"INVALID_SELECTOR")?}
+}
+pub fn selector_one(items:Vec<str>,noun:str)->str fails {VisionFailure} {
+    ensure(items.len()>0,"NO_MATCHING_$noun")?
+    ensure(items.len()==1,"AMBIGUOUS_$noun")?
+    items[0].clone()
+}
+pub fn select_plan_candidates(arc:str,plan:Option<str>,question:Option<str>,hypothesis:Option<str>)->Vec<str> needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    selector_validate(plan)?;selector_validate(question)?;selector_validate(hypothesis)?
+    let _=read_arc(arc)?
+    let root="${arc_dir(arc)?}/loops"
+    let candidates=Vec.new<str>()
+    for l in ids(root,"loop-")? {
+        let loop_record=read_loop(arc,l)?
+        if !selector_match(question,loop_record.question){continue}
+        for t in ids("$root/$l/turns","turn-")? {
+            let address="$arc/$l/$t"
+            if !selector_match(plan,address){continue}
+            let frozen=read_plan(address)?
+            if selector_match(hypothesis,frozen.hypothesis){candidates.push(address.clone())}
+        }
+    }
+    move candidates
+}
+pub fn select_plan(arc:str,plan:Option<str>,question:Option<str>,hypothesis:Option<str>)->str needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    selector_one(select_plan_candidates(arc,plan,question,hypothesis)?,"PLAN")?
+}
+pub fn select_run(arc:str,s:RunSelector,mode:str)->str needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(["fact","local","external"].to_vec().contains(mode),"INVALID_SELECTOR_MODE")?
+    selector_validate(s.address)?;selector_validate(s.target)?;selector_validate(s.revision)?;selector_validate(s.sample)?;selector_validate(s.check_id)?
+    let candidates=Vec.new<str>()
+    let plans=select_plan_candidates(arc,s.plan,s.question,s.hypothesis)?
+    for address in all_run_addresses(arc)?{
+        if !selector_match(s.address,address){continue}
+        let a=read_assignment(address)?
+        let parent="${a.arc_id}/${a.loop_id}/${a.turn_id}"
+        if !plans.contains(parent)||!selector_match(s.target,a.target)||!selector_match(s.revision,a.revision){continue}
+        if s.sample is .Some(sample){if a.sample!=.Some(sample.clone()){continue}}
+        if s.check_id is .Some(check_id){
+            let found=false
+            for c in a.checks{if c.id==check_id{found=true}}
+            if !found{continue}
+        }
+        if mode=="local"&&a.local_check is .None{continue}
+        if mode=="external"&&a.local_check is .Some{continue}
+        if mode=="fact"&&!std.sys.Fs.exists("${run_dir(address)?}/result.json")?{continue}
+        candidates.push(address.clone())
+    }
+    selector_one(candidates,"ASSIGNMENT")?
+}
+pub fn resolve_assessment_input(arc:str,payload:str)->AssessmentInput needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let input=std.json.decode<AssessmentSelectionInput>(payload)?
+    let evidence=Vec.new<EvidenceInput>()
+    for item in input.evidence{
+        ensure(nonempty(item.criterion_id),"INVALID_SELECTOR")?
+        let s=RunSelector{address:item.address.clone(),plan:item.plan.clone(),question:item.question.clone(),hypothesis:item.hypothesis.clone(),target:item.target.clone(),revision:item.revision.clone(),sample:item.sample.clone(),check_id:item.check_id.clone()}
+        let address=select_run(arc,s,"fact")?
+        let a=read_assignment(address)?
+        let check=if item.check_id is .Some(id){id.clone()}else{
+            ensure(a.checks.len()>0,"NO_MATCHING_CHECK")?
+            ensure(a.checks.len()==1,"AMBIGUOUS_CHECK")?
+            a.checks[0].id.clone()
+        }
+        evidence.push(EvidenceInput{address:address.clone(),check_id:check.clone(),criterion_id:item.criterion_id.clone()})
+    }
+    AssessmentInput{evidence:move evidence,owner_decision:input.owner_decision.clone(),summary:input.summary.clone(),verdict:input.verdict.clone()}
+}

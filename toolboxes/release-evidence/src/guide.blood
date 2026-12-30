@@ -1,0 +1,48 @@
+namespace release_evidence_provider;
+@derive(std.Show)
+pub struct Invalid{pub code:str}
+pub fn require(ok:bool,code:str) fails{Invalid}{if !ok{fail Invalid{code:code.clone()}}}
+pub fn member(v:std.json.Value,k:str)->std.json.Value{v.get(k)??.Null}
+pub fn text(v:std.json.Value)->str fails{Invalid}{if v is .Str{value:s}{require(!s.trim().is_empty(),"INVALID_RELEASE_GUIDE_INPUT")?;s.clone()}else{fail Invalid{code:"INVALID_RELEASE_GUIDE_INPUT"}}}
+priv fn optional(v:std.json.Value,defaultValue:str)->str fails{Invalid}{if v is .Null{defaultValue.clone()}else{text(v)?}}
+pub fn exact_version(s:str)->semver.Version fails{Invalid}{
+    require(s.len()<=256,"INVALID_RELEASE_GUIDE_INPUT")?
+    let v=try{semver.Version.parse(s)?}catch{semver.Error{..}=>fail Invalid{code:"INVALID_RELEASE_GUIDE_INPUT"}}
+    require(v.major<=9007199254740991u64&&v.minor<=9007199254740991u64&&v.patch<=9007199254740991u64,"INVALID_RELEASE_GUIDE_INPUT")?
+    move v
+}
+@derive(std.Json)
+pub struct Basis{pub stage:str,pub impact:str,@std.Json(omit_empty:true) pub previousVersion:Option<str>}
+@derive(std.Json)
+pub struct Advice{pub basis:Basis,pub questions:Vec<str>,pub source:str,pub scope:str,pub suggestion:str,pub reason:str,@std.Json(omit_empty:true) pub candidateVersion:Option<str>,@std.Json(omit_empty:true) pub next:Option<str>}
+priv fn advice(basis:Basis,suggestion:str,reason:str,candidate:Option<str>)->Advice{
+    Advice{basis:basis.clone(),questions:["Which independent change is complete, in which package, and what changes for its recipient?","Which public contract changed: compatible correction, new capability or breaking behavior?","Is the change delivered product behavior or only a plan, research, and evidence?"].to_vec(),source:"https://semver.org/spec/v2.0.0.html",scope:"advice-only",suggestion:suggestion.clone(),reason:reason.clone(),candidateVersion:candidate.clone(),next:if candidate is .Some(_){.Some("To release this slice, retain the independently expected full Git commit. A local bump, local tag or passing test does not establish remote publication.")}else{.None}}
+}
+pub fn guide(input:std.json.Value,context:std.json.Value)->Advice fails{Invalid}{
+    require(input is .Object,"INVALID_RELEASE_GUIDE_INPUT")?
+    let stage=optional(member(input,"stage"),"undecided")?;let impact=optional(member(input,"impact"),"uncertain")?
+    require(["work-in-progress","complete","undecided"].to_vec().contains(stage)&&["evidence-only","compatible-fix","new-capability","breaking","uncertain"].to_vec().contains(impact),"INVALID_RELEASE_GUIDE_INPUT")?
+    let previous=member(input,"previousVersion");let previousVersion:Option<str>=if previous is .Null{.None}else{.Some(text(previous)?)}
+    let version:Option<semver.Version>=if previousVersion is .Some(s){.Some(exact_version(s)?)}else{.None}
+    let policy=optional(member(member(context,"settings"),"initialDevelopment"),"unspecified")?
+    require(policy=="minor-for-features-and-breaking"||policy=="unspecified","INVALID_INITIAL_DEVELOPMENT_CONVENTION")?
+    let basis=Basis{stage:stage.clone(),impact:impact.clone(),previousVersion}
+    if stage=="work-in-progress"{return advice(basis,"no-release-now","An intermediate commit is not an independently completed release.",.None)}
+    if impact=="evidence-only"{return advice(basis,"no-bump-needed","Evidence-only changes do not change the delivered contract.",.None)}
+    if stage!="complete"||impact=="uncertain"||version is .None{return advice(basis,"determine-scope","Determine intended change, previous version and recipient outcome first.",.None)}
+    let v=version ?? semver.Version.new(0,0,0)
+    if v.pre!=semver.Prerelease.EMPTY{return advice(basis,"determine-prerelease-policy","Continuing a pre-release series or making the first stable release is a separate choice.",.None)}
+    if v.major==0&&policy!="minor-for-features-and-breaking"{return advice(basis,"choose-initial-development-convention","SemVer permits API change in 0.x. Choose the project convention explicitly.",.None)}
+    let bump=if v.major==0{if impact=="compatible-fix"{"patch"}else{"minor"}}else{if impact=="breaking"{"major"}else if impact=="new-capability"{"minor"}else{"patch"}}
+    let next=if bump=="major"{require(v.major<9007199254740991u64,"INVALID_RELEASE_GUIDE_INPUT")?;semver.Version.new(v.major+1,0,0)}else if bump=="minor"{require(v.minor<9007199254740991u64,"INVALID_RELEASE_GUIDE_INPUT")?;semver.Version.new(v.major,v.minor+1,0)}else{require(v.patch<9007199254740991u64,"INVALID_RELEASE_GUIDE_INPUT")?;semver.Version.new(v.major,v.minor,v.patch+1)}
+    advice(basis,bump,if v.major==0{"The explicitly selected project convention for 0.x."}else{"Recommendation for the stated impact on the versioned public contract."},.Some(next.to_str()))
+}
+
+test "Native strict semver advice keeps work in progress, 0.x and stable changes distinct" {
+    let input=std.json.Value.parse("{\"previousVersion\":\"1.2.3\",\"stage\":\"complete\",\"impact\":\"compatible-fix\"}")?
+    let result=guide(input,std.json.object().finish())?;assert result.suggestion=="patch";assert result.candidateVersion==.Some("1.2.4")
+    let prerelease=std.json.Value.parse("{\"previousVersion\":\"1.2.3-beta.1\",\"stage\":\"complete\",\"impact\":\"compatible-fix\"}")?;assert guide(prerelease,std.json.object().finish())?.suggestion=="determine-prerelease-policy"
+    let unstable=std.json.Value.parse("{\"previousVersion\":\"0.9.0\",\"stage\":\"complete\",\"impact\":\"breaking\"}")?;assert guide(unstable,std.json.object().finish())?.suggestion=="choose-initial-development-convention"
+    let settings=std.json.Value.parse("{\"settings\":{\"initialDevelopment\":\"minor-for-features-and-breaking\"}}")?;assert guide(unstable,settings)?.candidateVersion==.Some("0.10.0")
+    let bad=try{exact_version("v1.0.0")?;false}catch{Invalid{..}=>true};assert bad
+}

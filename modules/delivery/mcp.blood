@@ -13,14 +13,16 @@ priv fn rpc_unique(value:std.json.Value)->bool {
         _=>true
     }
 }
-priv fn rpc_response(id:std.json.Value,result:std.json.Value)->str {
-    let o=std.json.object();o.push("jsonrpc",.Str {value:"2.0"});o.push("id",id);o.push("result",result);std.json.encode(o.finish())
+// The official pinned Blood JSON-RPC package owns envelope parsing and encoding.
+priv fn rpc_response(id:jsonrpc.Id,result:std.json.Value)->str {
+    let output=std.bytes.Bytes.new()
+    try{jsonrpc.encode_result_raw_into(id,std.json.encode(result),mut output)?;output.to_str()?}catch{_=>rpc_error(.Null,-32603,"Internal error")}
 }
-priv fn rpc_error(id:std.json.Value,code:i64,message:str)->str {
-    let e=std.json.object();e.push("code",std.json.Value.from_i64(code));e.push("message",.Str {value:message.clone()});
-    let o=std.json.object();o.push("jsonrpc",.Str {value:"2.0"});o.push("id",id);o.push("error",e.finish());std.json.encode(o.finish())
+priv fn rpc_error(id:jsonrpc.Id,code:i32,message:str)->str {
+    let output=std.bytes.Bytes.new();jsonrpc.encode_error_into(id,jsonrpc.RpcError.new(code,message.clone()),mut output)
+    output.to_str()??""
 }
-priv fn rpc_tool_response(id:std.json.Value,text:str,isError:bool)->str {
+priv fn rpc_tool_response(id:jsonrpc.Id,text:str,isError:bool)->str {
     let item=std.json.object();item.push("type",.Str {value:"text"});item.push("text",.Str {value:text.clone()});
     let items=std.buf.new<std.json.Value>();items.push(item.finish());let result=std.json.object();result.push("content",.List {items:move items});result.push("isError",.Bool {value:isError});rpc_response(id,result.finish())
 }
@@ -28,7 +30,7 @@ priv fn rpc_tool_response(id:std.json.Value,text:str,isError:bool)->str {
 // connection changes, root shell presentation, skills and MCP setup commands.
 // A name is advertised only when the actual installed dispatcher exposes schema.
 priv fn rpc_core_names()->Vec<str> {
-    ["arc_assess","arc_assign","arc_check","arc_create","arc_decide","arc_list","arc_observe","arc_plan","arc_show","arc_verify","history_case","history_compare","history_runs","history_vision","memory_add","memory_archive","memory_list","memory_show","prepare","vision_change","vision_compare","vision_record","vision_review","vision_show"].to_vec()
+    let names=Vec.new<str>();for command in delivery_agent_names(){names.push(command.replace(" ","_"))};move names
 }
 priv fn rpc_command(name:str)->Vec<str> fails {VisionFailure} {
     if name=="prepare" {return ["prepare"].to_vec()}
@@ -65,12 +67,12 @@ priv fn rpc_input_schema(schema:std.json.Value)->std.json.Value fails {VisionFai
     }
     let input=std.json.object();input.push("type",.Str{value:"object"});input.push("$schema",.Str {value:"https://json-schema.org/draft/2020-12/schema"});input.push("properties",properties.finish());if required.len()>0{input.push("required",.List{items:move required})};input.finish()
 }
-priv fn rpc_tool(name:str,schema:std.json.Value)->std.json.Value fails {VisionFailure} {
-    let t=std.json.object();t.push("name",.Str {value:name.clone()});t.push("inputSchema",rpc_input_schema(schema)?);t.finish()
+priv fn rpc_tool(name:str,schema:std.json.Value)->std.json.Value needs{std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    let t=std.json.object();t.push("name",.Str {value:name.clone()});let desc=if name.starts_with("tools_call_"){let tool=tool_checked(tool_active(name[11..name.len()])?)?;"${tool.binding.purpose} Role: ${tool.binding.role}; execution: ${tool.binding.execution}."}else{delivery_description(name.replace("_"," "))};t.push("description",.Str{value:desc});t.push("inputSchema",rpc_input_schema(schema)?);t.finish()
 }
 priv fn rpc_active_tool_names()->Vec<str> needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound} {
     let values=std.json.Value.parse(dispatch_native(["tools","list","--json"].to_vec())?)?;let names=Vec.new<str>()
-    if values is .List {items}{for i in 0..items.len(){let t=items[i];if rpc_member(t,"state")== (std.json.Value.Str{value:"active"}){let id=rpc_string(rpc_member(t,"id"))?;names.push("tools_call_${id}")}}}else{fail VisionFailure.Invalid{code:"TOOL_LIST_UNAVAILABLE"}}
+    if values is .List {items}{for i in 0..items.len(){let t=items[i];if rpc_member(t,"state")== (std.json.Value.Str{value:"active"})&&rpc_member(t,"issue") is .Null{let id=rpc_string(rpc_member(t,"id"))?;names.push("tools_call_${id}")}}}else{fail VisionFailure.Invalid{code:"TOOL_LIST_UNAVAILABLE"}}
     move names
 }
 priv fn rpc_catalog()->std.json.Value needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound} {
@@ -98,12 +100,12 @@ priv fn rpc_initialize()->std.json.Value {
     let server=std.json.object();server.push("name",.Str{value:"arc-loop"});server.push("version",.Str{value:"0.1.0"});let caps=std.json.object();let tools=std.json.object();tools.push("listChanged",.Bool{value:false});caps.push("tools",tools.finish());let result=std.json.object();result.push("protocolVersion",.Str{value:"2025-11-25"});result.push("capabilities",caps.finish());result.push("serverInfo",server.finish());result.finish()
 }
 pub fn delivery_rpc_line(line:str)->Option<str> needs {std.sys.Fs,std.sys.Process,std.sys.Env} {
-    let parsed=try{std.json.Value.parse(line)?}catch{std.json.Bad{..}=>return .Some(rpc_error(.Null,-32700,"Parse error"))}
-    if !(parsed is .Object)||!rpc_unique(parsed)||rpc_member(parsed,"jsonrpc")!=(std.json.Value.Str{value:"2.0"}){return .Some(rpc_error(.Null,-32600,"Invalid Request"))}
-    let id=rpc_member(parsed,"id");let method=try{rpc_string(rpc_member(parsed,"method"))?}catch{VisionFailure.Invalid{..}=>return .Some(rpc_error(id,-32600,"Invalid Request"))}
-    if id is .Null {return .None}
-    if !(id is .Number)&&!(id is .Str){return .Some(rpc_error(.Null,-32600,"Invalid Request"))}
-    let params=rpc_member(parsed,"params")
+    let parsed=try{jsonrpc.parse_message(line)?}catch{jsonrpc.Error{kind,..}=>return .Some(rpc_error(.Null,if kind==.ParseError{-32700}else{-32600},if kind==.ParseError{"Parse error"}else{"Invalid Request"}))}
+    if parsed is .Notification{..}{return .None}
+    let request=if parsed is .Request{request:r}{r.clone()}else{return .Some(rpc_error(.Null,-32600,"Invalid Request"))}
+    let id=request.id;let method=request.method
+    let params=if request.params is .Some(raw){try{std.json.Value.parse(raw)?}catch{_=>return .Some(rpc_error(id,-32602,"Invalid params"))}}else{std.json.object().finish()}
+    if !rpc_unique(params){return .Some(rpc_error(id,-32602,"Invalid params"))}
     if method=="initialize" {return .Some(rpc_response(id,rpc_initialize()))}
     if method=="ping" {return .Some(rpc_response(id,std.json.object().finish()))}
     if method=="tools/list" {let result=try{rpc_catalog()?}catch{_=>return .Some(rpc_error(id,-32603,"Tool discovery unavailable"))};return .Some(rpc_response(id,result))}
@@ -111,7 +113,6 @@ pub fn delivery_rpc_line(line:str)->Option<str> needs {std.sys.Fs,std.sys.Proces
         let name=try{rpc_string(rpc_member(params,"name"))?}catch{VisionFailure.Invalid{..}=>return .Some(rpc_error(id,-32602,"Invalid params"))}
         let raw=rpc_member(params,"arguments");let inputs=if raw is .Null{std.json.object().finish()}else{raw}
         let output=try {
-            if name.starts_with("tools_call_"){ensure(rpc_active_tool_names()?.contains(name),"TOOL_NOT_ACTIVE")?}
             let schema=rpc_native_schema(name)?;let args=rpc_call_args(name,inputs,schema)?;dispatch_native(args)?
         }catch{VisionFailure.Invalid{code}=>return .Some(rpc_tool_response(id,"{\"code\":${std.json.encode(code)}}",true)),_=>return .Some(rpc_tool_response(id,"{\"code\":\"INVALID_IO_OR_DATA\"}",true))}
         return .Some(rpc_tool_response(id,output,false))
@@ -143,4 +144,16 @@ test "MCP input uses structured values and exact CLI positional/options mapping;
     let bad=std.json.Value.parse("{\"arc\":\"arc-000001\",\"facts\":[],\"other\":1}")?
     let stopped=try{rpc_call_args("arc_observe",bad,schema)?;false}catch{VisionFailure.Invalid{..}=>true}
     assert stopped
+}
+
+
+test "Official JSON-RPC parsing preserves explicit null request, refuses fractional and duplicate id" {
+    let request=jsonrpc.parse_message("{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}")?
+    assert request is .Request
+    let notification=jsonrpc.parse_message("{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}")?
+    assert notification is .Notification
+    let invalid=try{jsonrpc.parse_message("{\"jsonrpc\":\"2.0\",\"id\":1.5,\"method\":\"ping\"}")?;false}catch{jsonrpc.Error{..}=>true}
+    assert invalid
+    let dup=try{jsonrpc.parse_message("{\"jsonrpc\":\"2.0\",\"id\":1,\"id\":2,\"method\":\"ping\"}")?;false}catch{jsonrpc.Error{..}=>true}
+    assert dup
 }

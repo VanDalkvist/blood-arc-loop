@@ -1,0 +1,211 @@
+namespace arc_loop_blood;
+// Presentation only. Reference behavior: Incur 0.12.1 Formatter/Filter,
+// @toon-format/toon 2.3.1 (MIT, https://github.com/toon-format/toon),
+// tokenx 1.6.0 (MIT, https://github.com/johannschopplich/tokenx).
+// Native JSON/YAML standard packages own parsing/encoding where available.
+@derive(std.Show)
+pub struct DeliveryOutputOptions{pub args:Vec<str>,pub format:str,pub filter:Option<str>,pub full:bool,pub count:bool,pub limit:Option<u64>,pub offset:Option<u64>}
+priv fn output_integer(s:str)->u64 fails{VisionFailure}{
+    ensure(!s.is_empty(),"INVALID_OUTPUT_OPTION")?;let n:u64=0;for i in 0..s.len(){let c=s.byte(i);ensure(c>=48u8&&c<=57u8&&n<=900719925474099u64,"INVALID_OUTPUT_OPTION")?;n=n*10+(c-48u8).to_u64()};n
+}
+pub fn delivery_output_options(args:Vec<str>)->DeliveryOutputOptions fails{VisionFailure}{
+    let result=DeliveryOutputOptions{args:Vec.new<str>(),format:"json",filter:.None,full:false,count:false,limit:.None,offset:.None};let formatSet=false;let i:u64=0
+    while i<args.len(){let token=args[i];i+=1
+        if token=="--json"{ensure(!formatSet,"INVALID_OUTPUT_OPTION")?;result.format="json";formatSet=true}
+        else if token=="--format"{ensure(!formatSet&&i<args.len(),"INVALID_OUTPUT_OPTION")?;let f=args[i];i+=1;ensure(["json","jsonl","yaml","md","toon"].to_vec().contains(f),"INVALID_OUTPUT_FORMAT")?;result.format=f.clone();formatSet=true}
+        else if token=="--filter-output"{ensure(result.filter is .None&&i<args.len(),"INVALID_OUTPUT_OPTION")?;let expr=args[i];i+=1;let _=filter_paths(expr)?;result.filter=.Some(expr.clone())}
+        else if token=="--token-count"{ensure(!result.count,"INVALID_OUTPUT_OPTION")?;result.count=true}
+        else if token=="--full-output"{ensure(!result.full,"INVALID_OUTPUT_OPTION")?;result.full=true}
+        else if token=="--token-limit"||token=="--token-offset"{ensure(i<args.len(),"INVALID_OUTPUT_OPTION")?;let n=output_integer(args[i])?;i+=1;if token=="--token-limit"{ensure(result.limit is .None,"INVALID_OUTPUT_OPTION")?;result.limit=.Some(n)}else{ensure(result.offset is .None,"INVALID_OUTPUT_OPTION")?;result.offset=.Some(n)}}
+        else{result.args.push(token.clone())}
+    };move result
+}
+pub fn delivery_output_args(args:Vec<str>)->Vec<str> fails{VisionFailure}{delivery_output_options(args)?.args}
+priv fn is_scalar(v:std.json.Value)->bool{!(v is .Object)&&!(v is .List)}
+priv fn scalar(v:std.json.Value)->str{if v is .Str{value:s}{s.clone()}else{std.json.encode(v)}}
+priv fn is_flat(v:std.json.Value)->bool{if v is .Object{values,..}{for i in 0..values.len(){if !is_scalar(values[i]){return false}};true}else{false}}
+priv fn all_objects(items:buf<std.json.Value>)->bool{if items.len()==0{return false};for i in 0..items.len(){if !(items[i] is .Object){return false}};true}
+priv fn utf16_len(s:str)->u64{let n:u64=0;for c:u32 in s.chars(){n+=if c>65535u32{2}else{1}};n}
+priv fn pad(s:str,width:u64)->str{let n=utf16_len(s);if n>=width{s.clone()}else{"${s}${std.text.repeat(" ",width-n)}"}}
+priv fn table(headers:Vec<str>,rows:Vec<Vec<str>>)->str{
+    let widths=Vec.new<u64>();for i in 0..headers.len(){let n=utf16_len(headers[i]);for row in rows{if i<row.len(){n=std.num.max(n,utf16_len(row[i]))}};widths.push(n)}
+    let out="|";for i in 0..headers.len(){out.push(" ");out.push(pad(headers[i],widths[i]));out.push(" |")};out.push("\n|")
+    for w in widths{out.push(std.text.repeat("-",w+2));out.push("|")}
+    for row in rows{out.push("\n|");for i in 0..headers.len(){out.push(" ");out.push(pad(if i<row.len(){row[i]}else{""},widths[i]));out.push(" |")}};move out
+}
+priv fn key_table(v:std.json.Value)->str{
+    let rows=Vec.new<Vec<str>>();if v is .Object{keys,values}{for i in 0..keys.len(){rows.push([keys[i].clone(),scalar(values[i])].to_vec())}};table(["Key","Value"].to_vec(),rows)
+}
+priv fn columns(items:buf<std.json.Value>)->str{
+    let headers=Vec.new<str>();for i in 0..items.len(){if items[i] is .Object{keys,..}{for j in 0..keys.len(){if !headers.contains(keys[j]){headers.push(keys[j].clone())}}}}
+    let rows=Vec.new<Vec<str>>();for i in 0..items.len(){let row=Vec.new<str>();for k in headers{let v=items[i].get(k)??.Null;row.push(if v is .Null{""}else if is_scalar(v){scalar(v)}else{std.json.encode(v).replace("|","\\|")})};rows.push(row)};table(headers,rows)
+}
+priv fn markdown(v:std.json.Value,path:str)->str{
+    let heading=if path.is_empty(){""}else{"## ${path}\n\n"}
+    if is_scalar(v){return "${heading}${scalar(v)}"}
+    if v is .List{items}{if all_objects(items){return "${heading}${columns(items)}"};let flat=true;let out="";for i in 0..items.len(){if !is_scalar(items[i]){flat=false};if i>0{out.push(",")};if !(items[i] is .Null){out.push(scalar(items[i]))}};return "${heading}${if flat{out}else{std.json.encode(v)}}"}
+    if is_flat(v){return "${heading}${key_table(v)}"}
+    let out="";if v is .Object{keys,values}{for i in 0..keys.len(){if i>0{out.push("\n\n")};let child=if path.is_empty(){keys[i].clone()}else{"${path}.${keys[i]}"};out.push(markdown(values[i],child))}};move out
+}
+priv fn toon_key(s:str)->str{
+    if s.is_empty(){return std.json.encode(s)}
+    for i in 0..s.len(){let c=s.byte(i);let a=(c>=65u8&&c<=90u8)||(c>=97u8&&c<=122u8);if !a&&c!=95u8&&(i==0||!((c>=48u8&&c<=57u8)||c==46u8)){return std.json.encode(s)}};s.clone()
+}
+priv fn toon_digit(c:u8)->bool{c>=48u8&&c<=57u8}
+priv fn toon_numeric(s:str)->bool{
+    let i:u64=0;if s.starts_with("-"){i+=1};let initial=i;while i<s.len()&&toon_digit(s.byte(i)){i+=1};if i==initial{return false}
+    if i<s.len()&&s.byte(i)==46u8{i+=1;let start=i;while i<s.len()&&toon_digit(s.byte(i)){i+=1};if i==start{return false}}
+    if i<s.len()&&(s.byte(i)==101u8||s.byte(i)==69u8){i+=1;if i<s.len()&&(s.byte(i)==43u8||s.byte(i)==45u8){i+=1};let start=i;while i<s.len()&&toon_digit(s.byte(i)){i+=1};if i==start{return false}}
+    i==s.len()
+}
+priv fn toon_primitive(v:std.json.Value)->str{
+    if !(v is .Str){return std.json.encode(v)}
+    let s=scalar(v);if s.is_empty()||s.trim()!=s||["true","false","null"].to_vec().contains(s)||s.starts_with("-"){return std.json.encode(s)}
+    for i in 0..s.len(){let c=s.byte(i);if c<32u8||[58u8,34u8,92u8,91u8,93u8,123u8,125u8,44u8].to_vec().contains(c){return std.json.encode(s)}}
+    if toon_numeric(s){return std.json.encode(s)};move s
+}
+priv fn toon_tabular(items:buf<std.json.Value>)->Vec<str>{
+    let out=Vec.new<str>();if !all_objects(items){return move out};if items[0] is .Object{keys,values}{for i in 0..keys.len(){if !is_scalar(values[i]){return Vec.new<str>()};out.push(keys[i].clone())}}
+    for i in 0..items.len(){if items[i] is .Object{keys,values}{if keys.len()!=out.len(){return Vec.new<str>()};for j in 0..keys.len(){if !out.contains(keys[j])||!is_scalar(values[j]){return Vec.new<str>()}}}};move out
+}
+priv fn toon_line(depth:u64,text:str)->str{"${std.text.repeat(" ",depth*2)}${text}"}
+priv fn toon_append(mut out:str,line:str){if !out.is_empty(){out.push("\n")};out.push(line)}
+priv fn toon_value(v:std.json.Value,key:Option<str>,depth:u64,listItem:bool)->str{
+    let prefix=if key is .Some(k){toon_key(k)}else{""};let label=if key is .Some(_){"${prefix}: "}else{""};let dash=if listItem{"- "}else{""}
+    if is_scalar(v){return toon_line(depth,"${dash}${label}${toon_primitive(v)}")}
+    if v is .Object{keys,values}{
+        let out="";let child=if key is .Some(_){toon_append(mut out,toon_line(depth,"${dash}${prefix}:"));depth+(if listItem{2}else{1})}else{depth}
+        if listItem&&key is .None&&keys.len()==0{return toon_line(depth,"-")}
+        for i in 0..keys.len(){
+            let row=toon_value(values[i],.Some(keys[i].clone()),if listItem&&key is .None&&i>0{child+1}else{child},listItem&&key is .None&&i==0)
+            toon_append(mut out,row)
+        };return move out
+    }
+    if v is .List{items}{
+        if items.len()==0{return toon_line(depth,if listItem&&key is .None{"- [0]:"}else{"${dash}${label}[]"})}
+        let header="${dash}${prefix}[${items.len()}]";let flat=true;let inline="";for i in 0..items.len(){if !is_scalar(items[i]){flat=false};if i>0{inline.push(",")};if is_scalar(items[i]){inline.push(toon_primitive(items[i]))}}
+        if flat{return toon_line(depth,"${header}: ${inline}")}
+        let cols=toon_tabular(items);let child=depth+(if listItem&&key is .Some(_){2}else{1});let out=""
+        if cols.len()>0&&!(listItem&&key is .None){let keys="";for i in 0..cols.len(){if i>0{keys.push(",")};keys.push(toon_key(cols[i]))};toon_append(mut out,toon_line(depth,"${header}{${keys}}:"));for i in 0..items.len(){let row="";for j in 0..cols.len(){if j>0{row.push(",")};row.push(toon_primitive(items[i].get(cols[j])??.Null))};toon_append(mut out,toon_line(child,row))}}
+        else{toon_append(mut out,toon_line(depth,"${header}:"));for i in 0..items.len(){toon_append(mut out,toon_value(items[i],.None,child,true))}};return move out
+    };""
+}
+priv fn format_value(v:std.json.Value,fmt:str)->str fails{VisionFailure,std.json.Bad}{
+    if v is .Null{return ""}
+    if fmt=="json"{return std.json.format_pretty(std.json.encode(v))?}
+    if fmt=="jsonl"{if v is .List{items}{let out="";for i in 0..items.len(){if i>0{out.push("\n")};out.push(std.json.encode(items[i]))};return move out};return std.json.encode(v)}
+    if fmt=="md"{return markdown(v,"")}
+    if fmt=="toon"{if is_scalar(v){return scalar(v)};return toon_value(v,.None,0,false)}
+    if fmt=="yaml"{let doc=try{yaml.parse(std.json.encode(v))?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_YAML_OUTPUT"}};return yaml.emit(doc)}
+    fail VisionFailure.Invalid{code:"INVALID_OUTPUT_FORMAT"}
+}
+pub enum OutputSegment{Key{key:str},Slice{start:i64,end:i64}}
+priv fn slice_integer(s:str)->i64 fails{VisionFailure}{if s.is_empty(){return 0};if s.starts_with("-"){-(output_integer(s[1..s.len()])?.to_i64())}else{output_integer(s)?.to_i64()}}
+priv fn slice_bound(v:i64,len:u64)->u64{if v<0{let n=(-v).to_u64();if n>=len{0}else{len-n}}else{std.num.min(v.to_u64(),len)}}
+priv fn append_keys(mut path:Vec<OutputSegment>,token:str){for k in token.split("."){if !k.is_empty(){path.push(.Key{key:k.clone()})}}}
+priv fn filter_paths(expr:str)->Vec<Vec<OutputSegment>> fails{VisionFailure}{
+    let result=Vec.new<Vec<OutputSegment>>();let depth:u64=0;let start:u64=0;let tokens=Vec.new<str>()
+    for i in 0..expr.len(){let c=expr.byte(i);if c==91u8{depth+=1}else if c==93u8{ensure(depth>0,"INVALID_FILTER_OUTPUT")?;depth-=1}else if c==44u8&&depth==0{tokens.push(expr[start..i].clone());start=i+1}}
+    ensure(depth==0,"INVALID_FILTER_OUTPUT")?;if start<expr.len(){tokens.push(expr[start..expr.len()].clone())}
+    for token in tokens{let path=Vec.new<OutputSegment>();let begin:u64=0;let i:u64=0
+        while i<token.len(){if token.byte(i)==91u8{append_keys(mut path,token[begin..i].clone());let j=i+1;while j<token.len()&&token.byte(j)!=93u8{j+=1};ensure(j<token.len(),"INVALID_FILTER_OUTPUT")?;let bits=token[i+1..j].clone().split(",");ensure(bits.len()<=2,"INVALID_FILTER_OUTPUT")?;let lo=slice_integer(bits[0])?;let hi=if bits.len()==1{0}else{slice_integer(bits[1])?};path.push(.Slice{start:lo,end:hi});i=j+1;begin=i}else{i+=1}}
+        append_keys(mut path,token[begin..token.len()].clone());result.push(path)
+    };move result
+}
+priv fn set_field(v:std.json.Value,key:str,child:std.json.Value)->std.json.Value{
+    let o=std.json.object();let replaced=false;if v is .Object{keys,values}{for i in 0..keys.len(){if keys[i]==key{o.push(key.clone(),child.clone());replaced=true}else{o.push(keys[i].clone(),values[i].clone())}}};if !replaced{o.push(key.clone(),child.clone())};o.finish()
+}
+priv fn filter_merge(target:std.json.Value,source:std.json.Value,path:Vec<OutputSegment>,idx:u64)->std.json.Value{
+    if idx>=path.len(){return target.clone()}
+    if path[idx] is .Key{key}{let child:Option<std.json.Value>=try{.Some(source.get(key)?)}catch{_=>.None};if child is .None{return target.clone()};let value=child??.Null
+        if idx+1>=path.len(){return set_field(target,key,value)}
+        if path[idx+1] is .Slice{start,end}{if value is .List{items}{let out:buf<std.json.Value>=std.buf.new<std.json.Value>();let lo=slice_bound(start,items.len());let hi=std.num.max(lo,slice_bound(end,items.len()));for i in lo..hi{out.push(if idx+2>=path.len(){items[i].clone()}else{filter_merge(std.json.object().finish(),items[i],path,idx+2)})};return set_field(target,key,.List{items:move out})};return target.clone()}
+        if value is .Object||value is .List{return set_field(target,key,filter_merge(target.get(key)??std.json.object().finish(),value,path,idx+1))}
+    };target.clone()
+}
+priv fn filter_apply(v:std.json.Value,paths:Vec<Vec<OutputSegment>>)->std.json.Value{
+    if paths.len()==0{return v.clone()}
+    if v is .List{items}{let out:buf<std.json.Value>=std.buf.new<std.json.Value>();for i in 0..items.len(){out.push(filter_apply(items[i],paths))};return .List{items:move out}}
+    if paths.len()==1&&paths[0].len()==1&&paths[0][0] is .Key{key}{let child=v.get(key)??.Null;return if is_scalar(child){child}else{set_field(std.json.object().finish(),key,child)}}
+    let result=std.json.object().finish();for path in paths{result=filter_merge(result,v,path,0)};move result
+}
+// tokenx 1.6.0 heuristic: whitespace, punctuation and ordinary segments.
+// It is an estimate, never a provider-tokenizer guarantee.
+priv fn whitespace(c:u32)->bool{c==9u32||c==10u32||c==11u32||c==12u32||c==13u32||c==32u32||c==160u32||c==5760u32||(c>=8192u32&&c<=8202u32)||c==8232u32||c==8233u32||c==8239u32||c==8287u32||c==12288u32||c==65279u32}
+priv fn punctuation(c:u32)->bool{if c>127u32{return false};".,!?;(){}[]<>:/\\|@#$%^&*+=`~_\"-".contains(std.text.from_utf8_slice([c.to_u8()])??"")}
+priv fn segment_type(c:u32)->u64{if whitespace(c){1}else if punctuation(c){2}else{0}}
+priv fn utf8_width(c:u32)->u64{if c<128u32{1}else if c<2048u32{2}else if c<65536u32{3}else{4}}
+priv fn ceiling(n:u64,d:u64)->u64{(n+d-1)/d}
+priv fn segment_count(s:str)->u64{
+    let count=utf16_len(s);let scalars=std.text.char_count(s);let spaces=true;let numbers=true;let newline=false;let structured=false;let punct=false;let german=false;let french=false;let slavic=false;let russian=false;let greek=false;let cjk=false;let kana:u64=0;let pict=true;let first=true
+    for c:u32 in s.chars(){if newline&&whitespace(c){structured=true};newline=c==10u32;if !whitespace(c){spaces=false};if c<48u32||c>57u32{numbers=false};if punctuation(c){punct=true}
+        if [228u32,246u32,252u32,223u32,7838u32,196u32,214u32,220u32].to_vec().contains(c){german=true}
+        if [233u32,232u32,234u32,235u32,224u32,226u32,238u32,239u32,244u32,251u32,249u32,252u32,255u32,231u32,339u32,230u32,225u32,237u32,243u32,250u32,241u32,201u32,200u32,202u32,203u32,192u32,194u32,206u32,207u32,212u32,219u32,217u32,199u32,338u32,198u32,193u32,205u32,211u32,218u32,209u32].to_vec().contains(c){french=true}
+        if [261u32,263u32,281u32,322u32,324u32,243u32,347u32,378u32,380u32,283u32,353u32,269u32,345u32,382u32,253u32,367u32,250u32,271u32,357u32,328u32,260u32,262u32,280u32,321u32,323u32,211u32,346u32,377u32,379u32,282u32,352u32,268u32,344u32,381u32,221u32,366u32,218u32,270u32,356u32,327u32].to_vec().contains(c){slavic=true}
+        if (c>=1040u32&&c<=1103u32)||c==1105u32||c==1025u32{russian=true};if (c>=940u32&&c<=974u32)||(c>=902u32&&c<=927u32){greek=true}
+        if (c>=19968u32&&c<=40959u32)||(c>=13312u32&&c<=19903u32)||(c>=12288u32&&c<=12543u32)||(c>=65280u32&&c<=65519u32)||(c>=11904u32&&c<=12031u32)||(c>=12736u32&&c<=13311u32)||(c>=44032u32&&c<=55215u32)||(c>=4352u32&&c<=4607u32)||(c>=12592u32&&c<=12687u32)||(c>=43360u32&&c<=43391u32)||(c>=55216u32&&c<=55295u32){cjk=true};if c>=12352u32&&c<=12543u32{kana+=1}
+        // Extended pictographic ranges used by the common CLI Unicode corpus;
+        // exact UCD property table is a remaining exotic-character boundary.
+        let emoji=(c>=127744u32&&c<=129791u32)||(c>=9728u32&&c<=10175u32);let component=emoji||c==65039u32||c==8205u32||(c>=127995u32&&c<=127999u32);if (first&&!emoji)||(!first&&!component){pict=false};first=false
+    }
+    if spaces{return if structured{1}else{0}};if german{return ceiling(scalars*10,26)};if french{return ceiling(scalars,3)};if slavic{return ceiling(scalars*2,5)};if russian{return ceiling(scalars,4)};if greek{return ceiling(scalars*4,11)};if pict{return ceiling(scalars*4,3)}
+    if cjk{return scalars-kana+ceiling(kana*100,135)};if numbers{return ceiling(count,3)};if count<=3{return 1};if punct{return ceiling(count,2)};ceiling(count,6)
+}
+pub struct OutputTokenSegment{pub text:str,pub count:u64}
+priv fn token_segments(s:str)->Vec<OutputTokenSegment>{
+    let out=Vec.new<OutputTokenSegment>();let begin:u64=0;let at:u64=0;let kind:u64=99
+    for c:u32 in s.chars(){let t=segment_type(c);if kind!=99&&kind!=t{let part=s[begin..at].clone();out.push(OutputTokenSegment{text:part.clone(),count:segment_count(part)});begin=at};kind=t;at+=utf8_width(c)}
+    if begin<at{let part=s[begin..at].clone();out.push(OutputTokenSegment{text:part.clone(),count:segment_count(part)})};move out
+}
+pub fn delivery_token_count(s:str)->u64{let total:u64=0;for seg in token_segments(s){total+=seg.count};total}
+priv fn utf16_slice(s:str,start:u64,end:u64)->str{let at:u64=0;let pos:u64=0;let out="";for c:u32 in s.chars(){let width=utf8_width(c);let units=if c>65535u32{2}else{1};if pos>=start&&pos<end{out.push(s[at..at+width])};pos+=units;at+=width};move out}
+priv fn truncate(s:str,limit:Option<u64>,offset:Option<u64>)->(str,Option<u64>){
+    if limit is .None&&offset is .None{return (s.clone(),.None)}
+    let total=delivery_token_count(s);let start=offset??0;let end=if limit is .Some(n){std.num.min(start+n,total)}else{total};if start==0&&end>=total{return(s.clone(),.None)}
+    let out="";let pos:u64=0;for seg in token_segments(s){if pos>=end{break};if seg.count==0{if pos>=start&&pos<end{out.push(seg.text)}}else if pos+seg.count>start{let lo=if start>pos{start-pos}else{0};let hi=std.num.min(seg.count,end-pos);let len=utf16_len(seg.text);out.push(utf16_slice(seg.text,lo*len/seg.count,ceiling(hi*len,seg.count)))};pos+=seg.count}
+    out.push("\n[truncated: showing tokens ${std.num.min(start,total)}–${end} of ${total}]");(out,if end<total{.Some(end)}else{.None})
+}
+pub fn delivery_render(value:str,args:Vec<str>,elapsedMs:u64)->str fails{VisionFailure,std.json.Bad}{
+    let options=delivery_output_options(args)?;let parsed=std.json.Value.parse(value)?;let cta:Option<std.json.Value>=try{.Some(parsed.get("cta")?)}catch{_=>.None}
+    let data=if cta is .Some(_){let b=std.json.object();if parsed is .Object{keys,values}{for i in 0..keys.len(){if keys[i]!="cta"{b.push(keys[i].clone(),values[i].clone())}}};b.finish()}else{parsed.clone()}
+    let base=if options.filter is .Some(expr){filter_apply(data,filter_paths(expr)?)}else{data}
+    if options.count{return "${delivery_token_count(format_value(base,options.format)?)}"}
+    if options.full{
+        let meta=std.json.object();let command=if options.args.len()>=2{"${options.args[0]} ${options.args[1]}"}else if options.args.len()==1{options.args[0].clone()}else{""};meta.push("command",.Str{value:command});meta.push("duration",.Str{value:"${elapsedMs}ms"});if cta is .Some(c){meta.push("cta",c.clone())}
+        let rendered=format_value(base,options.format)?;let (text,next)=truncate(rendered,options.limit,options.offset);let b=std.json.object();b.push("ok",.Bool{value:true});b.push("data",if text==rendered{base.clone()}else{.Str{value:text}});if next is .Some(n){meta.push("nextOffset",std.json.Value.from_u64(n))};b.push("meta",meta.finish());return format_value(b.finish(),options.format)?
+    }
+    let payload=if cta is .Some(c){if base is .Object{set_field(base,"cta",c)}else{let b=std.json.object();b.push("data",base.clone());b.push("cta",c);b.finish()}}else{base}
+    let (rendered,_)=truncate(format_value(payload,options.format)?,options.limit,options.offset);move rendered
+}
+test "Output helpers preserve selected fields, TOON table, JSONL rows and preflight malformed options" {
+    let v="{\"arcId\":\"arc-000001\",\"criteria\":[{\"id\":\"ISC-1\",\"criterion\":\"Report visible\"},{\"id\":\"ISC-2\",\"criterion\":\"Source available\"}]}"
+    assert delivery_render(v,["arc","show","--format","toon"].to_vec(),0)?=="arcId: arc-000001\ncriteria[2]{id,criterion}:\n  ISC-1,Report visible\n  ISC-2,Source available"
+    assert delivery_render(v,["arc","show","--filter-output","arcId","--format","json"].to_vec(),0)?=="\"arc-000001\""
+    assert delivery_render("{\"version\":\"0.1.0\",\"numeric\":\"012\"}",["--format","toon"].to_vec(),0)?=="version: 0.1.0\nnumeric: \"012\""
+    assert delivery_render("[1,2]",["--format","jsonl"].to_vec(),0)?=="1\n2"
+    assert delivery_render(v,["--filter-output","criteria[0,1].id","--format","jsonl"].to_vec(),0)?=="{\"criteria\":[{\"id\":\"ISC-1\"}]}"
+    assert delivery_render(v,["--filter-output","criteria[-2,-1].id","--format","jsonl"].to_vec(),0)?=="{\"criteria\":[{\"id\":\"ISC-1\"}]}"
+    let bad=try{delivery_output_args(["arc","create","--token-limit","bad"].to_vec())?;false}catch{VisionFailure.Invalid{..}=>true};assert bad
+}
+
+// Native typed failure presentation. The dispatcher supplies the actual code and
+// message; never infer missing filesystem path, provider detail or error cause.
+pub fn delivery_render_error(code:str,message:str,args:Vec<str>,elapsedMs:u64)->str fails{VisionFailure,std.json.Bad}{
+    let options=try{delivery_output_options(args)?}catch{_=>DeliveryOutputOptions{args:args.clone(),format:"json",filter:.None,full:false,count:false,limit:.None,offset:.None}}
+    let error=std.json.object();error.push("code",.Str{value:code.clone()});error.push("message",.Str{value:message.clone()});error.push("retryable",.Bool{value:false});let value=error.finish()
+    let rendered=format_value(value,options.format)?
+    if options.count{return "${delivery_token_count(rendered)}"}
+    let (text,next)=truncate(rendered,options.limit,options.offset)
+    if !options.full{return move text}
+    let meta=std.json.object();let command=if options.args.len()>=2{"${options.args[0]} ${options.args[1]}"}else if options.args.len()==1{options.args[0].clone()}else{""};meta.push("command",.Str{value:command});meta.push("duration",.Str{value:"${elapsedMs}ms"});if next is .Some(n){meta.push("nextOffset",std.json.Value.from_u64(n))}
+    let envelope=std.json.object();envelope.push("ok",.Bool{value:false});envelope.push("error",if text==rendered{value}else{.Str{value:text}});envelope.push("meta",meta.finish())
+    format_value(envelope.finish(),options.format)?
+}
+test "Typed failure format preserves native code and supplied detail, bypasses filter and supports full result" {
+    let source="PROVIDER_REVISION_CHANGED";let message="Provider revision changed."
+    let json=std.json.Value.parse(delivery_render_error(source,message,["tools","call","--filter-output","unrelated","--json"].to_vec(),7)?)?
+    assert (json.get("code")??.Null)==(std.json.Value.Str{value:source.clone()});assert (json.get("message")??.Null)==(std.json.Value.Str{value:message.clone()})
+    let full=std.json.Value.parse(delivery_render_error(source,message,["tools","call","--full-output","--json"].to_vec(),7)?)?
+    assert (full.get("ok")??.Null)==(std.json.Value.Bool{value:false});assert ((full.get("meta")??.Null).get("duration")??.Null)==(std.json.Value.Str{value:"7ms"})
+    assert delivery_render_error(source,message,["--format","toon"].to_vec(),0)?.contains("code: PROVIDER_REVISION_CHANGED")
+}

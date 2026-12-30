@@ -72,10 +72,16 @@ pub fn native_arc_list(query:Option<str>)->str needs {std.sys.Fs,std.sys.Process
     }
     std.json.encode(ArcIndexResponse{arcs:move rows})
 }
+pub fn cli_run_selector(args:Vec<str>)->RunSelector fails {VisionFailure} {
+ RunSelector{address:arg_value(args,"--address")?,plan:arg_value(args,"--plan")?,question:arg_value(args,"--question")?,hypothesis:arg_value(args,"--hypothesis")?,target:arg_value(args,"--target")?,revision:arg_value(args,"--revision")?,sample:arg_value(args,"--sample")?,check_id:arg_value(args,"--check-id")?}
+}
+pub fn cli_plan(arc:str,args:Vec<str>)->str needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+ select_plan(arc,arg_value(args,"--plan")?,arg_value(args,"--question")?,arg_value(args,"--hypothesis")?)?
+}
 pub fn dispatch_core(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process,std.sys.Env} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed,NotFound} {
     ensure(args.len()>=1,"INVALID_COMMAND")?
     if args.contains("--schema"){return delivery_schema(args)?}
-    if args[0]=="--llms"||args[0]=="--llms-full"{return delivery_manifest()?}
+    if args[0]=="--llms"||args[0]=="--llms-full"{return delivery_manifest_mode(args[0]=="--llms-full")?}
     if args[0]=="skills"||args[0]=="mcp"{return delivery_dispatch(args)?}
     if args[0]=="prepare"{return prepare_dispatch(args)?}
     if args[0]=="tools"{return tool_dispatch(args)?}
@@ -116,12 +122,12 @@ pub fn dispatch_core(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process,std.s
             let arc=args[2].clone()
             match operation {
                 "plan"=>{validate_flags(args,3,["--question","--prediction","--sensor"].to_vec())?;let p=checked_payload(args,"--prediction")?;if arg_value(args,"--sensor")? is .Some(sensor){std.json.encode(plan_arc_selected(arc,required_arg(args,"--question")?,std.json.decode<SelectedPrediction>(p)?,sensor)?)}else{std.json.encode(plan_arc(arc,required_arg(args,"--question")?,std.json.decode<Prediction>(p)?)?)}},
-                "assign"=>{validate_flags(args,3,["--plan","--target","--revision","--sample"].to_vec())?;std.json.encode(assign_run(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,required_arg(args,"--revision")?,arg_value(args,"--sample")?)?)},
+                "assign"=>{validate_flags(args,3,["--plan","--question","--hypothesis","--target","--revision","--sample"].to_vec())?;std.json.encode(assign_run(arc,cli_plan(arc,args)?,required_arg(args,"--target")?,required_arg(args,"--revision")?,arg_value(args,"--sample")?)?)},
                 "observe"=>{validate_flags(args,3,["--address","--revision","--facts"].to_vec())?;std.json.encode(observe_run(arc,arg_value(args,"--address")?,arg_value(args,"--revision")?,std.json.decode<Vec<FactInput>>(checked_payload(args,"--facts")?)?)?)},
-                "check"=>{validate_flags(args,3,["--address","--plan","--target","--sample"].to_vec())?;if arg_value(args,"--address")? is .Some(address){ensure(args.len()==5,"AMBIGUOUS_LOCAL_CHECK_SELECTOR")?;std.json.encode(check_native_address(arc,address)?)}else{std.json.encode(check_native_target(arc,required_arg(args,"--plan")?,required_arg(args,"--target")?,arg_value(args,"--sample")?)?)}},
-                "verify"=>{validate_flags(args,3,["--address","--check-id"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(verify_address(address)?)},
-                "decide"=>{validate_flags(args,3,["--address","--check-id","--decision","--reason"].to_vec())?;let address=checked_address(arc,args)?;validate_check(address,args)?;std.json.encode(decide_run(arc,address,required_arg(args,"--decision")?,required_arg(args,"--reason")?)?)},
-                "assess"=>{validate_flags(args,3,["--judgement"].to_vec())?;std.json.encode(assess_arc(arc,std.json.decode<AssessmentInput>(checked_payload(args,"--judgement")?)?)?)},
+                "check"=>{validate_flags(args,3,["--address","--plan","--question","--hypothesis","--target","--sample"].to_vec())?;if arg_value(args,"--address")? is .Some(address){ensure(args.len()==5,"AMBIGUOUS_LOCAL_CHECK_SELECTOR")?;std.json.encode(check_native_address(arc,select_run(arc,cli_run_selector(args)?,"local")?)?)}else{std.json.encode(check_native_target(arc,cli_plan(arc,args)?,required_arg(args,"--target")?,arg_value(args,"--sample")?)?)}},
+                "verify"=>{validate_flags(args,3,["--address","--check-id","--question","--hypothesis","--plan","--target","--revision","--sample"].to_vec())?;let address=select_run(arc,cli_run_selector(args)?,"fact")?;std.json.encode(verify_address(address)?)},
+                "decide"=>{validate_flags(args,3,["--address","--check-id","--question","--hypothesis","--plan","--target","--revision","--sample","--decision","--reason"].to_vec())?;let address=select_run(arc,cli_run_selector(args)?,"fact")?;std.json.encode(decide_run(arc,address,required_arg(args,"--decision")?,required_arg(args,"--reason")?)?)},
+                "assess"=>{validate_flags(args,3,["--judgement"].to_vec())?;std.json.encode(assess_arc(arc,resolve_assessment_input(arc,checked_payload(args,"--judgement")?)?)?)},
                 "show"=>{ensure(args.len()==3,"INVALID_ARGUMENT")?;std.json.encode(show_arc(arc)?)},
                 _=>fail VisionFailure.Invalid{code:"INVALID_COMMAND"}
             }
@@ -137,16 +143,19 @@ pub fn dispatch_native(args:Vec<str>)->str needs {std.sys.Fs,std.sys.Process,std
 pub fn main()->u8 {
     provide {std.sys.Host} {
         let args=std.os.args()
+        if std.sys.Env.var("COMPLETE") is .Some(shell){return try{std.sys.Stdio.write_out(delivery_completion_query(shell,args)?)?;0u8}catch{_=>2u8}}
+        if args.len()==2&&args[0]=="completions"{return try{std.sys.Stdio.write_out(delivery_completion_script(args[1])?)?;0u8}catch{_=>2u8}}
         if args.len()==0||args[0]=="--help" {std.sys.Stdio.eprintln("arc-loop-blood: prepare, vision, arc, tools, memory, history");return 0}
         if args[0]=="--mcp" {return delivery_mcp_loop()}
-        if args[0]=="--version" {std.sys.Stdio.eprintln("arc-loop-blood 0.1.0");return 0}
+        if args[0]=="--version" {return try{std.sys.Stdio.write_out("arc-loop-blood 0.1.0\n")?;0u8}catch{_=>2u8}}
+        let start=std.sys.Clock.now()
         try {
-            let input=Vec.new<str>()
-            let i:u64=0
-            while i<args.len(){let key=args[i].clone();i+=1;if key=="--json"{continue}else if key=="--format"{ensure(i<args.len()&&args[i]=="json","OUTPUT_MODE_NOT_IMPLEMENTED")?;i+=1}else{input.push(key)}}
+            let input=delivery_output_args(args)?
             let result=dispatch_native(input)?
-            std.sys.Stdio.write_out("${result}\n")?
+            if input[0]=="--llms"||input[0]=="--llms-full"{std.sys.Stdio.write_out(result)?;return 0u8}
+            let elapsed=(std.sys.Clock.now()-start)/1000000u64
+            std.sys.Stdio.write_out("${delivery_render(result,args,elapsed)?}\n")?
             0u8
-        } catch {VisionFailure.Invalid {code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_IO_OR_DATA");2u8}}
+        } catch {VisionFailure.Invalid {code}=>{let elapsed=(std.sys.Clock.now()-start)/1000000u64;try{std.sys.Stdio.write_out("${delivery_render_error(code,code,args,elapsed)?}\n")?}catch{_=>std.sys.Stdio.eprintln(code)};2u8},_=>{let code="INVALID_IO_OR_DATA";let elapsed=(std.sys.Clock.now()-start)/1000000u64;try{std.sys.Stdio.write_out("${delivery_render_error(code,code,args,elapsed)?}\n")?}catch{_=>std.sys.Stdio.eprintln(code)};2u8}}
     }
 }

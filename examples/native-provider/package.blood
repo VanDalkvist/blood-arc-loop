@@ -1,0 +1,7 @@
+Package {
+    name: "standalone_example"
+    toolchain: "0.0.21"
+    src: "src"
+    entry: "standalone_example.main"
+    deps: []
+}

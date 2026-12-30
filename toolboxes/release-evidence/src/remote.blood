@@ -1,0 +1,149 @@
+namespace release_evidence_provider;
+@derive(std.Json)
+pub struct Release {pub version:str,pub expectedCommit:str,pub tag:str,@std.Json(omit_empty:true) pub tagObject:Option<str>,@std.Json(omit_empty:true) pub commit:Option<str>,@std.Json(omit_empty:true) pub tagKind:Option<str>,@std.Json(omit_empty:true) pub manifestState:Option<str>,pub manifestVersion:Option<str>,pub packageName:Option<str>}
+@derive(std.Json)
+pub struct Main {pub branch:str,pub commit:str,pub manifestVersion:Option<str>,pub packageName:Option<str>,@std.Json(omit_empty:true) pub manifestState:Option<str>}
+@derive(std.Json)
+pub struct Phase {pub startedAt:str,pub finishedAt:str,@std.Json(omit_empty:true) pub mainCommit:Option<str>,pub tagObject:Option<str>,pub tagCommit:Option<str>,@std.Json(omit_empty:true) pub unavailable:Option<bool>}
+@derive(std.Json)
+pub struct Snapshot {@std.Json(omit_empty:true) pub advertisement:Option<Phase>,@std.Json(omit_empty:true) pub fetch:Option<Phase>,@std.Json(omit_empty:true) pub tagRecheck:Option<Phase>,@std.Json(omit_empty:true) pub ancestorOfFetchedMain:Option<bool>}
+@derive(std.Json)
+pub struct Receipt {pub toolId:str,pub schemaVersion:u64,pub checkedAt:str,pub status:str,pub reason:str,pub scope:str,pub snapshot:Snapshot,@std.Json(omit_empty:true) pub remote:Option<str>,pub release:Release,@std.Json(omit_empty:true) pub main:Option<Main>}
+@derive(std.Json)
+pub struct Claim {pub toolId:str,pub schemaVersion:u64,pub verdict:str,pub scope:str,pub limitations:Vec<str>,pub receipt:Receipt}
+priv fn stamp()->str needs{std.sys.Clock}{std.time.format_rfc3339(std.sys.Clock.wall())}
+priv fn result(move r:Receipt,status:str,reason:str)->Receipt needs{std.sys.Clock}{r.status=status.clone();r.reason=reason.clone();r.checkedAt=stamp();move r}
+pub fn sha(value:str)->bool{if value.len()!=40&&value.len()!=64{return false};for i in 0..value.len(){let c=value.byte(i);if !((c>=48u8&&c<=57u8)||(c>=97u8&&c<=102u8)){return false}};true}
+priv fn slugpart(value:str,owner:bool)->bool{if value.is_empty()||value.len()>(if owner{39}else{100}){return false};for i in 0..value.len(){let c=value.byte(i);let alnum=(c>=48u8&&c<=57u8)||(c>=65u8&&c<=90u8)||(c>=97u8&&c<=122u8);if !alnum&&c!=45u8&&(owner||!(c==46u8||c==95u8)){return false};if owner&&!alnum&&(i==0||i+1==value.len()){return false}};value!="."&&value!=".."}
+pub fn public_remote(value:str)->str fails{Invalid}{
+    let raw=value.clone();if raw.starts_with("git@github.com:"){raw="https://github.com/${raw[15..raw.len()]}"}else if raw.starts_with("ssh://git@github.com/"){raw="https://github.com/${raw[21..raw.len()]}"}
+    // Only the validated, credential-free public slug enters Git.
+    require(raw.starts_with("https://")&&raw.len()<=2048&&!raw.contains("?")&&!raw.contains("#")&&!raw.contains("\\\\"),"UNSUPPORTED_PUBLIC_REMOTE")?
+    let remaining=raw[8..raw.len()].clone();let parts=remaining.split("/");require(parts.len()>=3&&parts.len()<=4,"UNSUPPORTED_PUBLIC_REMOTE")?
+    let authority=parts[0];require(authority=="github.com"||authority.ends_with("@github.com"),"UNSUPPORTED_PUBLIC_REMOTE")?
+    let owner=parts[1];let repo=parts[2].clone();if std.text.lower(repo).ends_with(".git"){repo=repo[0..repo.len()-4].clone()}
+    require(slugpart(owner,true)&&slugpart(repo,false)&&(parts.len()==3||parts[3].is_empty()),"UNSUPPORTED_PUBLIC_REMOTE")?
+    "https://github.com/${owner}/${repo}.git"
+}
+priv fn safe_branch(branch:str)->bool{if branch.is_empty()||branch.len()>240{return false};for i in 0..branch.len(){let c=branch.byte(i);let alnum=(c>=48u8&&c<=57u8)||(c>=65u8&&c<=90u8)||(c>=97u8&&c<=122u8);if !alnum&&(i==0||!(c==45u8||c==46u8||c==95u8||c==47u8)){return false}};true}
+priv fn storage_ok(root:str)->bool needs{std.sys.Fs} fails{std.sys.IoError}{
+    let queue=[root.clone()].to_vec();let index:u64=0;let total:u64=0
+    while index<queue.len(){if index>=100000{return false};let p=queue[index].clone();index+=1
+        let stats=try{std.sys.Fs.stat(p)?}catch{std.sys.IoError{kind:.NotFound,..}=>continue,err=>fail err}
+        if stats.len>134217728-total{return false};total+=stats.len
+        if stats.kind==.Dir{let entries=try{std.sys.Fs.list(p)?}catch{std.sys.IoError{kind:.NotFound,..}=>continue,err=>fail err};if entries.len()>100000-queue.len(){return false};for e in entries{queue.push(std.path.join(p,e.name))}}
+    };true
+}
+pub struct GitResult{pub code:u64,pub output:str,pub available:bool}
+priv fn unavailable_git()->GitResult{GitResult{code:255,output:"",available:false}}
+priv fn git_run(args:Vec<str>,cwd:str,workspace:str,deadline:u64)->GitResult needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock}{
+    let now=std.sys.Clock.now();if now>=deadline{return unavailable_git()}
+    let cmd=std.sys.command("git");cmd.args=["-c","credential.helper=","-c","http.extraHeader=","-c","http.followRedirects=false","-c","protocol.allow=never","-c","protocol.https.allow=always","-c","core.hooksPath=/dev/null","-c","fetch.fsckObjects=true","-c","transfer.fsckObjects=true"].to_vec()
+    for a in args{cmd.args.push(a.clone())}
+    cmd.cwd=cwd.clone();cmd.timeout_ns=std.num.min(20000000000u64,deadline-now);let commandDeadline=now+cmd.timeout_ns
+    // Explicit clean environment, only PATH inherited; no Git credentials/config.
+    let path=std.sys.Env.var("PATH")??"/usr/bin:/bin"
+    let env=["PATH=${path}","HOME=${workspace}","XDG_CONFIG_HOME=${workspace}","USERPROFILE=${workspace}","GIT_CONFIG_NOSYSTEM=1","GIT_CONFIG_GLOBAL=/dev/null","GIT_CONFIG_SYSTEM=/dev/null","GIT_TERMINAL_PROMPT=0","GIT_OPTIONAL_LOCKS=0","LC_ALL=C"].to_vec();for name in ["HTTPS_PROXY","HTTP_PROXY","ALL_PROXY","NO_PROXY","https_proxy","http_proxy","all_proxy","no_proxy","SSL_CERT_FILE","SSL_CERT_DIR"]{if std.sys.Env.var(name) is .Some(value){env.push("${name}=${value}")}};cmd.env=.Some(env)
+    let opts=std.sys.SpawnOptions{stdin:.Null,stdout:.Capture,stderr:.MergeStdout,own_group:true,reset_sigpipe:true,detached:false}
+    let child=try{std.sys.spawn_io(cmd,opts)?}catch{_=>return unavailable_git()}
+    let buffer=std.bytes.Bytes.new()
+    while true{
+        if std.sys.Clock.now()>=commandDeadline||buffer.len()>1048576||!(try{storage_ok(workspace)?}catch{_=>false}){child.abort();return unavailable_git()}
+        let n=try{child.read_stdout_within(mut buffer,150000000)?}catch{std.sys.IoError{kind:.TimedOut,..}=>{continue},_=>{child.abort();return unavailable_git()}}
+        if n==0{break}
+    }
+    let output=try{child.close()?}catch{_=>return unavailable_git()}
+    if output.timed_out||buffer.len()>1048576||output.stdout.len()>1048576-buffer.len()||!(try{storage_ok(workspace)?}catch{_=>false}){return unavailable_git()}
+    let contents=try{buffer.to_str()?}catch{_=>return unavailable_git()}
+    if output.status is .Code{code}{GitResult{code:code.to_u64(),output:"${contents}${output.stdout}",available:true}}else{unavailable_git()}
+}
+priv fn good(g:GitResult)->bool{g.available&&g.code==0}
+pub struct Ad{pub main:Option<str>,pub tag:Option<str>,pub peel:Option<str>}
+pub fn parse_ad(output:str,mainRef:str,tagRef:str,peelRef:str)->Ad fails{Invalid}{
+    let ad=Ad{main:.None,tag:.None,peel:.None}
+    for line in output.split("\n"){if line.is_empty(){continue};let row=line.trim().split("\t");require(row.len()==2&&sha(row[0]),"INVALID_ADVERTISEMENT")?
+        if row[1]==mainRef{require(ad.main is .None,"INVALID_ADVERTISEMENT")?;ad.main=.Some(row[0].clone())}
+        else if row[1]==tagRef{require(ad.tag is .None,"INVALID_ADVERTISEMENT")?;ad.tag=.Some(row[0].clone())}
+        else if row[1]==peelRef{require(ad.peel is .None,"INVALID_ADVERTISEMENT")?;ad.peel=.Some(row[0].clone())}
+        else{fail Invalid{code:"INVALID_ADVERTISEMENT"}}
+    };require(ad.peel is .None||!(ad.tag is .None),"INVALID_ADVERTISEMENT")?;move ad
+}
+priv fn advertisement(remote:str,workspace:str,deadline:u64,mainRef:str,tagRef:str,peelRef:str,recheck:bool)->(Option<Ad>,Phase) needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock}{
+    let start=stamp();let args=["ls-remote","--exit-code",remote.clone()].to_vec();if !recheck{args.push(mainRef.clone())};args.push(tagRef.clone());args.push(peelRef.clone())
+    let g=git_run(args,workspace,workspace,deadline);let ad:Option<Ad>=if g.available&&(g.code==0||g.code==2){try{.Some(parse_ad(g.output,if recheck{""}else{mainRef},tagRef,peelRef)?)}catch{_=>.None}}else{.None}
+    let phase=if ad is .Some(a){Phase{startedAt:start,finishedAt:stamp(),mainCommit:a.main.clone(),tagObject:a.tag.clone(),tagCommit:if a.peel is .Some(_){a.peel.clone()}else{a.tag.clone()},unavailable:.None}}else{Phase{startedAt:start,finishedAt:stamp(),mainCommit:.None,tagObject:.None,tagCommit:.None,unavailable:.Some(true)}};(ad,phase)
+}
+priv fn confirm(move r:Receipt,ad:Ad,status:str,reason:str,workspace:str,deadline:u64,mainRef:str,tagRef:str,peelRef:str)->Receipt needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock}{
+    let (fresh,phase)=advertisement(r.remote??"",workspace,deadline,mainRef,tagRef,peelRef,true);r.snapshot.tagRecheck=.Some(phase)
+    if fresh is .Some(a){if a.tag!=ad.tag||a.peel!=ad.peel{return result(move r,"unavailable","remote-snapshot-changed")};result(move r,status,reason)}else{result(move r,"unavailable","remote-recheck-unavailable")}
+}
+pub struct Manifest{pub state:str,pub version:Option<str>,pub name:Option<str>}
+priv fn manifest(workspace:str,deadline:u64,commit:str)->Manifest needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock}{
+    let g=git_run(["ls-tree",commit.clone(),"--","package.json"].to_vec(),workspace,workspace,deadline)
+    if !good(g){return Manifest{state:"unavailable",version:.None,name:.None}}
+    if g.output.trim().is_empty(){return Manifest{state:"absent",version:.None,name:.None}}
+    let row=g.output.trim().split("\t");if row.len()!=2||row[1]!="package.json"{return Manifest{state:"invalid",version:.None,name:.None}};let bits=row[0].split(" ")
+    if bits.len()!=3||!["100644","100755"].to_vec().contains(bits[0])||bits[1]!="blob"||!sha(bits[2]){return Manifest{state:"invalid",version:.None,name:.None}}
+    let blob=git_run(["cat-file","blob",bits[2].clone()].to_vec(),workspace,workspace,deadline);if !good(blob){return Manifest{state:"unavailable",version:.None,name:.None}}
+    let data=try{std.json.Value.parse(blob.output)?}catch{_=>return Manifest{state:"invalid",version:.None,name:.None}}
+    let v=member(data,"version");let n=member(data,"name")
+    Manifest{state:"available",version:if v is .Str{value:s}{.Some(s)}else{.None},name:if n is .Str{value:s}{.Some(s)}else{.None}}
+}
+priv fn observe_inner(input:std.json.Value,context:std.json.Value,workspace:str)->Receipt needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock} fails{Invalid}{
+    let settings=member(context,"settings");let version=text(member(input,"version"))?;let parsed=exact_version(version)?;require(parsed.to_str()==version,"INVALID_RELEASE_VERSION")?
+    let expected=text(member(input,"expectedCommit"))?;require(sha(expected),"INVALID_EXPECTED_COMMIT")?
+    let branch=if member(settings,"branch") is .Null{"main"}else{text(member(settings,"branch"))?};require(safe_branch(branch),"INVALID_BRANCH")?
+    let packageName:Option<str>=if member(settings,"packageName") is .Null{.None}else{.Some(text(member(settings,"packageName"))?)}
+    let r=Receipt{toolId:"git-release-observation",schemaVersion:1,checkedAt:stamp(),status:"unavailable",reason:"not-observed",scope:"git-source-release",snapshot:Snapshot{advertisement:.None,fetch:.None,tagRecheck:.None,ancestorOfFetchedMain:.None},remote:.None,release:Release{version:version.clone(),expectedCommit:expected.clone(),tag:"v${version}",tagObject:.None,commit:.None,tagKind:.None,manifestState:.None,manifestVersion:.None,packageName:.None},main:.None}
+    let deadline=std.sys.Clock.now()+70000000000u64
+    let remote=if member(settings,"remote") is .Null{let p=member(context,"projectDir");if !(p is .Str){return result(move r,"unavailable","project-origin-unconfigured")};let origin=git_run(["config","--local","--no-includes","--get","remote.origin.url"].to_vec(),text(p)?,workspace,deadline);if !good(origin){return result(move r,"unavailable","project-origin-unavailable")};try{public_remote(origin.output.trim())?}catch{_=>return result(move r,"unavailable","unsupported-project-origin")}}else{public_remote(text(member(settings,"remote"))?)?}
+    r.remote=.Some(remote.clone());let mainRef="refs/heads/${branch}";let tagRef="refs/tags/v${version}";let peelRef="${tagRef}^{}"
+    require(good(git_run(["check-ref-format",mainRef.clone()].to_vec(),workspace,workspace,deadline)),"INVALID_BRANCH")?
+    let (advertised,phase)=advertisement(remote,workspace,deadline,mainRef,tagRef,peelRef,false);r.snapshot.advertisement=.Some(phase)
+    if advertised is .None{return result(move r,"unavailable","remote-advertisement-unavailable")}
+    let ad=advertised??Ad{main:.None,tag:.None,peel:.None}
+    let tagCommit=if ad.peel is .Some(_){ad.peel.clone()}else{ad.tag.clone()};r.release.tagObject=ad.tag.clone();r.release.commit=tagCommit.clone()
+    if ad.main is .None{if ad.tag is .None{return confirm(move r,ad,"missing","exact-remote-tag-absent",workspace,deadline,mainRef,tagRef,peelRef)};return confirm(move r,ad,"mismatch","remote-branch-absent",workspace,deadline,mainRef,tagRef,peelRef)}
+    let initialMain=ad.main??"";let main=Main{branch,commit:initialMain.clone(),manifestVersion:.None,packageName:.None,manifestState:.None};r.main=.Some(main.clone())
+    let format=if initialMain.len()==64{"sha256"}else{"sha1"}
+    for args in [["init","-q","--object-format=${format}"].to_vec(),["remote","add","origin",remote].to_vec(),["config","--local","remote.origin.promisor","true"].to_vec(),["config","--local","remote.origin.partialclonefilter","blob:none"].to_vec()]{if !good(git_run(args,workspace,workspace,deadline)){return result(move r,"unavailable","clean-client-initialization-failed")}}
+    let localMain="refs/remotes/observed/main";let fetchArgs=["fetch","-q","--atomic","--no-tags","--no-recurse-submodules","--filter=blob:none","origin","${mainRef}:${localMain}"].to_vec();if !(ad.tag is .None){fetchArgs.push("${tagRef}:${tagRef}")}
+    let startedAt=stamp();let fetched=git_run(fetchArgs,workspace,workspace,deadline);let fetchPhase=Phase{startedAt,finishedAt:stamp(),mainCommit:.None,tagObject:.None,tagCommit:.None,unavailable:.None};r.snapshot.fetch=.Some(fetchPhase.clone())
+    if !good(fetched){return result(move r,"unavailable","remote-snapshot-fetch-failed")}
+    let fetchedMain=git_run(["rev-parse","--verify",localMain].to_vec(),workspace,workspace,deadline);let head=fetchedMain.output.trim();if !good(fetchedMain)||!sha(head){return result(move r,"unavailable","fetched-ref-inspection-failed")};main.commit=head.clone();fetchPhase.mainCommit=.Some(head.clone());r.snapshot.fetch=.Some(fetchPhase.clone());r.main=.Some(main.clone())
+    if ad.tag is .Some(tag){let object=git_run(["rev-parse","--verify",tagRef.clone()].to_vec(),workspace,workspace,deadline);let peel=git_run(["rev-parse","--verify","${tagRef}^{commit}"].to_vec(),workspace,workspace,deadline);let kind=git_run(["cat-file","-t",tagRef.clone()].to_vec(),workspace,workspace,deadline)
+        if !good(object)||!good(kind)||!peel.available{return result(move r,"unavailable","fetched-ref-inspection-failed")}
+        fetchPhase.tagObject=.Some(object.output.trim());r.snapshot.fetch=.Some(fetchPhase.clone());if object.output.trim()!=tag{return result(move r,"unavailable","remote-snapshot-changed")}
+        if !good(peel){return confirm(move r,ad,"mismatch","remote-tag-not-commit",workspace,deadline,mainRef,tagRef,peelRef)}
+        fetchPhase.tagCommit=.Some(peel.output.trim());r.snapshot.fetch=.Some(fetchPhase.clone());if fetchPhase.tagCommit!=tagCommit{return confirm(move r,ad,"mismatch","remote-tag-peel-mismatch",workspace,deadline,mainRef,tagRef,peelRef)}
+        r.release.tagKind=.Some(if kind.output.trim()=="tag"{"annotated"}else{"lightweight"})
+    }
+    let mainManifest=manifest(workspace,deadline,head);main.manifestState=.Some(mainManifest.state.clone());main.manifestVersion=mainManifest.version.clone();main.packageName=mainManifest.name.clone();r.main=.Some(main)
+    if ad.tag is .None{return confirm(move r,ad,"missing","exact-remote-tag-absent",workspace,deadline,mainRef,tagRef,peelRef)}
+    let commit=tagCommit??"";let tagManifest=manifest(workspace,deadline,commit)
+    if tagManifest.state=="unavailable"{return result(move r,"unavailable","release-manifest-unavailable")}
+    r.release.manifestState=.Some(tagManifest.state.clone());r.release.manifestVersion=tagManifest.version.clone();r.release.packageName=tagManifest.name.clone()
+    if commit!=expected{return confirm(move r,ad,"mismatch","remote-tag-commit-mismatch",workspace,deadline,mainRef,tagRef,peelRef)}
+    if mainManifest.state=="unavailable"{return result(move r,"unavailable","main-manifest-unavailable")}
+    if tagManifest.version!=.Some(version){return confirm(move r,ad,"mismatch","release-manifest-version-mismatch",workspace,deadline,mainRef,tagRef,peelRef)}
+    if !(packageName is .None)&&tagManifest.name!=packageName{return confirm(move r,ad,"mismatch","release-manifest-package-name-mismatch",workspace,deadline,mainRef,tagRef,peelRef)}
+    let ancestry=git_run(["merge-base","--is-ancestor",commit,head].to_vec(),workspace,workspace,deadline)
+    if ancestry.available&&(ancestry.code==0||ancestry.code==1){r.snapshot.ancestorOfFetchedMain=.Some(ancestry.code==0)}
+    if ancestry.available&&ancestry.code==1{return confirm(move r,ad,"mismatch","release-not-on-remote-branch",workspace,deadline,mainRef,tagRef,peelRef)}
+    if !good(ancestry){return result(move r,"unavailable","remote-ancestry-check-failed")}
+    confirm(move r,ad,"observed","remote-tag-commit-manifest-and-ancestry-verified",workspace,deadline,mainRef,tagRef,peelRef)
+}
+pub fn observe(input:std.json.Value,context:std.json.Value)->Receipt needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock} fails{Invalid,std.sys.IoError}{
+    let tmp=std.r#test.TempDir.with_prefix("arc-release-evidence")?
+    let read=try{observe_inner(input,context,tmp.path())?}catch{err=>{tmp.close_quiet();fail err}}
+    tmp.close_quiet();move read
+}
+pub fn verify(input:std.json.Value,context:std.json.Value)->Claim needs{std.sys.Fs,std.sys.Env,std.sys.Process,std.sys.Clock} fails{Invalid,std.sys.IoError}{
+    let receipt=observe(input,context)?
+    Claim{toolId:"git-release-claim",schemaVersion:1,verdict:if receipt.status=="observed"{"eligible"}else{"hold"},scope:"git-source-release",limitations:["The branch is the fetched commit during snapshot.fetch; tag binding is re-read independently. No remote lock or future validity is claimed.","Does not establish npm registry publication, installation, runtime behavior or arc acceptance."].to_vec(),receipt}
+}
+test "Release validates public remote and exact unique advertisements"{
+    assert public_remote("https://secret@github.com/owner/repo.git")?=="https://github.com/owner/repo.git"
+    let rejected=try{public_remote("https://example.test/owner/repo.git")?;false}catch{Invalid{..}=>true};assert rejected
+    let id="0123456789abcdef0123456789abcdef01234567";let ad=parse_ad("${id}\trefs/heads/main\n","refs/heads/main","refs/tags/v1.0.0","refs/tags/v1.0.0^{}")?;assert ad.main==.Some(id)
+}

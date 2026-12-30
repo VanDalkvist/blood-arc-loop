@@ -1,0 +1,7 @@
+Package {
+    name: "outcome_review_provider"
+    toolchain: "0.0.21"
+    src: "src"
+    entry: "outcome_review_provider.main"
+    deps: []
+}

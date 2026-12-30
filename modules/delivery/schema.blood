@@ -67,16 +67,57 @@ pub fn delivery_schema(args:Vec<str>)->str needs {std.sys.Fs} fails {VisionFailu
        "tools archive"=>ds_args_options([ds_s("package",true)].to_vec(),[ds_s("tool",false),ds_s("reason",true)].to_vec()),
        "tools enable"|"tools disable"|"tools remove"|"tools preflight"=>ds_args_options([ds_s("package",true)].to_vec(),[ds_s("tool",false)].to_vec()),
        "tools list"=>ds_args_options(empty,[ds_field("role",ds_enum(["guide","sensor","gate"].to_vec()),false),ds_s("purpose",false),ds_field("moment",ds_moment(),false)].to_vec()),
-       "tools call"=>{ensure(a.len()==3,"SCHEMA_UNAVAILABLE")?;let selected=tool_active(a[2])?;ds_args_options(empty,[ds_field("payload",selected.input_schema,true)].to_vec())},
+       "tools call"=>{ensure(a.len()==3,"SCHEMA_UNAVAILABLE")?;let selected=tool_checked(tool_active(a[2])?)?;ds_args_options(empty,[ds_field("payload",selected.binding.input_schema,true)].to_vec())},
        _=>fail VisionFailure.Invalid{code:"SCHEMA_UNAVAILABLE"}
     }
 }
-// Agent-facing scope intentionally excludes owner attachment mutations and setup integrations.
-pub fn delivery_manifest()->str needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
-    let names=["arc assess","arc assign","arc check","arc create","arc decide","arc list","arc observe","arc plan","arc show","arc verify","history case","history compare","history runs","history vision","memory add","memory archive","memory list","memory show","prepare","vision change","vision compare","vision record","vision review","vision show"].to_vec()
-    let out="# arc-loop (native Blood)\n\nRead exact installed operation input: `arc-loop <command> --schema --json`. A successful command is not a product verdict.\n\n| Command | Availability |\n|---|---|\n"
-    for name in names{out.push("| `arc-loop ${name}` | native command |\n")}
-    for t in tool_list()?.tools{if t.state=="active"&&t.issue is .None{out.push("| `arc-loop tools call ${t.id}` | ${t.role}; ${t.execution} |\n")}}
-    out.push("\nAgent MCP exposes only the intended operations and selected active tools; owner connection mutations remain CLI-only. Exact parity and unsupported selectors/formats are tracked separately in the Arc7 acceptance record.\n")
-    move out
+// One agent-facing command inventory shared by documentation, completion and MCP.
+pub fn delivery_agent_names()->Vec<str>{
+    ["arc assess","arc assign","arc check","arc create","arc decide","arc list","arc observe","arc plan","arc show","arc verify","history case","history compare","history runs","history vision","memory add","memory archive","memory list","memory show","prepare","vision change","vision compare","vision record","vision review","vision show"].to_vec()
 }
+pub fn delivery_description(name:str)->str{
+    match name{
+      "prepare"=>"Read project direction, lessons, work orientation and available selected tools before work. Does not apply a lesson or execute a tool.",
+      "arc create"=>"Freeze one distinct intended outcome and its local criteria.",
+      "arc list"=>"Find project promises by query without intervention.",
+      "arc show"=>"Read one Arc, questions, predictions, Runs, current assessment and pending returns.",
+      "arc plan"=>"Record a question and prediction before intervention; use explicit checks or an advertised computational Sensor.",
+      "arc assign"=>"Reserve a concrete Run with its exact plan, target and revision; return its stable address.",
+      "arc observe"=>"Deliver external facts for an assigned Run; does not invoke a Sensor on the caller's behalf.",
+      "arc check"=>"Measure a selected local check or resume a saved response at an exact address.",
+      "arc verify"=>"Read and verify a retained receipt, not a new measurement.",
+      "arc decide"=>"Explain a choice on a recorded result, without executing the choice.",
+      "arc assess"=>"Record an evidence-grounded judgement of the Arc; retain incomplete or adverse facts.",
+      "vision record"=>"Record a complete versioned Ideal State with explicit criteria.",
+      "vision change"=>"Apply a specified change against the exact Vision parent.",
+      "vision show"=>"Read a current or pinned Vision edition, criterion or addressed decision.",
+      "vision compare"=>"Read the Arc's linked Vision criteria and compare with current state.",
+      "vision review"=>"Record a reasoned conclusion for the linked criterion; local judgement is not automatic authority.",
+      "memory add"=>"Record one reusable project lesson with application scope and source.",
+      "memory archive"=>"Retire one lesson with a reason; retain the original.",
+      "memory list"=>"Read lesson headings or full records by scope, query and moment.",
+      "memory show"=>"Read one stable addressed lesson, including an archived lesson.",
+      "history case"=>"Read one Arc and retained evidence at the selected snapshot.",
+      "history compare"=>"Compare selected Arc samples at one snapshot; keep unknown causal or timing boundaries.",
+      "history runs"=>"Project selected Run facts, adverse and incomplete outcomes.",
+      "history vision"=>"Compare two recorded Vision editions and linked confirmation evidence.",
+      _=>""
+    }
+}
+priv fn manifest_scalar(v:std.json.Value)->str{if v is .Str{value:s}{s.clone()}else{std.json.encode(v)}}
+priv fn manifest_type(v:std.json.Value)->str{let t=v.get("type")??.Null;if t is .Str{return manifest_scalar(t)};if !((v.get("anyOf")??.Null) is .Null){return "one of declared schemas"};if !((v.get("const")??.Null) is .Null){return "constant"};"structured"}
+priv fn manifest_required(v:std.json.Value,key:str)->bool{if (v.get("required")??.Null) is .List{items}{for i in 0..items.len(){if items[i]==(std.json.Value.Str{value:key.clone()}){return true}}};false}
+priv fn manifest_flag(key:str)->str{let out="--";for i in 0..key.len(){let c=key.byte(i);if c>=65u8&&c<=90u8{out.push("-");out.push(std.text.from_utf8_slice([c+32u8])??"")}else{out.push(key[i..i+1])}};move out}
+priv fn manifest_details(name:str,description:str,schema:std.json.Value)->str{
+    let out="### arc-loop ${name}\n\n${description}\n\n";for kind in ["args","options"]{let section=schema.get(kind)??.Null;let props=section.get("properties")??.Null;if props is .Object{keys,values}{if keys.len()==0{continue};out.push(if kind=="args"{"#### Arguments\n\n"}else{"#### Options\n\n"});out.push("| Name | Type | Required |\n|---|---|---|\n");for i in 0..keys.len(){let label=if kind=="args"{keys[i].clone()}else{manifest_flag(keys[i])};out.push("| `${label}` | `${manifest_type(values[i])}` | ${if manifest_required(section,keys[i]){"yes"}else{"no"}} |\n")};out.push("\n")}}
+    out.push("#### Output\n\nStructured native JSON. A separately declared output schema is not yet available; read the actual command result.\n\n");move out
+}
+pub fn delivery_manifest_mode(full:bool)->str needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let out="# arc-loop (native Blood)\n\nRead the native command schema for exact input; a successful command is not a product verdict.\n\n"
+    if !full{out.push("| Command | Description |\n|---|---|\n")}
+    for name in delivery_agent_names(){let schema=try{std.json.Value.parse(delivery_schema(name.split(" "))?)?}catch{_=>continue};let desc=delivery_description(name);if full{out.push(manifest_details(name,desc,schema))}else{out.push("| `arc-loop ${name}` | ${desc} |\n")}}
+    for t in tool_list()?.tools{if t.state!="active"||!(t.issue is .None){continue};let name="tools call ${t.id}";let schema=try{std.json.Value.parse(delivery_schema(["tools","call",t.id.clone()].to_vec())?)?}catch{_=>continue};let desc="${t.purpose} Role: ${t.role}; execution: ${t.execution}.";if full{out.push(manifest_details(name,desc,schema))}else{out.push("| `arc-loop ${name}` | ${desc} |\n")}}
+    if !full{out.push("\nRun `arc-loop --llms-full` for full input manifest. Run `arc-loop <command> --schema` for exact argument details.\n")}
+    out.push("\nAgent MCP exposes only the intended operations and selected active tools; owner connection mutations remain CLI-only.\n");move out
+}
+pub fn delivery_manifest()->str needs{std.sys.Fs} fails{VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{delivery_manifest_mode(false)?}

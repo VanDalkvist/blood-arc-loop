@@ -12,7 +12,7 @@ pub fn tool_exec(executable:str,operation:str,payload:std.json.Value,context:std
     std.sys.arg(mut cmd,operation)
     std.sys.arg(mut cmd,encoded)
     std.sys.arg(mut cmd,ctx)
-    std.sys.timeout(mut cmd,30000000000u64)
+    // Like the reference SDK, the trusted provider owns its operation budget.
     let answer=std.sys.Process.run_status(cmd)?
     ensure(!answer.timed_out,"TOOL_TIMEOUT")?
     ensure(match answer.status{.Code{code}=>code==0,_=>false},"TOOL_HANDLER_FAILED")?

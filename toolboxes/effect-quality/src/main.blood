@@ -1,0 +1,86 @@
+namespace effect_quality_provider;
+@derive(std.Show)
+pub struct Invalid {pub code:str}
+priv fn require(ok:bool,code:str) fails{Invalid}{if !ok{fail Invalid{code:code.clone()}}}
+priv fn field(v:std.json.Value,k:str)->std.json.Value{v.get(k)??.Null}
+priv fn txt(v:std.json.Value)->str fails{Invalid}{if v is .Str{value:s}{s.clone()}else{fail Invalid{code:"INVALID_TEXT"}}}
+priv fn num(v:std.json.Value)->u64 fails{Invalid}{v.as_u64()??fail Invalid{code:"INVALID_COUNT"}}
+priv fn inside(root:str,path:str)->bool{path!=root&&path.starts_with(if root=="/"{"/"}else{"${root}/"})}
+priv fn joined(root:str,path:str)->str{std.path.normalize(std.path.join(root,path))}
+priv fn obj(v:std.json.Value)->bool{v is .Object}
+priv fn diagnostic_scope()->str{"configured-effect-diagnostics-for-one-file"}
+priv fn response(status:str,reason:str,file:str,versions:std.json.Value,extra:std.json.Value)->std.json.Value{
+    let b=std.json.object();b.push("status",.Str{value:status.clone()});b.push("scope",.Str{value:diagnostic_scope()});if !reason.is_empty(){b.push("reason",.Str{value:reason.clone()})};b.push("file",.Str{value:file.clone()});if !(versions is .Null){b.push("versions",versions.clone())};if extra is .Object{keys,values}{for i in 0..keys.len(){b.push(keys[i].clone(),values[i].clone())}};b.finish()
+}
+@derive(std.Json)
+pub struct Summary{pub filesChecked:u64,pub totalFiles:u64,pub errors:u64,pub warnings:u64,pub messages:u64}
+priv fn count_summary(v:std.json.Value)->Summary fails{Invalid}{Summary{filesChecked:num(field(v,"filesChecked"))?,totalFiles:num(field(v,"totalFiles"))?,errors:num(field(v,"errors"))?,warnings:num(field(v,"warnings"))?,messages:num(field(v,"messages"))?}}
+priv fn verified(report:std.json.Value,source:str,root:str,local:str,code:u64,full:bool)->std.json.Value fails{Invalid,std.json.Bad}{
+    let s=count_summary(field(report,"summary"))?;require(s.filesChecked==1&&s.totalFiles==1&&(if s.errors>0{code==1}else{code==0}),"inconsistent-official-report")?
+    let ds=field(report,"diagnostics");let output:buf<std.json.Value>=std.buf.new<std.json.Value>();let errors:u64=0;let warnings:u64=0;let messages:u64=0
+    if ds is .List{items}{for i in 0..items.len(){let d=items[i];let p=txt(field(d,"file"))?;require(if full{joined(root,p)==source}else{p==local},"inconsistent-official-report")?
+        let severity=txt(field(d,"severity"))?;if severity=="error"{errors+=1}else if severity=="warning"{warnings+=1}else if severity=="message"{messages+=1}else{fail Invalid{code:"inconsistent-official-report"}}
+        if full{let _=txt(field(d,"name"))?;let _=num(field(d,"code"))?;require(num(field(d,"line"))?>0&&num(field(d,"column"))?>0,"inconsistent-official-report")?;let _=txt(field(d,"message"))?}
+        if d is .Object{keys,values}{let n=std.json.object();for j in 0..keys.len(){if keys[j]=="file"{n.push("file",.Str{value:local.clone()})}else{n.push(keys[j].clone(),values[j].clone())}};output.push(n.finish())}
+    }}else{fail Invalid{code:"invalid-official-report"}}
+    require(errors==s.errors&&warnings==s.warnings&&messages==s.messages,"inconsistent-official-report")?
+    let b=std.json.object();b.push("exitCode",std.json.Value.from_u64(code));b.push("summary",std.json.Value.parse(std.json.encode(s))?);b.push("diagnostics",.List{items:move output});b.finish()
+}
+priv fn unavailable(reason:str,file:str,versions:std.json.Value)->std.json.Value{response("unavailable",reason,file,versions,.Null)}
+priv fn unavailable_package(reason:str,file:str,versions:std.json.Value,packageName:str)->std.json.Value{let b=std.json.object();b.push("package",.Str{value:packageName.clone()});response("unavailable",reason,file,versions,b.finish())}
+priv fn find_package(root:str,name:str)->Option<str> needs{std.sys.Fs} fails{std.sys.IoError}{
+    let current=root.clone()
+    while true{let candidate=joined(current,"node_modules/${name}/package.json");if std.sys.Fs.exists(candidate)?{return .Some(candidate)};let parent=std.path.parent(current)??"";if parent.is_empty()||parent==current{return .None};current=parent};.None
+}
+
+priv fn observe(input:std.json.Value,ctx:std.json.Value)->std.json.Value needs{std.sys.Fs,std.sys.Process} fails{Invalid,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let file=txt(field(input,"file"))?;let lower=std.text.lower(file);require(!file.is_empty()&&file.len()<=2048&&!file.starts_with("/")&&!file.contains("\u{0}")&&(lower.ends_with(".ts")||lower.ends_with(".tsx")||lower.ends_with(".mts")||lower.ends_with(".cts")),"INVALID_SOURCE_FILE")?
+    let root=std.sys.Fs.resolve(txt(field(ctx,"projectDir"))?)?;let target=joined(root,file);require(inside(root,target),"FILE_OUTSIDE_PROJECT")?
+    let versions=std.json.object().finish()
+    let source=try{std.sys.Fs.resolve(target)?}catch{_=>{return unavailable("file-not-found",file,.Null)}}
+    require(inside(root,source),"FILE_OUTSIDE_PROJECT")?;if !std.sys.Fs.exists(source)?||std.sys.Fs.stat(source)?.kind!=.File{return unavailable("file-not-found",file,.Null)}
+    let local=std.path.relative(root,source);let vb=std.json.object();let bin=""
+    for name in ["effect","typescript","@effect/language-service"]{
+        let found=find_package(root,name)?;if found is .None{return unavailable_package("project-package-unavailable",local,vb.finish(),name)};let descriptor=found??""
+        let pkg=try{std.json.Value.parse(std.sys.Fs.read_text(descriptor)?)?}catch{_=>{return unavailable_package("invalid-project-package",local,vb.finish(),name)}}
+        let version=try{txt(field(pkg,"version"))?}catch{_=>{return unavailable_package("invalid-project-package",local,vb.finish(),name)}}
+        if field(pkg,"name")!=(std.json.Value.Str{value:name.clone()}){return unavailable_package("invalid-project-package",local,vb.finish(),name)};vb.push(name.clone(),.Str{value:version})
+        if name=="@effect/language-service"{let relative=try{txt(field(field(pkg,"bin"),"effect-language-service"))?}catch{_=>{return unavailable_package("invalid-project-package",local,vb.finish(),name)}}
+            let packageRoot=std.sys.Fs.resolve(std.path.parent(descriptor)??"")?;let lexical=joined(packageRoot,relative);if relative.starts_with("/")||!inside(packageRoot,lexical){return unavailable_package("invalid-project-package",local,vb.finish(),name)}
+            bin=try{std.sys.Fs.resolve(lexical)?}catch{_=>{return unavailable_package("invalid-project-package",local,vb.finish(),name)}}
+            if !inside(packageRoot,bin)||std.sys.Fs.stat(bin)?.kind!=.File{return unavailable_package("invalid-project-package",local,vb.finish(),name)}
+        }
+    }
+    let versions=vb.finish();let effect=txt(field(versions,"effect"))?;let ts=txt(field(versions,"typescript"))?
+    if !effect.starts_with("4.")||!(ts.starts_with("5.")||ts.starts_with("6.")){return unavailable("unsupported-project-toolchain",local,versions)}
+    let cmd=std.sys.command("node");cmd.args=[bin,"diagnostics","--file",source.clone(),"--format","json"].to_vec();cmd.cwd=root.clone();cmd.timeout_ns=60000000000
+    let output=try{std.sys.Process.run_status(cmd)?}catch{_=>{return unavailable("official-command-failed",local,versions)}}
+    if output.timed_out{return unavailable("official-command-interrupted",local,versions)}
+    let code=if output.status is .Code{code:c}{c.to_u64()}else{return unavailable("official-command-interrupted",local,versions)}
+    if code>1{return unavailable("official-command-failed",local,versions)}
+    if output.stdout.len()>4194304||output.stderr.len()>4194304{return unavailable("official-output-limit",local,versions)}
+    let report=try{std.json.Value.parse(output.stdout)?}catch{_=>{return unavailable("invalid-official-report",local,versions)}}
+    if field(field(report,"summary"),"filesChecked")==std.json.Value.from_u64(0){return unavailable("file-not-checked",local,versions)}
+    let evidence=try{verified(report,source,root,local,code,true)?}catch{_=>{return unavailable("inconsistent-official-report",local,versions)}}
+    response("observed","",local,versions,evidence)
+}
+@derive(std.Json)
+pub struct Coverage{pub target:str,pub revision:str}
+@derive(std.Json)
+pub struct Result{pub outcome:str,pub observed:str,pub coverage:Option<Coverage>}
+priv fn inconclusive()->Result{Result{outcome:"INCONCLUSIVE",observed:"Coverage, provider versions or diagnostic counts are not confirmed.",coverage:.None}}
+priv fn interpret(report:std.json.Value,ctx:std.json.Value)->Result fails{Invalid,std.json.Bad}{
+    let target=txt(field(ctx,"target"))?;let revision=txt(field(ctx,"revision"))?
+    if field(report,"status")!=(std.json.Value.Str{value:"observed"})||field(report,"scope")!=(std.json.Value.Str{value:diagnostic_scope()})||field(report,"file")!=(std.json.Value.Str{value:target.clone()}){return inconclusive()}
+    for key in ["effect","typescript","@effect/language-service"]{if !(field(field(report,"versions"),key) is .Str){return inconclusive()}}
+    let code=try{num(field(report,"exitCode"))?}catch{_=>{return inconclusive()}}
+    let _=try{verified(report,target,"",target,code,false)?}catch{_=>{return inconclusive()}}
+    let errors=num(field(field(report,"summary"),"errors"))?
+    Result{outcome:if errors==0{"PASS"}else{"FAIL"},observed:"Effect checked 1/1 assigned files; ${errors} errors.",coverage:.Some(Coverage{target,revision})}
+}
+pub fn main()->u8{provide{std.sys.Host}{try{let args=std.os.args();require(args.len()==3,"INVALID_PROVIDER_ARGUMENTS")?;let input=std.json.Value.parse(args[1])?;let ctx=std.json.Value.parse(args[2])?;let result=if args[0]=="observe"{std.json.encode(observe(input,ctx)?)}else if args[0]=="input"{let b=std.json.object();b.push("file",.Str{value:txt(field(input,"target"))?});std.json.encode(b.finish())}else if args[0]=="interpret"{std.json.encode(interpret(input,ctx)?)}else{fail Invalid{code:"INVALID_PROVIDER_ARGUMENTS"}};std.sys.Stdio.write_out("${result}\n")?;0u8}catch{Invalid{code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_PROVIDER_INPUT");2u8}}}}
+test "Effect measurement refuses unchecked or wrong assignment and admits consistent exact report" {
+    let report=std.json.Value.parse("{\"status\":\"observed\",\"scope\":\"configured-effect-diagnostics-for-one-file\",\"file\":\"src/a.ts\",\"versions\":{\"effect\":\"4.0.0\",\"typescript\":\"5.9.0\",\"@effect/language-service\":\"0.87.5\"},\"exitCode\":0,\"summary\":{\"filesChecked\":1,\"totalFiles\":1,\"errors\":0,\"warnings\":0,\"messages\":0},\"diagnostics\":[]}")?
+    let ctx=std.json.Value.parse("{\"target\":\"src/a.ts\",\"revision\":\"r\"}")?
+    assert interpret(report,ctx)?.outcome=="PASS";assert interpret(report,std.json.Value.parse("{\"target\":\"other.ts\",\"revision\":\"r\"}")?)?.outcome=="INCONCLUSIVE";assert interpret(.Null,ctx)?.outcome=="INCONCLUSIVE"
+}

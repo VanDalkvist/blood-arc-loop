@@ -3,5 +3,5 @@ Package {
     toolchain: "0.0.21"
     src: "modules"
     entry: "arc_loop_blood.main"
-    deps: []
+    deps: [Dep { name: "jsonrpc", source: .Blood }, Dep { name: "yaml", source: .Blood }, Dep { name: "toml", source: .Blood }]
 }

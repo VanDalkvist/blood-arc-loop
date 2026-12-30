@@ -1,0 +1,7 @@
+{
+  "name": "@arc-loop/isa-quality",
+  "version": "0.1.0",
+  "exports": {
+    "./arc-loop-tools": "./tools.json"
+  }
+}

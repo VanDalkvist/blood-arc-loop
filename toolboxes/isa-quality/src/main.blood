@@ -1,0 +1,45 @@
+namespace isa_quality_provider;
+
+// Native implementation of the pinned ISA quality draft contract. Advice and
+// structural findings are deliberately not a decision or acceptance verdict.
+@derive(std.Show)
+pub struct Invalid {pub code:str}
+pub fn require(ok:bool,code:str) fails {Invalid} {if !ok{fail Invalid{code:code.clone()}}}
+priv fn member(v:std.json.Value,k:str)->std.json.Value {v.get(k)??.Null}
+priv fn text(v:std.json.Value)->str fails {Invalid} {if v is .Str{value:s}{require(!s.trim().is_empty(),"INVALID_ISA_DRAFT")?;s.clone()}else{fail Invalid{code:"INVALID_ISA_DRAFT"}}}
+priv fn nonblank(v:std.json.Value)->bool {if v is .Str{value:s}{!s.trim().is_empty()}else{false}}
+priv fn list(v:std.json.Value)->Vec<std.json.Value> fails {Invalid} {let out=Vec.new<std.json.Value>();if v is .List{items}{for i in 0..items.len(){out.push(items[i].clone())}}else{require(v is .Null,"INVALID_ISA_DRAFT")?};move out}
+priv fn duplicates(items:Vec<std.json.Value>)->Vec<str> fails {Invalid} {let seen=Vec.new<str>();let repeated=Vec.new<str>();for item in items {let id=text(member(item,"id"))?;if seen.contains(id){if !repeated.contains(id){repeated.push(id.clone())}}else{seen.push(id.clone())}};move repeated}
+@derive(std.Json)
+pub struct MissingProbe {pub criterionId:str,pub fields:Vec<str>}
+@derive(std.Json)
+pub struct Fog {pub id:str,pub question:str,pub resolveWhen:std.json.Value}
+@derive(std.Json)
+pub struct Findings {pub emptyCriterionSet:bool,pub duplicateCriteriaIds:Vec<str>,pub duplicateFogIds:Vec<str>,pub missingProbeFields:Vec<MissingProbe>,pub unresolvedFog:Vec<Fog>}
+pub fn structural(draft:std.json.Value)->Findings fails {Invalid} {
+    require(draft is .Object,"INVALID_ISA_DRAFT")?
+    let criteria=list(member(draft,"criteria"))?;let fog=list(member(draft,"fog"))?
+    let missing=Vec.new<MissingProbe>();let unresolved=Vec.new<Fog>()
+    for c in criteria {let id=text(member(c,"id"))?;let _criterion=text(member(c,"criterion"))?;let fields=Vec.new<str>();let probe=member(c,"probe");for field in ["type","check","threshold","tool"]{if !nonblank(member(probe,field)){fields.push(field.clone())}};if fields.len()>0{missing.push(MissingProbe{criterionId:id,fields:move fields})}}
+    for f in fog {let id=text(member(f,"id"))?;let question=text(member(f,"question"))?;unresolved.push(Fog{id,question,resolveWhen:member(f,"resolveWhen")})}
+    Findings{emptyCriterionSet:criteria.len()==0,duplicateCriteriaIds:duplicates(criteria)?,duplicateFogIds:duplicates(fog)?,missingProbeFields:move missing,unresolvedFog:move unresolved}
+}
+priv fn sources()->Vec<str>{["https://github.com/danielmiessler/LifeOS/blob/b0f3e2457e94c15e747c1f5bc0167ee46e916c66/LifeOS/install/LIFEOS/DOCUMENTATION/ISA/ISAFormat.md","https://github.com/danielmiessler/LifeOS/blob/b0f3e2457e94c15e747c1f5bc0167ee46e916c66/LifeOS/install/LIFEOS/DOCUMENTATION/ISA/ISASystem.md"].to_vec()}
+@derive(std.Json)
+pub struct GuideResult{pub scope:str,pub sources:Vec<str>,pub idealState:std.json.Value,pub steps:Vec<str>,pub example:std.json.Value,pub draftFindings:Findings,pub boundary:str}
+pub fn guide(draft:std.json.Value)->GuideResult fails {Invalid,std.json.Bad} {
+    let example=std.json.Value.parse("{\"idealState\":\"A client can verify the claim that a specific Git tag was published.\",\"criteria\":[{\"id\":\"ISC-1\",\"criterion\":\"A correct available tag is confirmed.\",\"probe\":{\"type\":\"manual\",\"check\":\"Check a known tag against the expected SHA.\",\"threshold\":\"eligible\",\"tool\":\"git-release-claim\"}},{\"id\":\"ISC-2\",\"criterion\":\"An absent tag holds the claim.\",\"probe\":{\"type\":\"manual\",\"check\":\"Check a deliberately absent tag.\",\"threshold\":\"hold\",\"tool\":\"git-release-claim\"}}],\"fog\":[{\"id\":\"F-1\",\"question\":\"How can transport unavailability be distinguished from an absent tag?\",\"resolveWhen\":\"A controlled transport failure is available.\"}]}")?
+    GuideResult{scope:"feedforward-draft-advice",sources:sources(),idealState:member(draft,"idealState"),steps:["Name the recipient, situation and one valuable intended change.","Split conditions when one can pass while another fails; one observable condition per criterion.","For each ISC state the check, success threshold and instrument; manual or inferential judgement remains explicit.","Name a real counterexample; move untestable questions to fog, not already testable but blocked criteria.","Check coverage of the intended result and distinguish independent questions from duplicate observations."].to_vec(),example:move example,draftFindings:structural(draft)?,boundary:"A draft and questions are not evidence of achievement. Collect facts through separate checks; the agent decides."}
+}
+@derive(std.Json)
+pub struct CriterionQuestions{pub criterionId:str,pub criterion:str,pub probe:std.json.Value,pub questions:Vec<str>}
+@derive(std.Json)
+pub struct ReviewResult{pub scope:str,pub sources:Vec<str>,pub idealState:str,pub observedStructure:Findings,pub criterionQuestions:Vec<CriterionQuestions>,pub coverageQuestions:Vec<str>,pub boundary:str}
+pub fn review(draft:std.json.Value)->ReviewResult fails {Invalid} {
+    let ideal=text(member(draft,"idealState"))?;require(member(draft,"criteria") is .List,"INVALID_ISA_DRAFT")?
+    let rows=Vec.new<CriterionQuestions>();for c in list(member(draft,"criteria"))? {rows.push(CriterionQuestions{criterionId:text(member(c,"id"))?,criterion:text(member(c,"criterion"))?,probe:member(c,"probe"),questions:["Which parts of this statement can get different results in one situation? Split independently falsifiable conditions.","What specific observation would refute this criterion? Are the check, threshold and instrument named?","What important counterexample passes the current check while the recipient's promised change has not happened?","What does this ISC establish about the intended outcome? Does the check prove a result or merely an intermediate technical step?"].to_vec()})}
+    ReviewResult{scope:"inferential-review-questions",sources:sources(),idealState:ideal,observedStructure:structural(draft)?,criterionQuestions:move rows,coverageQuestions:["Name every part of the ideal state that matters to the recipient and the criterion IDs covering it; a missing link means unknown.","Which in-scope questions cannot yet become a check? Clarify or explicitly exclude them before accepting the result.","Which criteria repeat one fact and which independently inspect different facts? Separate Loop questions accordingly."].to_vec(),boundary:"Structural findings are computed from the supplied draft. The agent determines semantic atomicity, coverage and success on concrete facts. No verdict or history change is issued."}
+}
+pub fn main()->u8 {provide {std.sys.Host}{try{let args=std.os.args();require(args.len()==3,"INVALID_PROVIDER_ARGUMENTS")?;let input=std.json.Value.parse(args[1])?;let _context=std.json.Value.parse(args[2])?;let result=if args[0]=="guide"{std.json.encode(guide(input)?)}else if args[0]=="review"{std.json.encode(review(input)?)}else{fail Invalid{code:"UNKNOWN_PROVIDER_EXPORT"}};std.sys.Stdio.write_out("${result}\n")?;0u8}catch{Invalid{code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_PROVIDER_INPUT");2u8}}}}
+
+test "ISA review preserves criterion identity and missing probe facts" {let draft=std.json.Value.parse("{\"idealState\":\"Reader can open a report\",\"criteria\":[{\"id\":\"ISC-1\",\"criterion\":\"Reader opens report\"}]}")?;let r=review(draft)?;assert r.observedStructure.missingProbeFields[0].fields==["type","check","threshold","tool"].to_vec();assert r.criterionQuestions[0].criterionId=="ISC-1";assert guide(std.json.object().finish())?.example is .Object}

@@ -25,11 +25,39 @@ pub struct ToolContractFingerprint {pub contract:str,pub criterion:str,pub input
 @derive(std.Json)
 @std.Json(rename_all:"camelCase")
 pub struct ToolRevisionFingerprint {pub descriptor_sha256:str,pub entry:str,pub entry_sha256:str,pub manifest_sha256:str,pub measurement_sha256:Option<str>}
+pub fn tool_shipped(package_name:str)->bool {
+    ["@arc-loop/release-evidence","@arc-loop/isa-quality","@arc-loop/harness-improvement","@arc-loop/outcome-review","@arc-loop/effect-quality","@arc-loop/experience-guide"].to_vec().contains(package_name)
+}
+pub fn tool_bundle_root(package_name:str)->Option<str> needs {std.sys.Fs} {
+    if !tool_shipped(package_name){return .None}
+    try {
+        let exe=std.sys.Fs.resolve("/proc/self/exe")?
+        let parts=exe.split("/")
+        if parts.len()<4||parts[parts.len()-1]!="arc-loop"||parts[parts.len()-2]!="bin"{return .None}
+        let prefix=""
+        for i in 1..parts.len()-2{prefix.push("/");prefix.push(parts[i])}
+        let root="$prefix/share/arc-loop/toolboxes/$package_name"
+        if !std.sys.Fs.exists(root)?{return .None}
+        ensure(std.sys.Fs.resolve(root)?==root&&std.sys.Fs.stat(root)?.kind==.Dir,"INVALID_PROVIDER_PACKAGE")?
+        .Some(move root)
+    }catch{_=>.None}
+}
+pub fn tool_local_root(package_name:str)->str needs {std.sys.Fs} fails {std.sys.IoError}{
+    let project=std.sys.Fs.resolve(".")?
+    "$project/.arc-loop/tools/$package_name"
+}
 pub fn tool_describe(package_name:str,selected:Option<str>)->Vec<ToolProvider> needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
     ensure(tool_package_name(package_name),"INVALID_PACKAGE_NAME")?
+    let local=tool_local_root(package_name)?
+    // An explicit local install is authoritative, including an unsafe dangling path.
+    let present=std.sys.Fs.exists(local)?||try{let _=std.sys.Fs.lstat(local)?;true}catch{_=>false}
+    if present{return tool_describe_at(package_name,selected,local)?}
+    if tool_bundle_root(package_name) is .Some(root){return tool_describe_at(package_name,selected,root)?}
+    tool_describe_at(package_name,selected,local)?
+}
+pub fn tool_describe_at(package_name:str,selected:Option<str>,root:str)->Vec<ToolProvider> needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed} {
+    ensure(tool_package_name(package_name),"INVALID_PACKAGE_NAME")?
     if selected is .Some(id){ensure(tool_id(id),"INVALID_TOOL_ID")?}
-    let project=std.sys.Fs.resolve(".")?
-    let root="$project/.arc-loop/tools/$package_name"
     ensure(std.sys.Fs.resolve(root)?==root,"INVALID_PROVIDER_PACKAGE")?
     let manifest_path=tool_exact_file(root,"./package.json")?
     let manifest_raw=std.sys.Fs.read_text(manifest_path)?
@@ -69,11 +97,24 @@ pub fn tool_describe(package_name:str,selected:Option<str>)->Vec<ToolProvider> n
     }
     move output
 }
+pub fn tool_initial()->ToolConfig needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
+    let rows=Vec.new<ToolConnection>()
+    for package_name in ["@arc-loop/release-evidence","@arc-loop/isa-quality"] {
+        if tool_bundle_root(package_name) is .Some(root){
+            let providers=try{tool_describe_at(package_name,.None,root)?}catch{_=>Vec.new<ToolProvider>()}
+            for p in providers{
+                for r in rows{ensure(r.id!=p.binding.id,"DUPLICATE_DISTRIBUTION_TOOL_ID")?}
+                rows.push(tool_connected(p.binding,std.json.Value.parse("{}")?))
+            }
+        }
+    }
+    ToolConfig{schema_version:1,connections:move rows}
+}
 pub fn tool_config()->ToolConfig needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
     if !std.sys.Fs.exists(TOOL_CONFIG)?{
         let dangling=try{let _=std.sys.Fs.lstat(TOOL_CONFIG)?;true}catch{_=>false}
         ensure(!dangling,"INVALID_PROJECT_TOOLS_FILE")?
-        return ToolConfig{schema_version:1,connections:Vec.new<ToolConnection>()}
+        return tool_initial()?
     }
     let project=std.sys.Fs.resolve(".")?
     ensure(std.sys.Fs.resolve(TOOL_CONFIG)?=="$project/$TOOL_CONFIG"&&std.sys.Fs.stat(TOOL_CONFIG)?.kind==.File,"INVALID_PROJECT_TOOLS_FILE")?
@@ -95,7 +136,11 @@ pub fn tool_config()->ToolConfig needs {std.sys.Fs} fails {VisionFailure,std.jso
     move c
 }
 pub fn tool_checked(row:ToolConnection)->ToolProvider needs {std.sys.Fs} fails {VisionFailure,std.json.Bad,std.sys.IoError,std.Malformed}{
-    let found=tool_describe(row.package_name,.Some(row.id.clone()))?
+    if tool_bundle_root(row.package_name) is .Some(root){
+        let found=try{tool_describe_at(row.package_name,.Some(row.id.clone()),root)?}catch{_=>Vec.new<ToolProvider>()}
+        if found.len()==1&&found[0].binding==tool_binding(row){return found[0].clone()}
+    }
+    let found=tool_describe_at(row.package_name,.Some(row.id.clone()),tool_local_root(row.package_name)?)?
     ensure(found.len()==1&&found[0].binding==tool_binding(row),"PROVIDER_REVISION_CHANGED")?
     found[0].clone()
 }

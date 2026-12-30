@@ -1,0 +1,32 @@
+namespace outcome_review_provider;
+@derive(std.Show)
+pub struct Invalid{pub code:str}
+pub fn require(ok:bool,code:str) fails{Invalid}{if !ok{fail Invalid{code:code.clone()}}}
+priv fn member(v:std.json.Value,k:str)->std.json.Value{v.get(k)??.Null}
+priv fn text(v:std.json.Value)->str fails{Invalid}{if v is .Str{value:s}{require(!s.trim().is_empty(),"INVALID_REVIEW_INPUT")?;s.clone()}else{fail Invalid{code:"INVALID_REVIEW_INPUT"}}}
+priv fn list(v:std.json.Value)->Vec<std.json.Value> fails{Invalid}{let out=Vec.new<std.json.Value>();if v is .List{items}{for i in 0..items.len(){out.push(items[i].clone())}}else{require(v is .Null,"INVALID_ARC_SNAPSHOT")?};move out}
+@derive(std.Json)
+pub struct Coverage{pub assigned:u64,pub reported:u64,pub passed:u64}
+@derive(std.Json)
+pub struct Row{pub id:str,pub criterion:str,pub fact:std.json.Value}
+// Do not introduce invented fields for an unreported observation. Rows carry
+// the exact fact or null; the optional receipt fields are copied only if present.
+pub fn attempt(question:std.json.Value,falsifier:std.json.Value,checks:Vec<std.json.Value>,run:std.json.Value)->std.json.Value fails{Invalid,std.json.Bad}{
+    let assignment=member(run,"assignment");require(assignment is .Object,"INVALID_ARC_SNAPSHOT")?;let receipt=member(run,"receipt");let observations=list(member(member(receipt,"observations"),"checks"))?;let rows=Vec.new<Row>();let reported:u64=0;let passed:u64=0
+    for c in checks{let id=text(member(c,"id"))?;let criterion=text(member(c,"criterion"))?;let fact:std.json.Value=.Null;for o in observations{if member(o,"id")== (std.json.Value.Str{value:id.clone()}){fact=o.clone();break}};if !(fact is .Null){reported+=1;if member(fact,"outcome")== (std.json.Value.Str{value:"PASS"}){passed+=1}};rows.push(Row{id,criterion,fact})}
+    let obj=std.json.object();for key in ["address","status"]{let v=member(run,key);if !(v is .Null){obj.push(key.clone(),v)}};for key in ["target","revision","sample"]{let v=member(assignment,key);if !(v is .Null){obj.push(key.clone(),v)}};let state=member(receipt,"state");if !(state is .Null){obj.push("state",state)};obj.push("question",question.clone());if !(falsifier is .Null){obj.push("falsifier",falsifier.clone())};obj.push("coverage",std.json.Value.parse(std.json.encode(Coverage{assigned:rows.len(),reported,passed}))?);obj.push("rows",std.json.Value.parse(std.json.encode(rows))?);obj.finish()
+}
+@derive(std.Json)
+pub struct Review{pub scope:str,pub arc:str,pub idealState:std.json.Value,pub criteria:std.json.Value,pub attempts:Vec<std.json.Value>,pub reviewerPolicy:std.json.Value,pub rubric:Vec<str>}
+pub fn review(input:std.json.Value,context:std.json.Value)->Review fails{Invalid,std.json.Bad}{
+    let arc=text(member(input,"arc"))?;let snapshot=member(context,"arc");require(snapshot is .Object,"REVIEW_REQUIRES_ARC_READER")?;let snapshotId=member(snapshot,"arcId");if !(snapshotId is .Null){require(text(snapshotId)?==arc,"ARC_SNAPSHOT_MISMATCH")?}
+    let attempts=Vec.new<std.json.Value>();for l in list(member(snapshot,"loops"))?{let question=member(l,"question");for turn in list(member(l,"turns"))?{let plan=member(turn,"plan");require(plan is .Object,"INVALID_ARC_SNAPSHOT")?;let falsifier=member(plan,"falsifier");for run in list(member(turn,"runs"))?{let checks=list(member(member(run,"assignment"),"checks"))?;attempts.push(attempt(question,falsifier,checks,run)?)}}}
+    Review{scope:"review-input-only",arc,idealState:member(snapshot,"idealState"),criteria:member(snapshot,"criteria"),attempts:move attempts,reviewerPolicy:member(member(context,"settings"),"reviewerPolicy"),rubric:["Apply the project policy. State who actually checked and whether this is self-review. Never infer independence from a tool or reviewer label.","For each criterion inspect the primary source within authority. What must be true together for this recipient? Which attempt shows it? Review adverse and pending rows, not just cited PASS. Historical is not current. A missing result cannot support acceptance.","Could the facts hold while the intended outcome fails? Give the strongest counterexample. Distinguish SUPPORTED, CONTRADICTED and INSUFFICIENT per criterion, citing source, scope and missing observation.","No access is not a failure of the product. This input is not a completed review or permission to share, execute or change a decision."].to_vec()}
+}
+pub fn main()->u8{provide{std.sys.Host}{try{let args=std.os.args();require(args.len()==3&&args[0]=="review","INVALID_PROVIDER_ARGUMENTS")?;let r=review(std.json.Value.parse(args[1])?,std.json.Value.parse(args[2])?)?;std.sys.Stdio.write_out("${std.json.encode(r)}\n")?;0u8}catch{Invalid{code}=>{std.sys.Stdio.eprintln(code);2u8},_=>{std.sys.Stdio.eprintln("INVALID_PROVIDER_INPUT");2u8}}}}
+
+test "Outcome review keeps negative facts and missing returns separate, no product verdict" {
+    let input=std.json.Value.parse("{\"arc\":\"arc-000001\"}")?
+    let context=std.json.Value.parse("{\"arc\":{\"arcId\":\"arc-000001\",\"idealState\":\"Reader can see a report\",\"criteria\":[{\"id\":\"ISC-1\",\"criterion\":\"Report is readable\"}],\"loops\":[{\"question\":\"Readable?\",\"turns\":[{\"plan\":{\"checks\":[{\"id\":\"check-0001\",\"criterion\":\"Reader opens report\"}],\"falsifier\":\"Empty report\"},\"runs\":[{\"address\":\"arc-000001/loop-000001/turn-000001/run-000001\",\"status\":\"FAILED\",\"assignment\":{\"target\":\"report.txt\",\"revision\":\"r\",\"checks\":[{\"id\":\"check-0001\",\"criterion\":\"Reader opens report\"}]},\"receipt\":{\"state\":\"VERIFIED\",\"observations\":{\"checks\":[{\"id\":\"check-0001\",\"outcome\":\"FAIL\",\"observed\":\"Empty report\",\"evidence\":\"fixture:report/empty\"}]}}},{\"address\":\"arc-000001/loop-000001/turn-000001/run-000002\",\"status\":\"AWAITING_RETURN\",\"assignment\":{\"target\":\"report.txt\",\"revision\":\"r\",\"checks\":[{\"id\":\"check-0001\",\"criterion\":\"Reader opens report\"}]},\"receipt\":null}]}]}]},\"settings\":{\"reviewerPolicy\":\"Independent reader\"}}")?
+    let r=review(input,context)?;assert r.attempts.len()==2;assert member(member(r.attempts[0],"coverage"),"reported")==std.json.Value.from_u64(1);assert member(member(r.attempts[1],"coverage"),"reported")==std.json.Value.from_u64(0);assert member(list(member(r.attempts[1],"rows"))?[0],"fact") is .Null;assert r.scope=="review-input-only"
+}

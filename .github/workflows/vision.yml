@@ -18,6 +18,7 @@ jobs:
       - name: Build native Blood candidate
         run: |
           blood --version
+          blood pkg fetch
           blood check
           blood test
           blood build -o /tmp/arc-loop-blood
@@ -27,4 +28,6 @@ jobs:
           test "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"
           npm --prefix /tmp/arc-loop-reference ci
           npm --prefix /tmp/arc-loop-reference run build
-          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs tests/fresh-address-control.test.mjs tests/recovery.test.mjs tests/history.test.mjs tests/experience/memory.test.mjs tests/tools.test.mjs
+          (cd toolboxes/harness-improvement && blood build -o /tmp/blood-harness-provider)
+          (cd toolboxes/experience-guide && blood build -o /tmp/blood-experience-provider)
+          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js REFERENCE_REPO=/tmp/arc-loop-reference BLOOD_HARNESS_PROVIDER=/tmp/blood-harness-provider BLOOD_EXPERIENCE_PROVIDER=/tmp/blood-experience-provider node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs tests/fresh-address-control.test.mjs tests/recovery.test.mjs tests/history.test.mjs tests/experience/memory.test.mjs tests/tools.test.mjs tests/tools-installed.test.mjs tests/experience/provider.test.mjs tests/historical-research.test.mjs tests/selectors.test.mjs

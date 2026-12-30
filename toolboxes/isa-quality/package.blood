@@ -1,0 +1,7 @@
+Package {
+    name: "isa_quality_provider"
+    toolchain: "0.0.21"
+    src: "src"
+    entry: "isa_quality_provider.main"
+    deps: []
+}

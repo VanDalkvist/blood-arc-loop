@@ -1,0 +1,28 @@
+{
+  "tools": [
+    {
+      "id": "example-guide",
+      "role": "guide",
+      "execution": "inferential",
+      "purpose": "Ask for one observable result before starting work.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "additionalProperties": false
+      },
+      "entry": "./provider",
+      "export": "guide",
+      "moments": [
+        "planning"
+      ]
+    }
+  ]
+}
