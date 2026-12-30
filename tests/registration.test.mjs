@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync,chmodSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync,chmodSync,cpSync} from 'node:fs';
 import {join,delimiter} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
@@ -80,4 +80,37 @@ test('global default is bounded to a disposable home and preserves unrelated con
  assert.deepEqual(readHome(native,'.cursor/mcp.json'),readHome(ref,'.cursor/mcp.json'));
  assert.deepEqual(readHome(native,'.config/amp/settings.json'),readHome(ref,'.config/amp/settings.json'));
  assert.equal(existsSync(join(native.cwd,'.cursor/mcp.json')),false);
+});
+test('official registration adapter discovers Pi, OpenCode, and VS Code with exact project-specific config',t=>{
+ const ref=workspace(t),native=workspace(t);
+ for(const w of [ref,native]){
+  file(w,'.pi/mcp.json',{mcpServers:{other:{command:'other'}}});
+  file(w,'opencode.json',{mcp:{other:{type:'local',command:['other']}}});
+  file(w,'.vscode/mcp.json',{servers:{other:{command:'other'}}});
+ }
+ const args=['mcp','add','--no-global','--command','custom-runner --mcp'];
+ const r=run(ref,reference,args),b=run(native,binary,args);assert.deepEqual(b.agents.sort(),r.agents.sort());
+ assert.ok(b.agents.includes('Pi')&&b.agents.includes('OpenCode')&&b.agents.includes('VS Code'));
+ assert.deepEqual(read(native,'.pi/mcp.json'),read(ref,'.pi/mcp.json'));
+ assert.deepEqual(read(native,'opencode.json'),read(ref,'opencode.json'));
+ assert.deepEqual(read(native,'.vscode/mcp.json'),read(ref,'.vscode/mcp.json'));
+ assert.deepEqual(amp(native),amp(ref));
+ assert.equal(existsSync(join(native.cwd,'.cursor/mcp.json')),false);
+});
+test('explicit Pi and OpenCode registrations preserve correct typed argv and invalid client fails before any write',t=>{
+ const w=workspace(t),command='custom-runner --mcp "arg with spaces"';
+ run(w,binary,['mcp','add','--no-global','--agent','pi','--agent','opencode','--command',command]);
+ assert.deepEqual(read(w,'.pi/mcp.json').mcpServers['arc-loop'].args,['--mcp','arg with spaces']);
+ assert.deepEqual(read(w,'opencode.jsonc').mcp['arc-loop'].command,['custom-runner','--mcp','arg with spaces']);
+ const rejected=workspace(t);run(rejected,binary,['mcp','add','--no-global','--agent','pi','--agent','not-a-client','--agent','amp'],false);
+ assert.equal(existsSync(join(rejected.cwd,'.pi/mcp.json')),false);assert.equal(existsSync(join(rejected.cwd,'.amp/settings.json')),false);
+});
+
+test('standalone native binary never silently falls back when the explicit registration adapter is unavailable',t=>{
+ const w=workspace(t),standalone=join(w.root,'standalone');cpSync(binary,standalone);chmodSync(standalone,0o700);
+ const version=spawnSync(standalone,['--version'],{cwd:w.cwd,env:w.env,encoding:'utf8'});assert.equal(version.status,0);
+ run(w,standalone,['mcp','add','--no-global','--agent','pi'],false);
+ assert.equal(existsSync(join(w.cwd,'.pi/mcp.json')),false);
+ run(w,standalone,['mcp','add','--no-global','--agent','amp']);
+ assert.ok(existsSync(join(w.cwd,'.amp/settings.json')));
 });

@@ -95,26 +95,6 @@ pub fn delivery_agent_config_argv(original:std.json.Value, binary:str,args:Vec<s
 }
 pub fn delivery_agent_config(original:std.json.Value,binary:str,key:str)->std.json.Value fails{VisionFailure}{delivery_agent_config_argv(original,binary,["--mcp"].to_vec(),key)?}
 pub fn delivery_amp_config(original:std.json.Value,binary:str)->std.json.Value fails{VisionFailure}{delivery_agent_config(original,binary,"amp.mcpServers")?}
-// Codex's native config is TOML, not a JSON approximation. Preserve comments
-// and unrelated keys via the official TOML editor and validate the actual readback.
-pub fn delivery_codex_config_argv(original:str,binary:str,args_input:Vec<str>)->str fails{VisionFailure}{
-    let encoded_args=std.json.encode(args_input)
-    let _=try{toml.parse(original)?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_MCP_CONFIG"}}
-    let first=try{toml.set_value(original,"mcp_servers.arc-loop.command",std.json.encode(binary))?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_MCP_CONFIG"}}
-    let next=try{toml.set_value(first,"mcp_servers.arc-loop.args",encoded_args)?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_MCP_CONFIG"}}
-    let data=try{toml.parse(next)?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_MCP_CONFIG"}}
-    let server=try{toml.Value.query(move data,"mcp_servers.arc-loop")?}catch{_=>fail VisionFailure.Invalid{code:"INVALID_MCP_CONFIG"}}
-    ensure(server is .Some(_),"MCP_REGISTRATION_READBACK_FAILED")?
-    if server is .Some(v){
-        ensure(v.get_str("command")==.Some(binary.clone()),"MCP_REGISTRATION_READBACK_FAILED")?
-        let args=try{toml.Value.query(v.clone(),"args")?}catch{_=>fail VisionFailure.Invalid{code:"MCP_REGISTRATION_READBACK_FAILED"}}
-        if args is .Some(a){ensure(toml.encode_json(a,false)==encoded_args,"MCP_REGISTRATION_READBACK_FAILED")?}else{fail VisionFailure.Invalid{code:"MCP_REGISTRATION_READBACK_FAILED"}}
-    };move next
-}
-pub fn delivery_codex_config(original:str,binary:str)->str fails{VisionFailure}{delivery_codex_config_argv(original,binary,["--mcp"].to_vec())?}
-priv fn delivery_codex_home()->str needs{std.sys.Env} fails{VisionFailure}{
-    let h=std.sys.Env.var("CODEX_HOME")??"${delivery_home()?}/.codex";ensure(h.starts_with("/")&&h!="/","DELIVERY_HOME_UNAVAILABLE")?;move h
-}
 @derive(std.Json)
 pub struct DeliveryRegistration {pub name:str,pub command:str,pub agents:Vec<str>}
 // Match the reference quote-aware command split. This registers metadata; the command is never executed.
@@ -130,49 +110,53 @@ pub fn delivery_command_tokens(input:str)->Vec<str> fails{VisionFailure,std.Malf
     ensure(result.len()>0&&!result[0].trim().is_empty(),"INVALID_MCP_COMMAND")?
     move result
 }
-priv fn delivery_agent_path(local:bool,agent:str)->str needs{std.sys.Env} fails{VisionFailure}{
-    if agent=="amp"{if local{".amp/settings.json"}else{"${delivery_home()?}/.config/amp/settings.json"}}
-    else if agent=="claude-code"{if local{".mcp.json"}else{"${delivery_home()?}/.claude.json"}}
-    else if agent=="cursor"{if local{".cursor/mcp.json"}else{"${delivery_home()?}/.cursor/mcp.json"}}
-    else if agent=="codex"{if local{".codex/config.toml"}else{"${delivery_codex_home()?}/config.toml"}}
-    else{fail VisionFailure.Invalid{code:"UNSUPPORTED_MCP_AGENT"}}
+priv fn delivery_amp_path(local:bool)->str needs{std.sys.Env} fails{VisionFailure}{
+    if local{".amp/settings.json"}else{"${delivery_home()?}/.config/amp/settings.json"}
 }
-priv fn delivery_detect_agents(local:bool)->Vec<str> needs{std.sys.Env,std.sys.Fs} fails{VisionFailure,std.sys.IoError}{
-    let targets=Vec.new<str>()
-    // add-mcp selects detected agents, or all supported if none; reference adds Amp separately.
-    for agent in ["claude-code","cursor","codex"]{
-        let path=delivery_agent_path(local,agent)?
-        let parent=std.path.parent(path)??""
-        let found=std.sys.Fs.exists(path)?||(!parent.is_empty()&&parent!="."&&parent!=delivery_home()?&&std.sys.Fs.exists(parent)?)
-        let claude=agent=="claude-code"&&std.sys.Fs.exists(if local{".claude"}else{"${delivery_home()?}/.claude"})?
-        if found||claude{targets.push(agent.clone())}
-    }
-    if targets.len()==0{for agent in ["claude-code","cursor","codex"]{targets.push(agent.clone())}}
-    targets.push("amp");move targets
+@derive(std.Json)
+pub struct DeliveryHelperRequest{pub local:bool,pub targets:Vec<str>,pub command:str,pub args:Vec<str>}
+@derive(std.Json)
+pub struct DeliveryHelperResponse{pub ok:bool,pub agents:Vec<str>,pub failed:Vec<str>}
+priv fn delivery_registration_resource(binary:str)->str needs{std.sys.Fs} fails{VisionFailure,std.sys.IoError}{
+    let bin=std.path.parent(binary)??"";let prefix=std.path.parent(bin)??""
+    ensure(bin.ends_with("/bin")&&!prefix.is_empty(),"MCP_REGISTRATION_HELPER_UNAVAILABLE")?
+    let path="$prefix/share/arc-loop/registration-helper/register.mjs"
+    ensure(std.sys.Fs.exists(path)?,"MCP_REGISTRATION_HELPER_UNAVAILABLE")?
+    path
 }
-pub struct DeliveryRegistrationFile{pub path:str,pub content:str,pub label:str}
-pub fn delivery_agent_register(local:bool,agents:Vec<str>,command:Option<str>)->DeliveryRegistration needs {std.sys.Fs,std.sys.Env} fails {VisionFailure,std.sys.IoError,std.json.Bad,std.Malformed} {
+priv fn delivery_register_external(binary:str,request:DeliveryHelperRequest)->Vec<str> needs{std.sys.Fs,std.sys.Process} fails{VisionFailure,std.sys.IoError,std.json.Bad}{
+    let path=delivery_registration_resource(binary)?
+    let cmd=std.sys.command("node");cmd.args=[path].to_vec();cmd.timeout_ns=30000000000
+    let opts=std.sys.SpawnOptions{stdin:.Pipe,stdout:.Capture,stderr:.Capture,own_group:true,reset_sigpipe:true,detached:false}
+    let child=try{std.sys.spawn_io(cmd,opts)?}catch{_=>fail VisionFailure.Invalid{code:"MCP_REGISTRATION_HELPER_UNAVAILABLE"}}
+    let payload=std.json.encode(request)
+    try{child.write_all(std.bytes.of_str(payload).view_of())?}catch{err=>{child.abort();fail err}}
+    child.close_stdin()
+    let output=child.close()?
+    ensure(!output.timed_out&&output.status==(.Code{code:0u8})&&output.stdout.len()<=1048576,"MCP_REGISTRATION_HELPER_FAILED")?
+    let result=std.json.decode<DeliveryHelperResponse>(output.stdout)?
+    ensure(result.ok&&result.failed.len()==0,"MCP_REGISTRATION_HELPER_FAILED")?
+    result.agents
+}
+pub fn delivery_agent_register(local:bool,agents:Vec<str>,command:Option<str>)->DeliveryRegistration needs {std.sys.Fs,std.sys.Env,std.sys.Process} fails {VisionFailure,std.sys.IoError,std.json.Bad,std.Malformed} {
     let binary=delivery_binary()?
     let selected=command ?? (if binary.contains(" "){"\"${binary}\" --mcp"}else{"${binary} --mcp"})
     let tokens=delivery_command_tokens(selected)?
     let configured=tokens[0].clone();let argv=Vec.new<str>()
     for i in 1..tokens.len(){argv.push(tokens[i].clone())}
-    let targets=if agents.len()==0{delivery_detect_agents(local)?}else{agents.clone()}
-    let files=Vec.new<DeliveryRegistrationFile>();let seen=Vec.new<str>()
-    // Validate all selected config objects before changing any.
-    for agent in targets{
-        if seen.contains(agent){continue};seen.push(agent.clone())
-        let path=delivery_agent_path(local,agent)?
-        let old=if std.sys.Fs.exists(path)?{std.sys.Fs.read_text(path)?}else{if agent=="codex"{""}else{"{}"}}
-        let content=if agent=="codex"{delivery_codex_config_argv(old,configured,argv.clone())?}else{
-            let next=delivery_agent_config_argv(std.json.Value.parse(old)?,configured,argv.clone(),if agent=="amp"{"amp.mcpServers"}else{"mcpServers"})?
-            "${std.json.format_pretty(std.json.encode(next))?}\n"
-        }
-        let label=if agent=="amp"{"Amp"}else if agent=="cursor"{"Cursor"}else if agent=="codex"{"Codex"}else{"Claude Code"}
-        files.push(DeliveryRegistrationFile{path,content,label})
-    }
-    let installed=Vec.new<str>()
-    for entry in files{atomic_text(entry.path,entry.content)?;ensure(std.sys.Fs.read_text(entry.path)?==entry.content,"MCP_REGISTRATION_READBACK_FAILED")?;installed.push(entry.label.clone())}
+    let amp=agents.len()==0||agents.contains("amp")
+    let external=Vec.new<str>();for agent in agents{if agent!="amp"&&!external.contains(agent){external.push(agent.clone())}}
+    // Reference validates Amp before external registration and preserves unrelated fields.
+    let amp_path=if amp{delivery_amp_path(local)?}else{""}
+    let amp_content=if amp{
+        let old=if std.sys.Fs.exists(amp_path)?{std.sys.Fs.read_text(amp_path)?}else{"{}"}
+        let next=delivery_agent_config_argv(std.json.Value.parse(old)?,configured,argv.clone(),"amp.mcpServers")?
+        "${std.json.format_pretty(std.json.encode(next))?}\n"
+    }else{""}
+    let installed=if agents.len()==0||external.len()>0{
+        delivery_register_external(binary,DeliveryHelperRequest{local,targets:external,command:configured,args:argv})?
+    }else{Vec.new<str>()}
+    if amp{atomic_text(amp_path,amp_content)?;ensure(std.sys.Fs.read_text(amp_path)?==amp_content,"MCP_REGISTRATION_READBACK_FAILED")?;installed.push("Amp")}
     DeliveryRegistration{name:"arc-loop",command:selected.clone(),agents:move installed}
 }
 // The composition root supplies product dispatch and MCP doctor. Deliberately
@@ -224,7 +208,7 @@ test "Amp config preserves unrelated project and other server settings, rejects 
 // Declared native delivery helpers, not the reference capability inventory.
 // The real dispatcher must supply business command discovery and MCP doctor.
 pub fn delivery_integration_manifest()->str {
-    "{\"integrations\":[{\"command\":\"skills add\",\"options\":[\"--no-global\",\"--depth <n>\"]},{\"command\":\"skills list\",\"options\":[]},{\"command\":\"mcp add\",\"options\":[\"--no-global\",\"--agent amp|claude-code|cursor|codex\",\"--command <startup command>\"]}],\"unsupported\":[\"unverified MCP agent registration\",\"registration for agents outside native supported inventory\"]}"
+    "{\"integrations\":[{\"command\":\"skills add\",\"options\":[\"--no-global\",\"--depth <n>\"]},{\"command\":\"skills list\",\"options\":[]},{\"command\":\"mcp add\",\"options\":[\"--no-global\",\"--agent <add-mcp client>\",\"--command <startup command>\"]}],\"registrationHelper\":\"add-mcp@2.8.0 (explicit installed adapter)\"}"
 }
 
 // The doctor starts the actual current native binary via stdio and inspects
@@ -244,9 +228,3 @@ pub fn delivery_doctor()->str needs{std.sys.Process} fails{VisionFailure,std.sys
     "{\"ok\":true,\"transport\":\"stdio\",\"tools\":${count}}"
 }
 
-test "Codex native TOML edit preserves unrelated comments and fields" {
-    let source="# keep me\nmodel = \"example\"\n[mcp_servers.other]\ncommand = \"other\"\n"
-    let output=delivery_codex_config(source,"/fixture/bin/arc-loop")?
-    assert output.contains("# keep me");assert output.contains("command = \"other\"")
-    let again=delivery_codex_config(output,"/fixture/bin/arc-loop")?;assert again==output
-}

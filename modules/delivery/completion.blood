@@ -45,7 +45,7 @@ priv fn dc_candidates(words:Vec<str>,index:u64)->Vec<DeliveryCandidate> needs{st
         };return move result
     }
     if before.len()>0&&before[before.len()-1]=="--format"{for f in ["toon","json","yaml","md","jsonl"]{dc_add(mut result,f,.None,current)};return move result}
-    if before.len()>0&&before[before.len()-1]=="--agent"{for f in ["amp","claude-code","cursor","codex"]{dc_add(mut result,f,.None,current)};return move result}
+    if before.len()>0&&before[before.len()-1]=="--agent"{return move result}
     if group.is_empty(){for c in commands{let parts=c.split(" ");dc_add(mut result,parts[0],.None,current)};return move result}
     if group=="completions"{for shell in ["bash","fish","nushell","zsh"]{dc_add(mut result,shell,.None,current)};return move result}
     if op.is_empty(){for c in commands{let parts=c.split(" ");if parts.len()>1&&parts[0]==group{let desc=delivery_description(c);dc_add(mut result,parts[1],if desc.is_empty(){.None}else{.Some(desc)},current)}};return move result}

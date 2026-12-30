@@ -174,7 +174,7 @@ priv fn delivery_help_description(name:str)->str{
       "tools call"=>"Invoke one available selected tool using its exact input schema.",
       "skills add"=>"Install the operating skill and optional grouped command skills.",
       "skills list"=>"List the installed operating skill.",
-      "mcp add"=>"Register the native stdio server with one or more detected or explicitly selected local agents.",
+      "mcp add"=>"Register the native stdio server with detected or explicitly selected add-mcp clients (including Pi, OpenCode, VS Code and Amp).",
       "mcp doctor"=>"Start the actual native server and verify tool listing.",
       "completions"=>"Generate a shell completion script.",
       _=>""
@@ -185,7 +185,7 @@ priv fn help_integration_schema(name:str)->str fails{VisionFailure}{
     match name{
       "skills add"=>ds_args_options(empty,[ds_field("depth",ds_uint(0,999),false),ds_field("noGlobal",ds_bool(),false)].to_vec()),
       "skills list"|"mcp doctor"=>ds_args_options(empty,empty),
-      "mcp add"=>ds_args_options(empty,[ds_field("agent",ds_enum(["amp","claude-code","cursor","codex"].to_vec()),false),ds_s("command",false),ds_field("noGlobal",ds_bool(),false)].to_vec()),
+      "mcp add"=>ds_args_options(empty,[ds_s("agent",false),ds_s("command",false),ds_field("noGlobal",ds_bool(),false)].to_vec()),
       "completions"=>ds_args_options([ds_field("shell",ds_enum(["bash","fish","nushell","zsh"].to_vec()),true)].to_vec(),empty),
       _=>fail VisionFailure.Invalid{code:"SCHEMA_UNAVAILABLE"}
     }

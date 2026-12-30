@@ -1,0 +1,8 @@
+{
+  "name": "arc-loop-registration-helper",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "add-mcp": "2.8.0"
+  }
+}
