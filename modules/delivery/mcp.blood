@@ -22,6 +22,9 @@ priv fn rpc_error(id:jsonrpc.Id,code:i32,message:str)->str {
     let output=std.bytes.Bytes.new();jsonrpc.encode_error_into(id,jsonrpc.RpcError.new(code,message.clone()),mut output)
     output.to_str()??""
 }
+priv fn rpc_business_error(code:str)->str{
+    let e=std.json.object();e.push("code",.Str{value:code.clone()});e.push("message",.Str{value:code.clone()});e.push("retryable",.Bool{value:false});std.json.encode(e.finish())
+}
 priv fn rpc_tool_response(id:jsonrpc.Id,text:str,isError:bool)->str {
     let item=std.json.object();item.push("type",.Str {value:"text"});item.push("text",.Str {value:text.clone()});
     let items=std.buf.new<std.json.Value>();items.push(item.finish());let result=std.json.object();result.push("content",.List {items:move items});result.push("isError",.Bool {value:isError});rpc_response(id,result.finish())
@@ -114,7 +117,7 @@ pub fn delivery_rpc_line(line:str)->Option<str> needs {std.sys.Fs,std.sys.Proces
         let raw=rpc_member(params,"arguments");let inputs=if raw is .Null{std.json.object().finish()}else{raw}
         let output=try {
             let schema=rpc_native_schema(name)?;let args=rpc_call_args(name,inputs,schema)?;dispatch_native(args)?
-        }catch{VisionFailure.Invalid{code}=>return .Some(rpc_tool_response(id,"{\"code\":${std.json.encode(code)}}",true)),_=>return .Some(rpc_tool_response(id,"{\"code\":\"INVALID_IO_OR_DATA\"}",true))}
+        }catch{VisionFailure.Invalid{code}=>return .Some(rpc_tool_response(id,rpc_business_error(code),true)),_=>return .Some(rpc_tool_response(id,rpc_business_error("INVALID_IO_OR_DATA"),true))}
         return .Some(rpc_tool_response(id,output,false))
     }
     .Some(rpc_error(id,-32601,"Method not found"))

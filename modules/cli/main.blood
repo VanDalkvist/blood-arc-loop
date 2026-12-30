@@ -145,7 +145,7 @@ pub fn main()->u8 {
         let args=std.os.args()
         if std.sys.Env.var("COMPLETE") is .Some(shell){return try{std.sys.Stdio.write_out(delivery_completion_query(shell,args)?)?;0u8}catch{_=>2u8}}
         if args.len()==2&&args[0]=="completions"{return try{std.sys.Stdio.write_out(delivery_completion_script(args[1])?)?;0u8}catch{_=>2u8}}
-        if args.len()==0||args[0]=="--help" {std.sys.Stdio.eprintln("arc-loop-blood: prepare, vision, arc, tools, memory, history");return 0}
+        if args.len()==0||args.contains("--help")||args.contains("-h") {return try{std.sys.Stdio.write_out(delivery_help(delivery_output_args(args)?)?)?;0u8}catch{VisionFailure.Invalid{code}=>{std.sys.Stdio.eprintln(code);2u8},_=>2u8}}
         if args[0]=="--mcp" {return delivery_mcp_loop()}
         if args[0]=="--version" {return try{std.sys.Stdio.write_out("arc-loop-blood 0.1.0\n")?;0u8}catch{_=>2u8}}
         let start=std.sys.Clock.now()

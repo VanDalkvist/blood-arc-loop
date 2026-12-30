@@ -137,7 +137,7 @@ test('native selected computational measurement persists actual response and ref
     assert.equal(existsSync(join(dir,'response.json')),false);
   }
   writeFileSync(join(root,'source.txt'),'good');
-  const first=run(root,['arc','check',id,'--plan',address,'--target','source.txt']);
+  const first=run(root,['arc','check',id,'--question','Does actual coverage match?','--hypothesis','Measure the selected source','--target','source.txt']);
   assert.equal(first.result.status,'SATISFIED');
   assert.equal(first.observations.checks[0].outcome,'PASS');
   const measured=first.observations.checks[0].measurement;
