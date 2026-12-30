@@ -22,7 +22,7 @@ Arc Loop lets a developer start from incomplete intent, evolve their Vision, dev
 
 - [Arc 8: Historical interoperability and integrity](.arc-loop/arcs/arc-000008/arc.json) — actual supported reference schema2 Arc criteria, persisted decision integrity and research pointer metadata independently verified with unchanged bytes. [Evidence](docs/evidence/historical-correction-run-002.txt).
 
-The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Seven completed scoped journeys execute in Blood 0.0.21, with independent reference replay (foundation and recovery native CI succeeded). Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. The project tools, memory, history and delivery modules are in active development; their partial implementations and exploratory tests do not close their arcs. Scoped Linux addressed CLI only; additional recovery modes, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
+The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Seven completed scoped journeys execute in Blood 0.0.21, with independent reference replay (foundation and recovery native CI succeeded). Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. Scoped native Vision, Arc lifecycle, recovery, owner-governed tools, experience transfer, history and supported historical interoperability have been independently accepted. Arc 7 remains open for final installed CLI/MCP/SDK/toolbox acceptance, including the actual wider agent registration boundary. No full parity or performance claim.
 
 ## Run the experiment
 
@@ -35,10 +35,21 @@ blood build -o /tmp/arc-loop-blood
 /tmp/arc-loop-blood --help
 ```
 
-The [native CI workflow](.github/workflows/vision.yml) builds the pinned reference and reproduces both actual journeys. The [Arc fixture](tests/arc.test.mjs) creates a disposable release-readiness CLI, changes its real Git source revision and verifies the actual recipient output. Node orchestrates the acceptance test and runs that synthetic product; the candidate itself is the native Blood executable.
+For the full installed product, use a fresh prefix on a supported Linux system with Blood, native linker, Git, and Node/npm for the explicitly declared client configuration helper:
+
+```sh
+sh modules/delivery/install.sh --prefix /tmp/arc-loop-blood-install
+/tmp/arc-loop-blood-install/bin/arc-loop --help
+```
+
+The installer stages all native provider builds and the locked registration helper before writing the prefix. It never silently overwrites an existing installation. For core-only experiments, the direct Blood build above remains available without the registration helper.
+
+The [native CI workflow](.github/workflows/vision.yml) builds the pinned reference and runs the native/reference product fixtures. The [Arc fixture](tests/arc.test.mjs) creates a disposable release-readiness CLI, changes its real Git source revision and verifies the actual recipient output. Node orchestrates the acceptance test and runs that synthetic product; the candidate itself is the native Blood executable.
 
 ```sh
 BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/path/to/arc-loop-0.41.1/dist/composition/arc-loop.js node --test tests/vision.test.mjs tests/arc.test.mjs
 ```
+
+The native executable owns all Arc Loop product actions. Full installation also includes six native provider executables, operating skills, and the explicitly declared official `add-mcp@2.8.0` registration adapter for supported external agent client configurations. Node/npm is required for that client-registration adapter and fixture orchestration, not the native Arc Loop core. The adapter does not execute the configured agent startup command.
 
 Native Run assignments bind the actual executable identity; older instrument receipts are reported as historical. Exact addressed verification validates the requested check. Prior failures remain in the native project records and Git history.

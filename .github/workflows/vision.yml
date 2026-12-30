@@ -28,7 +28,10 @@ jobs:
           test "$(git -C /tmp/arc-loop-reference rev-parse HEAD)" = "946bac9f505ee7c0d9f06c649d82a656cc9e19dd"
           npm --prefix /tmp/arc-loop-reference ci
           npm --prefix /tmp/arc-loop-reference run build
-          npm install --prefix /tmp/arc-loop-reference-helper --no-audit --no-fund add-mcp@2.8.0
+          npm install --prefix /tmp/arc-loop-reference-helper --ignore-scripts --no-audit --no-fund add-mcp@2.8.0
           (cd toolboxes/harness-improvement && blood build -o /tmp/blood-harness-provider)
           (cd toolboxes/experience-guide && blood build -o /tmp/blood-experience-provider)
-          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js REFERENCE_REPO=/tmp/arc-loop-reference REFERENCE_ADD_MCP=/tmp/arc-loop-reference-helper/node_modules/.bin/add-mcp BLOOD_HARNESS_PROVIDER=/tmp/blood-harness-provider BLOOD_EXPERIENCE_PROVIDER=/tmp/blood-experience-provider node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs tests/fresh-address-control.test.mjs tests/recovery.test.mjs tests/history.test.mjs tests/experience/memory.test.mjs tests/tools.test.mjs tests/tools-installed.test.mjs tests/experience/provider.test.mjs tests/historical-research.test.mjs tests/selectors.test.mjs tests/delivery-interface.test.mjs tests/registration.test.mjs
+          BLOOD_CLI=/tmp/arc-loop-blood REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js REFERENCE_REPO=/tmp/arc-loop-reference REFERENCE_ADD_MCP=/tmp/arc-loop-reference-helper/node_modules/.bin/add-mcp BLOOD_HARNESS_PROVIDER=/tmp/blood-harness-provider BLOOD_EXPERIENCE_PROVIDER=/tmp/blood-experience-provider node --test tests/vision.test.mjs tests/arc.test.mjs tests/foundation-regressions.test.mjs tests/fresh-address-control.test.mjs tests/recovery.test.mjs tests/history.test.mjs tests/experience/memory.test.mjs tests/tools.test.mjs tests/tools-installed.test.mjs tests/experience/provider.test.mjs tests/historical-research.test.mjs tests/selectors.test.mjs tests/delivery-interface.test.mjs 
+          sh modules/delivery/install.sh --prefix /tmp/arc-loop-blood-installed
+          BLOOD_CLI=/tmp/arc-loop-blood-installed/bin/arc-loop REFERENCE_CLI=/tmp/arc-loop-reference/dist/composition/arc-loop.js REFERENCE_ADD_MCP=/tmp/arc-loop-reference-helper/node_modules/.bin/add-mcp node --test tests/registration.test.mjs
+          node modules/delivery/installed-cases.mjs /tmp/arc-loop-blood-installed
