@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000007",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "2da1a60298da639bdad5dc1b186c6ed76bb96d4dc32cf64884f92f00305ae24e",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Native discovery and actual scoped registration fixed, but independent reference current supported Pi/OpenCode/VSCode default/explicit setup still missing; preserve factual negative and implement official helper boundary.",
+  "verdict": "open"
+}

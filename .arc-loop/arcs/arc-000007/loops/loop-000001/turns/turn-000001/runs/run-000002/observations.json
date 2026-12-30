@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000007",
+  "assignmentSha256": "57ecf57b4a0a24f55fd9f76e472d68b9c0cd6b5aed318fae1d9b26e1ebeab38d",
+  "checks": [
+    {
+      "evidence": "docs/evidence/delivery-run-002.txt",
+      "id": "check-0001",
+      "observed": "Actual exact native help root/group/command and selector schema corrected, seven truthful output schemas, CLI error envelope and output formatting; native check/test and independent core suite passed.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-002.txt",
+      "id": "check-0002",
+      "observed": "Actual independent pinned ref Pi/OpenCode/VSCode registration succeeds, exact frozen native UNSUPPORTED_MCP_AGENT; default Pi-only ref detects Pi+Amp, native INVALID_DELIVERY_PATH. Existing four client registration scope passes.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-002.txt",
+      "id": "check-0003",
+      "observed": "Exact whole reference operation inventory not closed because current registered helper supports Pi/OpenCode/VSCode, practical user target, native only four; independent core suite 30/30 and provider11/11 remains bounded positive.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-002.txt",
+      "id": "check-0004",
+      "observed": "Independent actual provider direct11/11 PASS plus previous all 11 staged host25/25, final exact installed replay deferred until registration boundary corrected.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
