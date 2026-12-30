@@ -1,0 +1,78 @@
+{
+  "arcId": "arc-000005",
+  "conditionSha256": "ebf84cbf3ca1a03ba4655da0d8a45008fe5d053f6399d55aacb3ecaaa399658c",
+  "decisionId": "decision-000001",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/experience-run-001.txt",
+        "id": "check-0001",
+        "observed": "Real repeated recipient report loss identified using native Guide and comparisons; actual independent negative report, existing local means and proportionate change, alternate stale case.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "76046d8b3290d39bce6c0f560045631b5fd8b9798f92d52cf8205d0648d0be07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/experience-run-001.txt",
+        "id": "check-0002",
+        "observed": "Native selected local protection rejects original actual bad report independently of actual recipient failure; corrected report passes both, no acceptance substitute.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "76046d8b3290d39bce6c0f560045631b5fd8b9798f92d52cf8205d0648d0be07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/experience-run-001.txt",
+        "id": "check-0003",
+        "observed": "Native Run-sourced lesson with applicability and reconsideration discovered, archived and disabled assistance preserve original immutable evidence.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "76046d8b3290d39bce6c0f560045631b5fd8b9798f92d52cf8205d0648d0be07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/experience-run-001.txt",
+        "id": "check-0004",
+        "observed": "Separate cold executor found relevant lesson unprompted, direct native local Sensor and actual recipient accepted corrected issue02, native Run verified. First unassigned return refusal and repeat retained; changed summary issue03 declines old tool, prior sources unchanged.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "76046d8b3290d39bce6c0f560045631b5fd8b9798f92d52cf8205d0648d0be07",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "4f48dbfc0c23112308fd5dfa3aff57378277f520b4427f808962fa33cc34221f",
+  "outcome": "confirm",
+  "reason": "Actual independent scoped product fixture demonstrates source-linked transferable experience and appropriate cold selection without owner restatement; separate recipient proof and negative changed-condition retained.",
+  "reviewId": "review-326035",
+  "schemaVersion": 1,
+  "seenResults": [
+    "76046d8b3290d39bce6c0f560045631b5fd8b9798f92d52cf8205d0648d0be07"
+  ],
+  "sequence": 19,
+  "verification": "Native issue01 correction, issue02 unprompted cold executor receipt, issue03 decline/archival and independent exact 12/12 conformance. Manual assignment/repeat limitations disclosed; no universal transfer or efficiency claim. docs/evidence/experience-run-001.txt.",
+  "visionBase": {
+    "sha256": "7baae0c445b1300e1ddf6d5b7cbe3a67fcea6c01eff965439af8da52f38bc244",
+    "version": "vision-000014"
+  },
+  "visionCriterionId": "ISC-11"
+}

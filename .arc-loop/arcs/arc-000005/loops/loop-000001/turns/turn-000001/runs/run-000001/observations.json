@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000005",
+  "assignmentSha256": "fd429f7313a98a1a6265a8c1927c064bfbac318ccdcae11a1b01bc1718f1d3a9",
+  "checks": [
+    {
+      "evidence": "docs/evidence/experience-run-001.txt",
+      "id": "check-0001",
+      "observed": "Real repeated recipient report loss identified using native Guide and comparisons; actual independent negative report, existing local means and proportionate change, alternate stale case.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/experience-run-001.txt",
+      "id": "check-0002",
+      "observed": "Native selected local protection rejects original actual bad report independently of actual recipient failure; corrected report passes both, no acceptance substitute.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/experience-run-001.txt",
+      "id": "check-0003",
+      "observed": "Native Run-sourced lesson with applicability and reconsideration discovered, archived and disabled assistance preserve original immutable evidence.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/experience-run-001.txt",
+      "id": "check-0004",
+      "observed": "Separate cold executor found relevant lesson unprompted, direct native local Sensor and actual recipient accepted corrected issue02, native Run verified. First unassigned return refusal and repeat retained; changed summary issue03 declines old tool, prior sources unchanged.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

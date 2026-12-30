@@ -6,9 +6,9 @@
 
 Arc Loop lets a developer start from incomplete intent, evolve their Vision, develop a product through meaningful Arc promises and let agents choose and test hypotheses. A rewrite needs to preserve this experience and the accumulated evidence. Every completed migration arc must show an actual working Blood capability and preserve the applicable existing behavior.
 
-[Current native Vision v14](.arc-loop/vision/versions/vision-000014/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order](docs/product-slice.md)
+[Current native Vision v15](.arc-loop/vision/versions/vision-000015/vision.json) · [Native roadmap](ROADMAP.md) · [Product dependency order](docs/product-slice.md)
 
-**Status: 5 of 8 arcs reached; 9/13 Vision criteria confirmed; first foundation milestone 4/4.**
+**Status: 6 of 8 arcs reached; 10/13 Vision criteria confirmed; first foundation milestone 4/4.**
 
 - [Arc 1: Versioned Vision](.arc-loop/arcs/arc-000001/arc.json) — actual native Blood record/show/change, immutable history, criterion lineage, and addressed decisions. [Evidence](docs/evidence/vision-run-005.txt).
 - [Arc 2: Complete scoped Arc lifecycle](.arc-loop/arcs/arc-000002/arc.json) — create, plan, assign, observe, verify, decide, assess, and linked Vision review. Real recipient failure and correction, immutable negative evidence, independent criterion replacement, and exact review replay. [Evidence](docs/evidence/arc-run-003.txt).
@@ -18,7 +18,9 @@ Arc Loop lets a developer start from incomplete intent, evolve their Vision, dev
 - [Arc 4: Native tools](.arc-loop/arcs/arc-000004/arc.json) — independently accepted scoped owner governance and selected computational measurement, including actual concurrency and invalid-mapping negative controls. [Evidence](docs/evidence/tools-run-002.txt).
 - [Arc 6: History projections](.arc-loop/arcs/arc-000006/arc.json) — independently accepted scoped native history and corrected exact case provenance. [Evidence](docs/evidence/history-correction-run-001.txt). Existing corpus interoperability remains Arc 8; Vision criterion ISC-8 stays open.
 
-The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Five completed scoped journeys execute in Blood 0.0.21, with independent reference replay (foundation and recovery native CI succeeded). Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. The project tools, memory, history and delivery modules are in active development; their partial implementations and exploratory tests do not close their arcs. Scoped Linux addressed CLI only; additional recovery modes, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
+- [Arc 5: Harness improvement and experience transfer](.arc-loop/arcs/arc-000005/arc.json) — actual independent cold executor reuse of a source-linked lesson with separate recipient evidence; changed conditions and retrospective/manual receipt limitations preserved. [Evidence](docs/evidence/experience-run-001.txt).
+
+The [reference is Arc Loop 0.41.1](https://github.com/VanDalkvist/arc-loop/tree/v0.41.1). Six completed scoped journeys execute in Blood 0.0.21, with independent reference replay (foundation and recovery native CI succeeded). Two later independent audits found and corrected additional evidence-addressing and record-admission defects; the original negative Runs are retained. The project tools, memory, history and delivery modules are in active development; their partial implementations and exploratory tests do not close their arcs. Scoped Linux addressed CLI only; additional recovery modes, project tools, alternate selectors, analytics, agent installation/skill, MCP, and shipped toolboxes remain open. No full parity or performance claim.
 
 ## Run the experiment
 
