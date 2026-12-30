@@ -15,7 +15,7 @@ A question has been planned or an assessment remains open.
 - **[Arc 7](.arc-loop/arcs/arc-000007/arc.json)** — A developer can install Blood Arc Loop in a real project and connect an agent to the complete current reference product experience through its native CLI/MCP, discoverable schemas and operating skill, including the shipped project toolboxes.  
   Not yet assessed · [Vision: ISC-12, ISC-13](.arc-loop/vision/versions/vision-000005/vision.json)
 - **[Arc 8](.arc-loop/arcs/arc-000008/arc.json)** — A developer can open and inspect the current reference's existing historical project records in native Blood, keep immutable evidence intact and trust the validated addressed data and project research pointers.  
-  Not yet assessed · [Vision: ISC-8, ISC-12](.arc-loop/vision/versions/vision-000013/vision.json)
+  Open · [Decision 1](.arc-loop/arcs/arc-000008/assessments/decision-000001/arcAssessment.json) · [Vision: ISC-8, ISC-12](.arc-loop/vision/versions/vision-000013/vision.json)
 
 ## ⚪ Planned · 0
 

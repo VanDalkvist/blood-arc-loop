@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000008",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "6588fb437dbac3d80cbea770c0e530c9f1f1b2bcb7c16b00667beba4f4b75027",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "6588fb437dbac3d80cbea770c0e530c9f1f1b2bcb7c16b00667beba4f4b75027",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "6588fb437dbac3d80cbea770c0e530c9f1f1b2bcb7c16b00667beba4f4b75027",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000008",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "6588fb437dbac3d80cbea770c0e530c9f1f1b2bcb7c16b00667beba4f4b75027",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Actual current-reference supported historical Arc reads, strict persisted decision integrity and research pointer projection are absent or incorrect. Preserve verified historical runs and Vision reads separately; correct native source.",
+  "verdict": "open"
+}

@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000008",
+  "assignmentSha256": "94c7fb5e5125632079dac60b76521c63e4a61c489bbc89be919a4daf34171ccf",
+  "checks": [
+    {
+      "evidence": "docs/evidence/whole-product-parity-scope-audit.md",
+      "id": "check-0001",
+      "observed": "Independent exact old 69b7 native ELF 5a75b239 refused original schema2 reference Arc1 with separately bound criteria; reference0.41.1 returned reached and three criteria.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/whole-product-parity-scope-audit.md",
+      "id": "check-0002",
+      "observed": "Independent actual persisted decision edits (decisionId/runId/schemaVersion999/empty decision) refused by reference, accepted by native.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/whole-product-parity-scope-audit.md",
+      "id": "check-0003",
+      "observed": "Independent synthetic project research manifest file ready/missing/outside plus prior decision and need state projected by reference, absent native.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/whole-product-parity-scope-audit.md",
+      "id": "check-0004",
+      "observed": "Actual supported reference historical corpus Arc show not equivalent; prior successful historical history runs and Vision reads preserved as bounded facts, no full parity.",
+      "outcome": "FAIL"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}
