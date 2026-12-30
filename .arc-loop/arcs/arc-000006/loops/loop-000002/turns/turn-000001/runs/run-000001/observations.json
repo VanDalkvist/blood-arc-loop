@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000006",
+  "assignmentSha256": "9c7f465b30e5947d84d61d30fbb682c5f078bffdd4a3544685bfe89f4a09c75a",
+  "checks": [
+    {
+      "evidence": "docs/evidence/history-correction-run-001.txt",
+      "id": "check-0001",
+      "observed": "Actual independent paired history Vision delta and current/pinned linked criterion review/facts/reason matched reference.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/history-correction-run-001.txt",
+      "id": "check-0002",
+      "observed": "Actual Run outcomes and provenance, assessment recipient basis and Run-sourced lesson retained; unknown transfer explicit.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/history-correction-run-001.txt",
+      "id": "check-0003",
+      "observed": "Selected contract deduplicated and structured exact identity/fingerprint/check plus five actual unique dispatch/response/measurement records; historical availability separate, application/transfer unknown.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/history-correction-run-001.txt",
+      "id": "check-0004",
+      "observed": "Actual independent current and immutable Git snapshot compare with all record hashes unchanged; no invented causality.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000002",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

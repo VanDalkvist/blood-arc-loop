@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000008",
+  "criteria": [
+    {
+      "criterion": "The supported current-reference historical schema-2 Arc records with separately declared or turn-bound criteria remain readable through native Blood with correct criterion origin, outcome, and addressed evidence; missing criteria and broken parent links remain explicit.",
+      "id": "ISC-1"
+    },
+    {
+      "criterion": "Native persisted Run decision readback validates its schema, address, required contents and cited result digest; altered records are rejected while exact valid historical records remain readable.",
+      "id": "ISC-2"
+    },
+    {
+      "criterion": "Project research pointers expose actual file existence, unsafe or invalid paths, decision and need state, and lesson provenance without reading referenced documents or treating a pointer as application.",
+      "id": "ISC-3"
+    },
+    {
+      "criterion": "The exact frozen current reference records can be inspected without rewriting or migration through native CLI and history; the representative positive and negative controls are independently reproduced with explicit unsupported conditions.",
+      "id": "ISC-4"
+    }
+  ],
+  "idealState": "A developer can open and inspect the current reference's existing historical project records in native Blood, keep immutable evidence intact and trust the validated addressed data and project research pointers.",
+  "schemaVersion": 4,
+  "vision": {
+    "contributions": [
+      {
+        "arcCriterionId": "ISC-1",
+        "visionCriterionId": "ISC-8"
+      },
+      {
+        "arcCriterionId": "ISC-2",
+        "visionCriterionId": "ISC-8"
+      },
+      {
+        "arcCriterionId": "ISC-3",
+        "visionCriterionId": "ISC-12"
+      },
+      {
+        "arcCriterionId": "ISC-4",
+        "visionCriterionId": "ISC-12"
+      }
+    ],
+    "sha256": "e70f44c52e69ab9da3ee5404fff691121aa03d7b640d8bee790d691cdb849825",
+    "version": "vision-000013"
+  }
+}

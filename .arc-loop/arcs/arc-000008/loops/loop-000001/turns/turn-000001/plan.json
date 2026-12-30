@@ -1,0 +1,31 @@
+{
+  "alternative": "Historic records require manual rewriting, pointer reads disclose unrelated contents, or invalid persisted decisions remain accepted.",
+  "arcId": "arc-000008",
+  "checks": [
+    {
+      "criterion": "The supported current-reference historical schema-2 Arc records with separately declared or turn-bound criteria remain readable through native Blood with correct criterion origin, outcome, and addressed evidence; missing criteria and broken parent links remain explicit.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Native persisted Run decision readback validates its schema, address, required contents and cited result digest; altered records are rejected while exact valid historical records remain readable.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Project research pointers expose actual file existence, unsafe or invalid paths, decision and need state, and lesson provenance without reading referenced documents or treating a pointer as application.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "The exact frozen current reference records can be inspected without rewriting or migration through native CLI and history; the representative positive and negative controls are independently reproduced with explicit unsupported conditions.",
+      "id": "check-0004"
+    }
+  ],
+  "falsifier": "An actual supported record still fails or changes meaning; malformed evidence appears valid; a research pointer is lost, resolved outside the project, or treated as application; any source is changed.",
+  "goal": "Recover the actual already-supported current-reference artifact interoperability and integrity.",
+  "hypothesis": "Source-owned typed native read boundaries can admit validated historical records without mutation and expose exact research pointers while preserving existing current-record guarantees.",
+  "intervention": "Read exact publicly available historical reference Arcs 1, 2 and 7 alongside synthetic current-reference data through both native implementations, test malformed records and pointer variants, verify every input byte unchanged.",
+  "loopId": "loop-000001",
+  "loopSha256": "0161be340d0d4f1a660e54b5406a44ec78112107dd722bfcb8053918c24086d2",
+  "observation": "The pinned current reference reads legacy schema-2 records and research pointers and rejects malformed persisted Run decisions; native candidate does not.",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

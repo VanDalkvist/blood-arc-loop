@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000004",
+  "assignmentSha256": "7fc66a8c7388d40d226398fadde45621f203118da3dc0f5fafbd51f60ccfc736",
+  "checks": [
+    {
+      "evidence": "docs/evidence/tools-run-002.txt",
+      "id": "check-0001",
+      "observed": "Independent actual native strict preflight malformed/unsafe refusal, invalid pure input no handler/dispatch/response.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-002.txt",
+      "id": "check-0002",
+      "observed": "Actual owner lifecycle and role/moment discovery read-only, scoped Guide/Sensor/Gate snapshots, no authorization and stale binding rejection.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-002.txt",
+      "id": "check-0003",
+      "observed": "Actual selected native measurement exact coverage, historical unavailable and preserved receipt; independent 5 x 20 concurrent requests exactly one handler and one Run, addressed replay unchanged.",
+      "outcome": "PASS"
+    },
+    {
+      "evidence": "docs/evidence/tools-run-002.txt",
+      "id": "check-0004",
+      "observed": "Actual native compiled independent provider and pinned reference common lifecycle, six exact descriptor schema preflight; scoped native Linux ABI only, no hidden TS.",
+      "outcome": "PASS"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000002",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

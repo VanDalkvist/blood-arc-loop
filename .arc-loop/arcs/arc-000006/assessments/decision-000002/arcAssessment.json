@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000006",
+  "decisionId": "decision-000002",
+  "evidence": [
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000006",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000002",
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Scoped native history projections independently accepted, including corrected exact case provenance; existing corpus historical interoperability remains Arc8, Vision ISC8 stays open.",
+  "verdict": "reached"
+}

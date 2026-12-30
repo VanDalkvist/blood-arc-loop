@@ -1,0 +1,65 @@
+{
+  "arcId": "arc-000006",
+  "conditionSha256": "c2b5230d9fe79cdd6347299caf4ffe7c3e36631c455fbe4d16fe176b92d6cef4",
+  "continuation": "Arc-000008 historical interoperability and integrity.",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "docs/evidence/history-correction-run-001.txt",
+        "id": "check-0001",
+        "observed": "Actual independent paired history Vision delta and current/pinned linked criterion review/facts/reason matched reference.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "docs/evidence/history-correction-run-001.txt",
+        "id": "check-0002",
+        "observed": "Actual Run outcomes and provenance, assessment recipient basis and Run-sourced lesson retained; unknown transfer explicit.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000002",
+      "observation": {
+        "evidence": "docs/evidence/history-correction-run-001.txt",
+        "id": "check-0003",
+        "observed": "Selected contract deduplicated and structured exact identity/fingerprint/check plus five actual unique dispatch/response/measurement records; historical availability separate, application/transfer unknown.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "ae64ec6554eb2bb46ea39aee5569139f37d36c9125f7dca4870f5984b427ec2d",
+  "missing": "Existing supported schema2 Arc criteria origin, strict persisted decision and research pointer projection are not yet verified by native candidate.",
+  "outcome": "open",
+  "reason": "Actual independently verified native workflow provides scoped evidence; retain remaining broader reference boundaries.",
+  "reviewId": "review-785048",
+  "schemaVersion": 1,
+  "seenResults": [
+    "85302a75bd56fd884f334bd2e43d0589fd324258e14c2b85e605343256a47b43"
+  ],
+  "sequence": 17,
+  "visionBase": {
+    "sha256": "7baae0c445b1300e1ddf6d5b7cbe3a67fcea6c01eff965439af8da52f38bc244",
+    "version": "vision-000014"
+  },
+  "visionCriterionId": "ISC-8"
+}

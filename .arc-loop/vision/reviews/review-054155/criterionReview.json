@@ -1,0 +1,37 @@
+{
+  "arcId": "arc-000004",
+  "conditionSha256": "f61695a5e612a3559305cc3a034d3fb00c24fe6ea828d6a4fb1e2233a03526c5",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/tools-run-002.txt",
+        "id": "check-0004",
+        "observed": "Actual native compiled independent provider and pinned reference common lifecycle, six exact descriptor schema preflight; scoped native Linux ABI only, no hidden TS.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "b04bb764fac5527e79422730c9ff78de11910e8e50f22fe5ba266ced5720468c",
+  "outcome": "retain",
+  "previousVerification": "Arc 1 decision-000001 Run 5 and Arc 2 decision-000001 Run 3: CI and independent native ELF replay against Arc Loop 0.41.1; actual Blood 0.0.21 compilation, direct native executable receipt, no hidden Node core/manual record compensation. Current native Linux addressed CLI only; ISC-12/13 and remaining arcs stay unconfirmed.",
+  "reason": "Actual independently verified native workflow provides scoped evidence; retain remaining broader reference boundaries.",
+  "reviewId": "review-054155",
+  "schemaVersion": 1,
+  "seenResults": [
+    "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+    "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a"
+  ],
+  "sequence": 16,
+  "visionBase": {
+    "sha256": "7baae0c445b1300e1ddf6d5b7cbe3a67fcea6c01eff965439af8da52f38bc244",
+    "version": "vision-000014"
+  },
+  "visionCriterionId": "ISC-9"
+}

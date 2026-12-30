@@ -1,0 +1,65 @@
+{
+  "arcId": "arc-000004",
+  "conditionSha256": "032862aaccdb14e95f957b68d7bf4e8e9c1cd5678f0cfeb2ee62f2735ac2c347",
+  "decisionId": "decision-000002",
+  "facts": [
+    {
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/tools-run-002.txt",
+        "id": "check-0001",
+        "observed": "Independent actual native strict preflight malformed/unsafe refusal, invalid pure input no handler/dispatch/response.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/tools-run-002.txt",
+        "id": "check-0002",
+        "observed": "Actual owner lifecycle and role/moment discovery read-only, scoped Guide/Sensor/Gate snapshots, no authorization and stale binding rejection.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    },
+    {
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "observation": {
+        "evidence": "docs/evidence/tools-run-002.txt",
+        "id": "check-0003",
+        "observed": "Actual selected native measurement exact coverage, historical unavailable and preserved receipt; independent 5 x 20 concurrent requests exactly one handler and one Run, addressed replay unchanged.",
+        "outcome": "PASS"
+      },
+      "resultSha256": "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a",
+      "runId": "run-000002",
+      "turnId": "turn-000001"
+    }
+  ],
+  "factsSha256": "e2d30b91dc3cc75f8a770069da210fac5627fdbdf0b0ceffc142d2b8fcc1d37c",
+  "outcome": "confirm",
+  "reason": "Actual independently verified native workflow provides scoped evidence; retain remaining broader reference boundaries.",
+  "reviewId": "review-250993",
+  "schemaVersion": 1,
+  "seenResults": [
+    "aa8f507140b7a0b6f8c0254bf252d6ad671d0b03626be49ed52c44d484e35780",
+    "c23826bcf0a076c42a4fe6c01b9e2a4eab3627af1f67c624f4ea344315fa509a"
+  ],
+  "sequence": 15,
+  "verification": "Independent exact native owner-governed role/moment discovery, selected native computational measurement, disabled historical evidence and actual concurrency boundary. Evidence docs/evidence/tools-run-002.txt.",
+  "visionBase": {
+    "sha256": "e70f44c52e69ab9da3ee5404fff691121aa03d7b640d8bee790d691cdb849825",
+    "version": "vision-000013"
+  },
+  "visionCriterionId": "ISC-7"
+}

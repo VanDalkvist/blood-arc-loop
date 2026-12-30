@@ -1,0 +1,31 @@
+{
+  "arcId": "arc-000005",
+  "checks": [
+    {
+      "criterion": "An ordinary native product Arc detects actual observed missing/late/unclear/false protection and repeated-work distinction at relevant moment, selects appropriate ready/local/no-change route without new mandatory process.",
+      "id": "check-0001"
+    },
+    {
+      "criterion": "Actual negative fixture fails chosen protection; positive correction and independent recipient evidence demonstrate concrete effect; tool PASS alone is insufficient.",
+      "id": "check-0002"
+    },
+    {
+      "criterion": "Source-linked native lesson records actual evidence, appliesWhen/reconsiderWhen/moments and explicit plan lessonRefs; archive/disable preserve historical use.",
+      "id": "check-0003"
+    },
+    {
+      "criterion": "Separately initialized cold comparable executor receives product task only and independently discovers/applies or declines changed-condition assistance; compare actual scoped reference and Blood behavior, no hidden reference execution.",
+      "id": "check-0004"
+    }
+  ],
+  "instrument": {
+    "sourceSha256": "c5dfd3d301f9e716e4c7db33b4af8bc98da15eb39fa959930ac4913ffd5f68b3"
+  },
+  "loopId": "loop-000001",
+  "planSha256": "a33ae2c0920bcd93a5c18ce1d09e17a03508c8c58f3e29687c825569a28a74e0",
+  "revision": "73f3debaddd7a5910f3c8169b7c316a1fc988d06",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "target": "Actual native experience/harness provider, recipient protection and independent cold transfer fixture",
+  "turnId": "turn-000001"
+}
