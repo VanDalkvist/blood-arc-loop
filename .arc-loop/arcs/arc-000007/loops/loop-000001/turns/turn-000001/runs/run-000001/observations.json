@@ -1,0 +1,34 @@
+{
+  "arcId": "arc-000007",
+  "assignmentSha256": "5426aeefc64c2a11b86c99f723788d8a2b4108880b680c12c4db38d81a165dd1",
+  "checks": [
+    {
+      "evidence": "docs/evidence/delivery-run-001.txt",
+      "id": "check-0001",
+      "observed": "Actual exact native prepare --help returns exit2 INVALID_ARGUMENT; assign --schema falsely requires plan and omits supported question/hypothesis. Native build/install/output modes otherwise actual.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-001.txt",
+      "id": "check-0002",
+      "observed": "Actual native MCP discovery arc_assign requires plan and omits selector fields; CLI/MCP contract not yet equivalent. Actual staged skill/registration/doctor and public release MCP Gate remain positive.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-001.txt",
+      "id": "check-0003",
+      "observed": "Exact operation inventory not closed: integral selector schema/help still diverges. Prior integrated native/reference suite 31/31 passed representative checks; not full public parity.",
+      "outcome": "FAIL"
+    },
+    {
+      "evidence": "docs/evidence/delivery-run-001.txt",
+      "id": "check-0004",
+      "observed": "Actual author staged 25/25 all 11 provider cases and clean installer success, actual public Sensor/Gate and Effect positive/negative; final exact integrated independent acceptance pending.",
+      "outcome": "INCONCLUSIVE"
+    }
+  ],
+  "loopId": "loop-000001",
+  "runId": "run-000001",
+  "schemaVersion": 2,
+  "turnId": "turn-000001"
+}

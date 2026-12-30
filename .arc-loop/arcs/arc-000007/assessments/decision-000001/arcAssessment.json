@@ -1,0 +1,45 @@
+{
+  "arcId": "arc-000007",
+  "decisionId": "decision-000001",
+  "evidence": [
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0001",
+      "criterionId": "ISC-1",
+      "loopId": "loop-000001",
+      "resultSha256": "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0002",
+      "criterionId": "ISC-2",
+      "loopId": "loop-000001",
+      "resultSha256": "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0003",
+      "criterionId": "ISC-3",
+      "loopId": "loop-000001",
+      "resultSha256": "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    },
+    {
+      "arcId": "arc-000007",
+      "checkId": "check-0004",
+      "criterionId": "ISC-4",
+      "loopId": "loop-000001",
+      "resultSha256": "94ebf2dc51b735bf71b28a71c6ddc4dacd8a236767bc2fe35f45b4103753b554",
+      "runId": "run-000001",
+      "turnId": "turn-000001"
+    }
+  ],
+  "schemaVersion": 3,
+  "summary": "Native release delivery and actual providers work in scoped staged probes, but exact selector discovery/help and independent full interface acceptance are incomplete.",
+  "verdict": "open"
+}
